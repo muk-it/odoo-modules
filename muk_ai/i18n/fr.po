@@ -6,10 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 16:37+0000\n"
-"PO-Revision-Date: 2026-09-14 16:37+0000\n"
+"POT-Creation-Date: 2026-11-29 21:44+0000\n"
+"PO-Revision-Date: 2026-11-29 21:44+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -561,6 +562,14 @@ msgid "<span>Seconds</span>"
 msgstr "<span>Secondes</span>"
 
 #. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid ""
+"<strong>Save</strong> this page and come back here to set up the feature."
+msgstr ""
+"<strong>Enregistrez</strong> cette page et revenez ici pour configurer la "
+"fonctionnalité."
+
+#. module: muk_ai
 #. odoo-python
 #: code:addons/muk_ai/tools/url_fetch.py:0
 msgid "@url: %s took longer than allowed."
@@ -928,6 +937,17 @@ msgid "Agents"
 msgstr "Agents"
 
 #. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_browser
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Agents read and act on the web pages in your browser."
+msgstr "Les agents lisent et utilisent les pages web de votre navigateur."
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__allow_chat
+msgid "Allow Chat"
+msgstr "Autoriser le chat"
+
+#. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__allow_handoff
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_agent_form
 msgid "Allow Handoff"
@@ -977,7 +997,6 @@ msgstr "Approbation"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_approval
-#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
 msgid "Approval Logs"
 msgstr "Journaux d'approbation"
 
@@ -990,6 +1009,13 @@ msgstr "Mode d'approbation"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__override_approval_mode
 msgid "Approval Mode Override"
 msgstr "Remplacement du mode d'approbation"
+
+#. module: muk_ai
+#: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
+msgid "Approvals"
+msgstr "Approbations"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -1059,6 +1085,7 @@ msgstr "Arguments"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/chat_artifacts_panel.xml:0
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Artifacts"
 msgstr "Artefacts"
 
@@ -1297,6 +1324,11 @@ msgstr ""
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Browser"
+msgstr ""
+
+#. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "Budget"
 msgstr "Budget"
 
@@ -1490,6 +1522,12 @@ msgid "Clear"
 msgstr "Effacer"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Clear the view context pinned to this session"
+msgstr "Effacer le contexte de vue épinglé à cette session"
+
+#. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__cleared_at
 msgid "Cleared At"
 msgstr "Effacé le"
@@ -1642,11 +1680,6 @@ msgstr "Configuration"
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Confirmation required"
 msgstr "Confirmation requise"
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Connect AI"
-msgstr "Connecter l'IA"
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_provider_form
@@ -2293,6 +2326,11 @@ msgstr ""
 "conversation."
 
 #. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Extensions"
+msgstr "Extensions"
+
+#. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/utils.js:0
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_agent__reasoning_effort__xhigh
@@ -2510,6 +2548,12 @@ msgstr "Donnez un nom descriptif à ce chat."
 #: model:ir.model,name:muk_ai.model_ir_http
 msgid "HTTP Routing"
 msgstr "Routage HTTP"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
+msgid "Hand over"
+msgstr "Transférer"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -3443,11 +3487,22 @@ msgstr ""
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
+msgid "More"
+msgstr "Plus"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/core/commands/command_setup.js:0
 #: model:ir.ui.menu,name:muk_ai.menu_ai_root
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "MuK AI"
 msgstr "MuK AI"
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_res_config_settings__module_muk_ai_browser
+msgid "MuK AI Browser"
+msgstr ""
 
 #. module: muk_ai
 #: model:ir.actions.client,name:muk_ai.action_ai_chat
@@ -3716,12 +3771,6 @@ msgid "No sources in this conversation yet."
 msgstr "Aucune source dans cette conversation pour l'instant."
 
 #. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/sidebar/chat_sidebar.xml:0
-msgid "No space yet. Create a new space."
-msgstr "Aucun espace pour l'instant. Créez un nouvel espace."
-
-#. module: muk_ai
 #. odoo-python
 #: code:addons/muk_ai/models/session.py:0
 msgid "No user turn to regenerate from."
@@ -3806,6 +3855,11 @@ msgstr "Version d'Odoo"
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_agent__web_search__off
 msgid "Off"
 msgstr "Désactivé"
+
+#. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_muk_ai_agent__allow_chat
+msgid "Offer this agent in the agent picker of a chat."
+msgstr "Proposer cet agent dans le sélecteur d'agents d'un chat."
 
 #. module: muk_ai
 #. odoo-javascript
@@ -4014,6 +4068,7 @@ msgstr "Épinglé"
 
 #. module: muk_ai
 #: model:muk_ai.agent.suggestion,label:muk_ai.agent_general_suggestion_summarize
+#: model:muk_ai.agent.suggestion,label:muk_ai.agent_read_only_suggestion_pipeline
 msgid "Pipeline"
 msgstr "Pipeline"
 
@@ -4224,11 +4279,6 @@ msgstr ""
 "demandé %(batch)s de plus. Réessayez dans une minute."
 
 #. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__rating_ids
-msgid "Ratings"
-msgstr "Évaluations"
-
-#. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_session_form
 msgid "Raw"
 msgstr "Brut"
@@ -4275,12 +4325,6 @@ msgstr "Effort de raisonnement"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__override_reasoning_effort
 msgid "Reasoning Effort Override"
 msgstr "Remplacement de l'effort de raisonnement"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-msgid "Recent sessions"
-msgstr "Sessions récentes"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_approval__res_ids
@@ -4430,12 +4474,6 @@ msgstr "Délai de requête"
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Resolved"
 msgstr "Résolu"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-msgid "Resolved."
-msgstr "Résolu."
 
 #. module: muk_ai
 #. odoo-python
@@ -4642,6 +4680,12 @@ msgid "Scroll to latest"
 msgstr "Aller au plus récent"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
+msgid "Search"
+msgstr "Rechercher"
+
+#. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid ""
 "Search API the web_search tool queries on every provider. Leave empty to "
@@ -4754,6 +4798,7 @@ msgstr "Envoyer"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_ir_model__ai_sensitive
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_search_approval
 msgid "Sensitive for AI"
 msgstr "Sensible pour l'IA"
 
@@ -4949,6 +4994,12 @@ msgstr "Afficher tous les chats"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Show available slash commands"
+msgstr "Afficher les commandes slash disponibles"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/types/sources_tab.xml:0
 msgid "Show less"
 msgstr "Afficher moins"
@@ -5025,6 +5076,12 @@ msgstr "Nom de l'espace"
 #: model:ir.ui.menu,name:muk_ai.menu_ai_space
 msgid "Spaces"
 msgstr "Espaces"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Start a fresh conversation in this session"
+msgstr "Démarrer une nouvelle conversation dans cette session"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -5156,6 +5213,12 @@ msgstr "Suggestions (JSON)"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Summarize and collapse older turns to free context"
+msgstr "Résumer et replier les tours plus anciens pour libérer du contexte"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Summarizing conversation…"
 msgstr "Résumé de la conversation…"
@@ -5185,6 +5248,12 @@ msgstr "Prend en charge la recherche web"
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Switch agent"
 msgstr "Changer d'agent"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Switch the active agent"
+msgstr "Changer l'agent actif"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__disabled_tool_sources
@@ -5565,6 +5634,12 @@ msgstr "Total"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__total_cost
 msgid "Total Cost"
 msgstr "Coût total"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Transfer this chat to another user"
+msgstr "Transmettre ce chat à un autre utilisateur"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__turn_seq
@@ -6150,12 +6225,6 @@ msgstr "activé"
 
 #. module: muk_ai
 #. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-msgid "running"
-msgstr "en cours"
-
-#. module: muk_ai
-#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/tools/tool_card.xml:0
 msgid "running…"
 msgstr "en cours…"
@@ -6206,55 +6275,3 @@ msgstr "view_context.id doit être un entier positif."
 #: model:ir.model,name:muk_ai.model_ir_websocket
 msgid "websocket message handling"
 msgstr "traitement des messages du websocket"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-msgid "Hand over"
-msgstr "Transférer"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-msgid "More"
-msgstr "Plus"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-msgid "Search"
-msgstr "Rechercher"
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__allow_chat
-msgid "Allow Chat"
-msgstr "Autoriser le chat"
-
-#. module: muk_ai
-#: model:ir.model.fields,help:muk_ai.field_muk_ai_agent__allow_chat
-msgid "Offer this agent in the agent picker of a chat."
-msgstr "Proposer cet agent dans le sélecteur d'agents d'un chat."
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_res_config_settings__module_muk_ai_browser
-msgid "MuK AI Browser"
-msgstr ""
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Browser"
-msgstr ""
-
-#. module: muk_ai
-#: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_browser
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Agents read and act on the web pages in your browser."
-msgstr "Les agents lisent et utilisent les pages web de votre navigateur."
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid ""
-"<strong>Save</strong> this page and come back here to set up the feature."
-msgstr ""
-"<strong>Enregistrez</strong> cette page et revenez ici pour configurer la "
-"fonctionnalité."
