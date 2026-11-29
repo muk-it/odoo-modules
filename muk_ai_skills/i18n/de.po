@@ -27,11 +27,11 @@ msgid ""
 "the skills panel in the chat composer.\n"
 msgstr ""
 "\n"
-"Fügt in der Datenbank gespeicherte Fähigkeits-Datensätze hinzu, die einen Namen, eine einzeilige\n"
+"Fügt in der Datenbank gespeicherte Skill-Datensätze hinzu, die einen Namen, eine einzeilige\n"
 "Beschreibung für die Erkennung durch das LLM, einen Markdown-Inhalt und unterstützende\n"
-"Anhänge bündeln. Sichtbare Fähigkeiten werden in einem System-Prompt-Anhang aufgeführt,\n"
-"damit der Agent selbstständig eine auswählen kann, und Benutzer können sie direkt\n"
-"mit einem Slash-Befehl /<name> oder über das Fähigkeiten-Panel im Chat-Eingabefeld\n"
+"Anhänge bündeln. Sichtbare Skills werden in einem System-Prompt-Anhang aufgeführt,\n"
+"damit der Agent selbstständig einen auswählen kann, und Benutzer können sie direkt\n"
+"mit einem Slash-Befehl /<name> oder über das Skills-Panel im Chat-Eingabefeld\n"
 "aufrufen.\n"
 
 #. module: muk_ai_skills
@@ -274,7 +274,7 @@ msgstr "KI-Sitzung"
 #. module: muk_ai_skills
 #: model:ir.model,name:muk_ai_skills.model_muk_ai_skill
 msgid "AI Skill"
-msgstr "KI-Fähigkeit"
+msgstr "KI-Skill"
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__active
@@ -299,14 +299,14 @@ msgid ""
 "Agents that can see this skill. Leave empty to make the skill visible to "
 "every agent."
 msgstr ""
-"Agenten, die diese Fähigkeit sehen können. Leer lassen, um die Fähigkeit für"
-" jeden Agenten sichtbar zu machen."
+"Agenten, die diesen Skill sehen können. Leer lassen, um den Skill für jeden "
+"Agenten sichtbar zu machen."
 
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_menu/skills_menu.js:0
 msgid "All skills"
-msgstr "Alle Fähigkeiten"
+msgstr "Alle Skills"
 
 #. module: muk_ai_skills
 #: model:ir.model.fields.selection,name:muk_ai_skills.selection__muk_ai_skill__scope__any
@@ -331,8 +331,8 @@ msgid ""
 "Attachments listed in the skill manifest. The agent can fetch any of them "
 "via read_resource using the uri from the manifest."
 msgstr ""
-"Anhänge, die im Fähigkeits-Manifest aufgeführt sind. Der Agent kann sie über"
-" read_resource mit der URI aus dem Manifest abrufen."
+"Anhänge, die im Skill-Manifest aufgeführt sind. Der Agent kann sie über "
+"read_resource mit der URI aus dem Manifest abrufen."
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_search
@@ -359,8 +359,7 @@ msgstr "Körper-Verlauf"
 #. odoo-python
 #: code:addons/muk_ai_skills/models/ai_session.py:0
 msgid "Cannot invoke a skill while the session is %s."
-msgstr ""
-"Eine Fähigkeit kann nicht aufgerufen werden, während die Sitzung %s ist."
+msgstr "Ein Skill kann nicht aufgerufen werden, während die Sitzung %s ist."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields.selection,name:muk_ai_skills.selection__muk_ai_skill__skill_type__chat
@@ -413,7 +412,7 @@ msgstr "Alle"
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills/skills.js:0
 msgid "Failed to invoke skill"
-msgstr "Fähigkeit konnte nicht aufgerufen werden"
+msgstr "Skill konnte nicht aufgerufen werden"
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_search
@@ -475,12 +474,12 @@ msgstr "MCP-Werkzeug-Mixin"
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_res_config_settings_form
 msgid "Manage AI Skills"
-msgstr "KI-Fähigkeiten verwalten"
+msgstr "KI-Skills verwalten"
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_form
 msgid "Markdown body returned when the skill is invoked."
-msgstr "Markdown-Inhalt, der beim Aufruf der Fähigkeit zurückgegeben wird."
+msgstr "Markdown-Inhalt, der beim Aufruf des Skills zurückgegeben wird."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,help:muk_ai_skills.field_muk_ai_skill__body
@@ -488,16 +487,16 @@ msgid ""
 "Markdown body returned when the skill is invoked. Optional: a manifest-only "
 "skill may rely solely on its attached resources."
 msgstr ""
-"Markdown-Inhalt, der beim Aufruf der Fähigkeit zurückgegeben wird. Optional:"
-" Eine reine Manifest-Fähigkeit kann sich ausschließlich auf ihre angehängten"
-" Ressourcen verlassen."
+"Markdown-Inhalt, der beim Aufruf des Skills zurückgegeben wird. Optional: "
+"Ein reiner Manifest-Skill kann sich ausschließlich auf seine angehängten "
+"Ressourcen verlassen."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,help:muk_ai_skills.field_muk_ai_skill__icon
 msgid "Material Symbol shown next to the skill in the chat skills menu."
 msgstr ""
-"Material Symbol, das neben der Fähigkeit im Fähigkeiten-Menü des Chats "
-"angezeigt wird."
+"Material Symbol, das neben dem Skill im Skills-Menü des Chats angezeigt "
+"wird."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__model_ids
@@ -510,7 +509,7 @@ msgid ""
 "Models the skill applies to. Leave empty to offer it on every model the "
 "scope allows."
 msgstr ""
-"Modelle, für die die Fähigkeit gilt. Leer lassen, um sie für jedes Modell "
+"Modelle, für die der Skill gilt. Leer lassen, um ihn für jedes Modell "
 "anzubieten, das der Geltungsbereich zulässt."
 
 #. module: muk_ai_skills
@@ -521,7 +520,7 @@ msgstr ""
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_search
 msgid "My Skills"
-msgstr "Meine Fähigkeiten"
+msgstr "Meine Skills"
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_search
@@ -532,7 +531,7 @@ msgstr "Benötigt etwas Geöffnetes"
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_menu/skills_menu.xml:0
 msgid "No skill matches."
-msgstr "Keine passende Fähigkeit."
+msgstr "Kein passender Skill."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields.selection,name:muk_ai_skills.selection__muk_ai_skill__scope__context
@@ -562,7 +561,7 @@ msgid ""
 "can decide when to invoke the skill."
 msgstr ""
 "Einzeilige Beschreibung, die dem LLM im System-Prompt-Anhang angezeigt wird,"
-" damit es entscheiden kann, wann die Fähigkeit aufgerufen wird."
+" damit es entscheiden kann, wann der Skill aufgerufen wird."
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_form
@@ -598,8 +597,8 @@ msgstr ""
 #: model:ir.module.module,summary:base.module_muk_ai_skills
 msgid "Pre-built AI agent skills the user or LLM can switch into"
 msgstr ""
-"Vorgefertigte KI-Agenten-Fähigkeiten, in die der Benutzer oder das LLM "
-"wechseln kann"
+"Vorgefertigte KI-Agenten-Skills, in die der Benutzer oder das LLM wechseln "
+"kann"
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__prompt_history
@@ -662,7 +661,7 @@ msgstr "Eingeschränkt"
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_menu/skills_menu.xml:0
 msgid "Search skills..."
-msgstr "Fähigkeiten suchen..."
+msgstr "Skills suchen..."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields.selection,name:muk_ai_skills.selection__muk_ai_skill__visibility__users
@@ -698,39 +697,37 @@ msgstr "Freigabe"
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_search
 msgid "Skill"
-msgstr "Fähigkeit"
+msgstr "Skill"
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/ai_session.py:0
 msgid "Skill %(name)r is not available."
-msgstr "Fähigkeit %(name)r ist nicht verfügbar."
+msgstr "Skill %(name)r ist nicht verfügbar."
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/ai_session.py:0
 msgid "Skill %(name)s %(requirement)s."
-msgstr "Fähigkeit %(name)s %(requirement)s."
+msgstr "Skill %(name)s %(requirement)s."
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
 msgid "Skill %(name)s asks for a chatter, which %(models)s does not have."
-msgstr "Fähigkeit %(name)s benötigt einen Chatter, den %(models)s nicht hat."
+msgstr "Skill %(name)s benötigt einen Chatter, den %(models)s nicht hat."
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
 msgid "Skill name %(name)r must match [a-z][a-z0-9_]*."
-msgstr "Fähigkeitsname %(name)r muss [a-z][a-z0-9_]* entsprechen."
+msgstr "Skill-Name %(name)r muss [a-z][a-z0-9_]* entsprechen."
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/mcp/skill.py:0
 msgid "Skill tools can only be invoked from inside an AI session."
-msgstr ""
-"Fähigkeiten-Werkzeuge können nur innerhalb einer KI-Sitzung aufgerufen "
-"werden."
+msgstr "Skill-Tools können nur innerhalb einer KI-Sitzung aufgerufen werden."
 
 #. module: muk_ai_skills
 #. odoo-javascript
@@ -738,7 +735,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:muk_ai_skills.action_muk_ai_skill
 #: model:ir.ui.menu,name:muk_ai_skills.menu_muk_ai_skill
 msgid "Skills"
-msgstr "KI-Fähigkeiten"
+msgstr "Skills"
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__name
@@ -760,7 +757,7 @@ msgstr "Wiederherstellen"
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills/skills.js:0
 msgid "Use the skill %s"
-msgstr "Fähigkeit %s verwenden"
+msgstr "Skill %s verwenden"
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__user_count
@@ -773,8 +770,8 @@ msgid ""
 "User who owns the skill. Only the owner or an administrator can edit or "
 "delete it."
 msgstr ""
-"Benutzer, dem die Fähigkeit gehört. Nur der Eigentümer oder ein "
-"Administrator kann sie bearbeiten oder löschen."
+"Benutzer, dem der Skill gehört. Nur der Eigentümer oder ein Administrator "
+"kann ihn bearbeiten oder löschen."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,help:muk_ai_skills.field_muk_ai_skill__user_ids
@@ -784,11 +781,11 @@ msgid ""
 "automated agent sessions run as their configured user and only see the "
 "skills visible to that user."
 msgstr ""
-"Benutzer, mit denen die Fähigkeit geteilt wird. Bleibt das Feld leer, ist "
-"die Fähigkeit für alle Benutzer freigegeben. Neue Fähigkeiten sind "
-"standardmäßig privat für ihren Eigentümer. Geplante und automatisierte "
-"Agentensitzungen laufen unter ihrem konfigurierten Benutzer und sehen nur "
-"die für diesen Benutzer sichtbaren Fähigkeiten."
+"Benutzer, mit denen der Skill geteilt wird. Bleibt das Feld leer, ist der "
+"Skill für alle Benutzer freigegeben. Neue Skills sind standardmäßig privat "
+"für ihren Eigentümer. Geplante und automatisierte Agentensitzungen laufen "
+"unter ihrem konfigurierten Benutzer und sehen nur die für diesen Benutzer "
+"sichtbaren Skills."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__visibility
@@ -802,9 +799,9 @@ msgid ""
 "what is on screen is offered only there, and is refused when it is invoked "
 "against nothing."
 msgstr ""
-"Was der Benutzer geöffnet haben muss, damit die Fähigkeit gilt. Eine "
-"Fähigkeit, die auf das wirkt, was auf dem Bildschirm geöffnet ist, wird nur "
-"dort angeboten und abgelehnt, wenn sie ohne Bezug aufgerufen wird."
+"Was der Benutzer geöffnet haben muss, damit der Skill gilt. Ein Skill, der "
+"auf das wirkt, was auf dem Bildschirm geöffnet ist, wird nur dort angeboten "
+"und abgelehnt, wenn er ohne Bezug aufgerufen wird."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,help:muk_ai_skills.field_muk_ai_skill__skill_type
@@ -813,9 +810,9 @@ msgid ""
 "model and invoked by name; every other surface adds its own type and offers "
 "them for the user to pick."
 msgstr ""
-"Wo die Fähigkeit angeboten wird. Nur Chat-Fähigkeiten werden dem "
-"Sprachmodell aufgelistet und über ihren Namen aufgerufen; jede andere "
-"Oberfläche ergänzt ihren eigenen Typ und bietet sie zur Auswahl an."
+"Wo der Skill angeboten wird. Nur Chat-Skills werden dem Sprachmodell "
+"aufgelistet und über ihren Namen aufgerufen; jede andere Oberfläche ergänzt "
+"ihren eigenen Typ und bietet sie zur Auswahl an."
 
 #. module: muk_ai_skills
 #: model:ir.model.fields,help:muk_ai_skills.field_muk_ai_skill__visibility
@@ -823,8 +820,8 @@ msgid ""
 "Who can pick the skill in chat. The share list stays empty when the skill is"
 " visible to everyone."
 msgstr ""
-"Wer die Fähigkeit im Chat auswählen kann. Die Freigabeliste bleibt leer, "
-"wenn die Fähigkeit für alle sichtbar ist."
+"Wer den Skill im Chat auswählen kann. Die Freigabeliste bleibt leer, wenn "
+"der Skill für alle sichtbar ist."
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_search
@@ -834,7 +831,7 @@ msgstr "Funktioniert überall"
 #. module: muk_ai_skills
 #: model:ir.model.constraint,message:muk_ai_skills.constraint_muk_ai_skill_unique_name_owner
 msgid "You already own a skill with this technical name."
-msgstr "Sie besitzen bereits eine Fähigkeit mit diesem technischen Namen."
+msgstr "Sie besitzen bereits einen Skill mit diesem technischen Namen."
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_form
