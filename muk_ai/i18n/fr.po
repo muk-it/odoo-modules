@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 16:37+0000\n"
-"PO-Revision-Date: 2026-09-14 16:37+0000\n"
+"POT-Creation-Date: 2026-11-29 21:40+0000\n"
+"PO-Revision-Date: 2026-11-29 21:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -984,7 +984,6 @@ msgstr "Approbation"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_approval
-#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
 msgid "Approval Logs"
 msgstr "Journaux d'approbation"
 
@@ -997,6 +996,13 @@ msgstr "Mode d'approbation"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__override_approval_mode
 msgid "Approval Mode Override"
 msgstr "Remplacement du mode d'approbation"
+
+#. module: muk_ai
+#: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
+msgid "Approvals"
+msgstr "Approbations"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -1535,6 +1541,13 @@ msgid "Clear"
 msgstr "Effacer"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Clear the view context pinned to this session"
+msgstr "Effacer le contexte de vue épinglé à cette session"
+
+#. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__cleared_at
 msgid "Cleared At"
 msgstr "Effacé le"
@@ -1703,11 +1716,6 @@ msgstr "Configuration"
 #, python-format
 msgid "Confirmation required"
 msgstr "Confirmation requise"
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Connect AI"
-msgstr "Connecter l'IA"
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_provider_form
@@ -4233,6 +4241,7 @@ msgstr "Épinglé"
 
 #. module: muk_ai
 #: model:muk_ai.agent.suggestion,label:muk_ai.agent_general_suggestion_summarize
+#: model:muk_ai.agent.suggestion,label:muk_ai.agent_read_only_suggestion_pipeline
 msgid "Pipeline"
 msgstr "Pipeline"
 
@@ -4922,6 +4931,7 @@ msgstr "Envoyer"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_ir_model__ai_sensitive
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_search_approval
 msgid "Sensitive for AI"
 msgstr "Sensible pour l'IA"
 
@@ -5132,6 +5142,13 @@ msgstr "Afficher tous les chats"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Show available slash commands"
+msgstr "Afficher les commandes slash disponibles"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/types/sources_tab.xml:0
 #, python-format
 msgid "Show less"
@@ -5214,6 +5231,13 @@ msgstr "Nom de l'espace"
 #, python-format
 msgid "Spaces"
 msgstr "Espaces"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Start a fresh conversation in this session"
+msgstr "Démarrer une nouvelle conversation dans cette session"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -5356,6 +5380,13 @@ msgstr "Suggestions (JSON)"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Summarize and collapse older turns to free context"
+msgstr "Résumer et replier les tours plus anciens pour libérer du contexte"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 #, python-format
 msgid "Summarizing conversation…"
@@ -5393,6 +5424,13 @@ msgstr "Prend en charge la recherche web"
 #, python-format
 msgid "Switch agent"
 msgstr "Changer d'agent"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Switch the active agent"
+msgstr "Changer l'agent actif"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__disabled_tool_sources
@@ -5805,6 +5843,13 @@ msgstr "Total"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__total_cost
 msgid "Total Cost"
 msgstr "Coût total"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Transfer this chat to another user"
+msgstr "Transmettre ce chat à un autre utilisateur"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__turn_seq
@@ -6633,11 +6678,6 @@ msgstr ""
 "\n"
 "Trie par total facturé décroissant. Termine par une ligne de total général des 10 premiers et la part du chiffre d'affaires total de l'entreprise qu'ils représentent.\n"
 "        "
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__rating_ids
-msgid "Ratings"
-msgstr "Évaluations"
 
 #. module: muk_ai
 #: model:muk_ai.agent,name:muk_ai.agent_read_only
