@@ -6,10 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 16:38+0000\n"
-"PO-Revision-Date: 2026-09-14 16:38+0000\n"
+"POT-Creation-Date: 2026-11-29 21:40+0000\n"
+"PO-Revision-Date: 2026-11-29 21:40+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -1626,6 +1627,12 @@ msgstr ""
 #: code:addons/muk_ai/static/src/chat/sidebar/chat_sidebar.xml:0
 msgid "Clear"
 msgstr "Cancella"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Clear the view context pinned to this session"
+msgstr "Cancella il contesto della vista fissato a questa sessione"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__cleared_at
@@ -5047,6 +5054,12 @@ msgstr "Esegui %(method)s su %(what)s"
 
 #. module: muk_ai
 #: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_automation
+msgid "Run AI agents as server actions and automation rule steps."
+msgstr ""
+"Eseguire agenti IA come azioni server e passaggi delle regole di "
+"automazione."
+
+#. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "Run agents from server actions and automation rules."
 msgstr "Esegui agenti da azioni server e regole di automazione."
@@ -5443,6 +5456,12 @@ msgstr "Mostra tutte le chat"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Show available slash commands"
+msgstr "Mostra i comandi slash disponibili"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/types/sources_tab.xml:0
 msgid "Show less"
 msgstr "Mostra meno"
@@ -5458,6 +5477,13 @@ msgstr "Mostra solo i non letti"
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Show summary"
 msgstr "Mostra il riepilogo"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Show what the next turn sends and how full the context window is"
+msgstr ""
+"Mostra cosa invia il prossimo turno e quanto è piena la finestra di contesto"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_approval__signature
@@ -5524,6 +5550,12 @@ msgstr "Nome dello spazio"
 #: model:ir.ui.menu,name:muk_ai.menu_ai_space
 msgid "Spaces"
 msgstr "Spazi"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Start a fresh conversation in this session"
+msgstr "Avvia una nuova conversazione in questa sessione"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -5660,6 +5692,12 @@ msgstr "Suggerimenti (JSON)"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Summarize and collapse older turns to free context"
+msgstr "Riassumi e comprimi i turni precedenti per liberare contesto"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Summarizing conversation…"
 msgstr "Riepilogo della conversazione in corso…"
@@ -5695,6 +5733,12 @@ msgstr "Supporta ricerca web"
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 msgid "Switch agent"
 msgstr "Cambia agente"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Switch the active agent"
+msgstr "Cambia l'agente attivo"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__disabled_tool_sources
@@ -6112,6 +6156,12 @@ msgstr "Totale"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__total_cost
 msgid "Total Cost"
 msgstr "Costo totale"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+msgid "Transfer this chat to another user"
+msgstr "Passa questa chat a un altro utente"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__turn_seq
