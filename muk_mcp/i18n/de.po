@@ -29,7 +29,7 @@ msgstr ""
 "\n"
 "Implementiert einen MCP-Server (Model Context Protocol) in Odoo. KI-\n"
 "Clients wie Claude Code, Claude Desktop, Codex, Cursor und\n"
-"OpenCode verbinden sich mit einem MCP-Schlüssel mit dem Endpunkt /api/mcp\n"
+"OpenCode verbinden sich mit einem MCP-Schlüssel mit dem Endpoint /api/mcp\n"
 "und arbeiten über Tools, Prompts und Ressourcen mit der Datenbank,\n"
 "mit den Zugriffsrechten des Benutzers, dem der Schlüssel gehört. Jeder\n"
 "Aufruf wird in einem Prüfprotokoll festgehalten.\n"
@@ -1177,7 +1177,7 @@ msgstr "Ratenlimitierung"
 #: code:addons/muk_mcp/static/src/playground/prompts_panel/prompts_panel.xml:0
 #: code:addons/muk_mcp/static/src/playground/response_panel/response_panel.xml:0
 msgid "Raw JSON-RPC response"
-msgstr "Rohe JSON-RPC-Antwort"
+msgstr "Rohe JSON-RPC-Response"
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -1249,7 +1249,7 @@ msgstr "Bericht %r nicht gefunden."
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_log__request_data
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_mcp_log_form
 msgid "Request"
-msgstr "Anfrage"
+msgstr "Request"
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -1274,7 +1274,7 @@ msgstr "Die Ressource %s ist leer."
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_log__response_data
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_mcp_log_form
 msgid "Response"
-msgstr "Antwort"
+msgstr "Response"
 
 #. module: muk_mcp
 #: model:ir.model.fields,help:muk_mcp.field_muk_mcp_tool__registry
