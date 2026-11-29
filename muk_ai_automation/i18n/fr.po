@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 00:17+0000\n"
-"PO-Revision-Date: 2026-10-10 23:36+0000\n"
+"POT-Creation-Date: 2026-11-29 21:44+0000\n"
+"PO-Revision-Date: 2026-11-29 21:44+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -179,7 +179,6 @@ msgstr "Créez une action d'agent"
 #. module: muk_ai_automation
 #: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_dispatch_mode
 #: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_dispatch_mode
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
 msgid "Dispatch"
 msgstr "Répartition"
 
@@ -410,8 +409,7 @@ msgstr "Résumer les contacts étiquetés"
 
 #. module: muk_ai_automation
 #: model:ir.actions.server,agent_prompt:muk_ai_automation.demo_agent_action_partner_summary
-msgid ""
-"Summarize this contact: {{ record.display_name }} ({{ record.email }})"
+msgid "Summarize this contact: {{ record.display_name }} ({{ record.email }})"
 msgstr "Résume ce contact : {{ record.display_name }} ({{ record.email }})"
 
 #. module: muk_ai_automation
@@ -585,13 +583,13 @@ msgstr "Planifiés"
 #. module: muk_ai_automation
 #: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_space_id
 #: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_space_id
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
 msgid "Space"
 msgstr "Espace"
 
 #. module: muk_ai_automation
 #: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_space_id
 #: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_space_id
+#: model:ir.model.fields,help:muk_ai_automation.field_muk_ai_session__action_space_id
 msgid ""
 "System space that lists the chats of this action. Leave empty to list them "
 "under Automation, or under Scheduled for a scheduled action."
@@ -607,6 +605,21 @@ msgid ""
 msgstr ""
 "<i class=\"fa fa-bars me-1\" aria-hidden=\"true\"/>\n"
 "                                    <span>Menu Actions</span>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "<i class=\"fa fa-clock-o me-1\" title=\"Interval\"/>"
+msgstr "<i class=\"fa fa-clock-o me-1\" title=\"Intervalle\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid "<i class=\"fa fa-comments me-1\" title=\"Dispatch\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"fa fa-comments me-1\" title=\"Répartition\" aria-hidden=\"true\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid "<i class=\"fa fa-folder-o me-1\" title=\"Space\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"fa fa-folder-o me-1\" title=\"Espace\" aria-hidden=\"true\"/>"
 
 #. module: muk_ai_automation
 #: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
@@ -662,8 +675,3 @@ msgstr "Espace de l'action"
 #: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_server_usage
 msgid "Started By Usage"
 msgstr "Usage de l'action de départ"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Interval"
-msgstr "Intervalle"
