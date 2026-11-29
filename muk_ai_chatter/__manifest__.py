@@ -9,7 +9,7 @@
         drafts the message being written. Chats linked to a record are listed
         in its chatter and collected in a Records space.
     """,
-    'version': '16.0.1.1.14',
+    'version': '16.0.1.1.15',
     'category': 'Productivity',
     'license': 'LGPL-3',
     'author': 'MuK IT',
@@ -38,6 +38,9 @@
         ],
         'web.assets_tests': [
             'muk_ai_chatter/static/tests/tours/chatter_tour.js',
+        ],
+        'web.tests_assets': [
+            'muk_ai_chatter/static/tests/helpers/**/*.js',
         ],
         'web.qunit_suite_tests': [
             'muk_ai_chatter/static/tests/*_tests.js',
