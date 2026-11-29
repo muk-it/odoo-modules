@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-29 20:34+0000\n"
-"PO-Revision-Date: 2026-04-29 20:34+0000\n"
+"POT-Creation-Date: 2026-11-29 21:20+0000\n"
+"PO-Revision-Date: 2026-11-29 21:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -22,6 +22,13 @@ msgstr ""
 msgid ""
 "%(field)s is not a binary field of %(model)s. Binary fields: %(fields)s"
 msgstr "%(field)s ist kein Binärfeld von %(model)s. Binärfelder: %(fields)s"
+
+#. module: muk_mcp
+#. odoo-python
+#: code:addons/muk_mcp/mcp/upload.py:0
+#, python-format
+msgid "%s holds no file to unpack."
+msgstr "%s enthält keine Datei zum Entpacken."
 
 #. module: muk_mcp
 #. odoo-python
@@ -95,7 +102,9 @@ msgstr "API-Schlüssel"
 #: code:addons/muk_mcp/models/tool.py:0
 #, python-format
 msgid "Access denied: this tool changes data, but the access is read-only"
-msgstr "Zugriff verweigert: Dieses Werkzeug ändert Daten, der Zugriff ist aber schreibgeschützt"
+msgstr ""
+"Zugriff verweigert: Dieses Werkzeug ändert Daten, der Zugriff ist aber "
+"schreibgeschützt"
 
 #. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_key__active
@@ -170,6 +179,17 @@ msgstr ""
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_connect__bearer_key
 msgid "Bearer Key"
 msgstr "Bearer-Schlüssel"
+
+#. module: muk_mcp
+#: model_terms:ir.actions.act_window,help:muk_mcp.action_mcp_tool
+msgid ""
+"Built-in tools ship with the installed modules and are listed in\n"
+"\t\t\t\tthe Playground. You can add custom tools here; a database tool\n"
+"\t\t\t\toverrides a built-in one with the same name."
+msgstr ""
+"Integrierte Werkzeuge werden von den installierten Modulen bereitgestellt und\n"
+"\t\t\t\tim Playground aufgelistet. Hier können Sie eigene Werkzeuge hinzufügen; ein\n"
+"\t\t\t\tWerkzeug aus der Datenbank ersetzt ein integriertes mit demselben Namen."
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -888,9 +908,16 @@ msgid "Name"
 msgstr "Name"
 
 #. module: muk_mcp
+#. odoo-python
+#: code:addons/muk_mcp/models/res_users.py:0
+#, python-format
+msgid "New MCP Key"
+msgstr "Neuer MCP-Schlüssel"
+
+#. module: muk_mcp
 #: model_terms:ir.actions.act_window,help:muk_mcp.action_mcp_tool
-msgid "No MCP tools configured."
-msgstr "Keine MCP-Werkzeuge konfiguriert."
+msgid "No custom MCP tools yet."
+msgstr "Noch keine eigenen MCP-Werkzeuge."
 
 #. module: muk_mcp
 #. odoo-python
@@ -1402,15 +1429,6 @@ msgid "Tools"
 msgstr "Werkzeuge"
 
 #. module: muk_mcp
-#: model_terms:ir.actions.act_window,help:muk_mcp.action_mcp_tool
-msgid ""
-"Tools are automatically created when the module is installed.\n"
-"\t\t\t\tYou can add custom tools here."
-msgstr ""
-"Werkzeuge werden automatisch erstellt, wenn das Modul installiert wird.\n"
-"\t\t\t\tHier können Sie eigene Werkzeuge hinzufügen."
-
-#. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_transfer__uri
 msgid "URI"
 msgstr ""
@@ -1507,13 +1525,6 @@ msgstr "curl kopiert"
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_generate_key_form
 msgid "e.g. Claude Desktop, Cursor"
 msgstr "z. B. Claude Desktop, Cursor"
-
-#. module: muk_mcp
-#. odoo-python
-#: code:addons/muk_mcp/mcp/read.py:0
-#, python-format
-msgid "groupby is required"
-msgstr "groupby ist erforderlich"
 
 #. module: muk_mcp
 #. odoo-javascript

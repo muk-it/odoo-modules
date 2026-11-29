@@ -99,11 +99,12 @@
 		<field name="context">{'search_default_active': 1}</field>
 		<field name="help" type="html">
 			<p class="o_view_nocontent_smiling_face">
-				No MCP tools configured.
+				No custom MCP tools yet.
 			</p>
 			<p>
-				Tools are automatically created when the module is installed.
-				You can add custom tools here.
+				Built-in tools ship with the installed modules and are listed in
+				the Playground. You can add custom tools here; a database tool
+				overrides a built-in one with the same name.
 			</p>
 		</field>
 	</record>
