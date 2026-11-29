@@ -58,7 +58,7 @@ class ResUsers(models.Model):
         """Open the wizard to generate a new MCP key for this user."""
         return {
             'type': 'ir.actions.act_window',
-            'name': 'New MCP Key',
+            'name': self.env._('New MCP Key'),
             'res_model': 'muk_mcp.generate_key',
             'views': [(False, 'form')],
             'target': 'new',

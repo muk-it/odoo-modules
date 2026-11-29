@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-29 20:34+0000\n"
-"PO-Revision-Date: 2026-04-29 20:34+0000\n"
+"POT-Creation-Date: 2026-11-29 21:15+0000\n"
+"PO-Revision-Date: 2026-11-29 21:15+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -21,6 +21,12 @@ msgstr ""
 msgid ""
 "%(field)s is not a binary field of %(model)s. Binary fields: %(fields)s"
 msgstr "%(field)s ist kein Binärfeld von %(model)s. Binärfelder: %(fields)s"
+
+#. module: muk_mcp
+#. odoo-python
+#: code:addons/muk_mcp/mcp/upload.py:0
+msgid "%s holds no file to unpack."
+msgstr "%s enthält keine Datei zum Entpacken."
 
 #. module: muk_mcp
 #. odoo-python
@@ -90,6 +96,12 @@ msgstr ""
 #. module: muk_mcp
 #. odoo-python
 #: code:addons/muk_mcp/mcp/upload.py:0
+msgid "A file name is required with text or data."
+msgstr "Zu Text oder Daten wird ein Dateiname benötigt."
+
+#. module: muk_mcp
+#. odoo-python
+#: code:addons/muk_mcp/mcp/upload.py:0
 msgid "A model and record ID are required with a field."
 msgstr "Zu einem Feld werden ein Modell und eine Datensatz-ID benötigt."
 
@@ -115,11 +127,14 @@ msgstr "API-Schlüssel"
 #. odoo-python
 #: code:addons/muk_mcp/models/tool.py:0
 msgid "Access denied: this tool changes data, but the access is read-only"
-msgstr "Zugriff verweigert: Dieses Werkzeug ändert Daten, der Zugriff ist aber schreibgeschützt"
+msgstr ""
+"Zugriff verweigert: Dieses Werkzeug ändert Daten, der Zugriff ist aber "
+"schreibgeschützt"
 
 #. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_key__active
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_prompt__active
+#: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_sandbox__active
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_session__active
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_tool__active
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_mcp_prompt_search
@@ -215,6 +230,17 @@ msgstr ""
 "Integrierte Prompts werden mit dem Modul ausgeliefert. Hier können Sie\n"
 "\t\t\t\teigene Prompts hinzufügen; ein Prompt aus der Datenbank überschreibt\n"
 "\t\t\t\teinen integrierten Prompt mit demselben Namen."
+
+#. module: muk_mcp
+#: model_terms:ir.actions.act_window,help:muk_mcp.action_mcp_tool
+msgid ""
+"Built-in tools ship with the installed modules and are listed in\n"
+"\t\t\t\tthe Playground. You can add custom tools here; a database tool\n"
+"\t\t\t\toverrides a built-in one with the same name."
+msgstr ""
+"Integrierte Werkzeuge werden von den installierten Modulen bereitgestellt und\n"
+"\t\t\t\tim Playground aufgelistet. Hier können Sie eigene Werkzeuge hinzufügen; ein\n"
+"\t\t\t\tWerkzeug aus der Datenbank ersetzt ein integriertes mit demselben Namen."
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -448,6 +474,7 @@ msgstr "Beschreiben Sie, was dieses Werkzeug tut..."
 #. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_generate_key__name
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_prompt__description
+#: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_sandbox__description
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_tool__description
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_mcp_prompt_form
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_mcp_tool_form
@@ -465,6 +492,7 @@ msgstr "Beschreibung"
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_mixin__display_name
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_notification__display_name
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_prompt__display_name
+#: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_sandbox__display_name
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_session__display_name
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_tool__display_name
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_transfer__display_name
@@ -629,6 +657,7 @@ msgstr "HTTP-Routing"
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_mixin__id
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_notification__id
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_prompt__id
+#: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_sandbox__id
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_session__id
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_tool__id
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_transfer__id
@@ -952,15 +981,14 @@ msgid "MCP Prompts"
 msgstr "MCP-Prompts"
 
 #. module: muk_mcp
+#: model:ir.model,name:muk_mcp.model_muk_mcp_sandbox
+msgid "MCP Sandbox"
+msgstr "MCP-Sandbox"
+
+#. module: muk_mcp
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_res_config_settings_form
 msgid "MCP Server"
 msgstr "MCP-Server"
-
-#. module: muk_mcp
-#: model:ir.model.fields,field_description:muk_mcp.field_res_config_settings__module_muk_mcp_skills
-#: model_terms:ir.ui.view,arch_db:muk_mcp.view_res_config_settings_form
-msgid "MCP Skills"
-msgstr "MCP Skills"
 
 #. module: muk_mcp
 #: model:ir.model,name:muk_mcp.model_muk_mcp_session
@@ -973,6 +1001,12 @@ msgstr "MCP-Sitzung"
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_users_form_simple
 msgid "MCP Sessions"
 msgstr "MCP-Sitzungen"
+
+#. module: muk_mcp
+#: model:ir.model.fields,field_description:muk_mcp.field_res_config_settings__module_muk_mcp_skills
+#: model_terms:ir.ui.view,arch_db:muk_mcp.view_res_config_settings_form
+msgid "MCP Skills"
+msgstr "MCP Skills"
 
 #. module: muk_mcp
 #: model:ir.model,name:muk_mcp.model_muk_mcp_tool
@@ -1047,9 +1081,16 @@ msgstr ""
 
 #. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_prompt__name
+#: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_sandbox__name
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_tool__name
 msgid "Name"
 msgstr "Name"
+
+#. module: muk_mcp
+#. odoo-python
+#: code:addons/muk_mcp/models/res_users.py:0
+msgid "New MCP Key"
+msgstr "Neuer MCP-Schlüssel"
 
 #. module: muk_mcp
 #: model_terms:ir.actions.act_window,help:muk_mcp.action_mcp_prompt
@@ -1058,8 +1099,8 @@ msgstr "Keine MCP-Prompts konfiguriert."
 
 #. module: muk_mcp
 #: model_terms:ir.actions.act_window,help:muk_mcp.action_mcp_tool
-msgid "No MCP tools configured."
-msgstr "Keine MCP-Werkzeuge konfiguriert."
+msgid "No custom MCP tools yet."
+msgstr "Noch keine eigenen MCP-Werkzeuge."
 
 #. module: muk_mcp
 #. odoo-python
@@ -1087,8 +1128,7 @@ msgstr "Keine Nachrichten zurückgegeben."
 
 #. module: muk_mcp
 #. odoo-python
-#: code:addons/muk_mcp/mcp/read.py:0 code:addons/muk_mcp/mcp/report.py:0
-#: code:addons/muk_mcp/mcp/write.py:0
+#: code:addons/muk_mcp/mcp/mixin.py:0
 msgid "No record IDs provided"
 msgstr "Keine Datensatz-IDs angegeben"
 
@@ -1139,6 +1179,18 @@ msgstr "Vorgang"
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_notification__params
 msgid "Params"
 msgstr "Parameter"
+
+#. module: muk_mcp
+#. odoo-python
+#: code:addons/muk_mcp/mcp/write.py:0
+msgid "Pass \"values\" as one JSON object."
+msgstr "Übergeben Sie \"values\" als ein JSON-Objekt."
+
+#. module: muk_mcp
+#. odoo-python
+#: code:addons/muk_mcp/mcp/upload.py:0
+msgid "Pass exactly one of file, text or data."
+msgstr "Übergeben Sie genau eines von file, text oder data."
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -1197,7 +1249,7 @@ msgstr "Prompt nicht gefunden: %s"
 #: code:addons/muk_mcp/static/src/playground/prompts_panel.js:0
 #: model:ir.ui.menu,name:muk_mcp.menu_mcp_prompts
 msgid "Prompts"
-msgstr ""
+msgstr "Prompts"
 
 #. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_session__protocol_version
@@ -1424,6 +1476,7 @@ msgstr "Wählen oder erzeugen Sie zuerst einen MCP-Schlüssel."
 
 #. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_prompt__sequence
+#: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_sandbox__sequence
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_tool__sequence
 msgid "Sequence"
 msgstr "Reihenfolge"
@@ -1485,6 +1538,13 @@ msgstr ""
 #: model:ir.model.fields,help:muk_mcp.field_muk_mcp_transfer__key_name
 msgid "The API key the link was issued to."
 msgstr "Der API-Schlüssel, für den der Link ausgestellt wurde."
+
+#. module: muk_mcp
+#: model:ir.model.fields,help:muk_mcp.field_muk_mcp_transfer__attachment_id
+msgid "The attachment an upload fills or a produced file is served from."
+msgstr ""
+"Der Anhang, den ein Upload befüllt oder aus dem eine erzeugte Datei "
+"geliefert wird."
 
 #. module: muk_mcp
 #. odoo-python
@@ -1607,15 +1667,6 @@ msgid "Tools"
 msgstr "Werkzeuge"
 
 #. module: muk_mcp
-#: model_terms:ir.actions.act_window,help:muk_mcp.action_mcp_tool
-msgid ""
-"Tools are automatically created when the module is installed.\n"
-"\t\t\t\tYou can add custom tools here."
-msgstr ""
-"Werkzeuge werden automatisch erstellt, wenn das Modul installiert wird.\n"
-"\t\t\t\tHier können Sie eigene Werkzeuge hinzufügen."
-
-#. module: muk_mcp
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_transfer__uri
 msgid "URI"
 msgstr ""
@@ -1728,12 +1779,6 @@ msgid "e.g. Claude Desktop, Cursor"
 msgstr "z. B. Claude Desktop, Cursor"
 
 #. module: muk_mcp
-#. odoo-python
-#: code:addons/muk_mcp/mcp/read.py:0
-msgid "groupby is required"
-msgstr "groupby ist erforderlich"
-
-#. module: muk_mcp
 #. odoo-javascript
 #: code:addons/muk_mcp/static/src/playground/playground.xml:0
 msgid "image ·"
@@ -1764,28 +1809,3 @@ msgstr "prompts/get fehlgeschlagen: %s"
 #: code:addons/muk_mcp/static/src/playground/prompts_panel.xml:0
 msgid "to run"
 msgstr "zum Ausführen"
-
-#. module: muk_mcp
-#. odoo-python
-#: code:addons/muk_mcp/mcp/upload.py:0
-msgid "A file name is required with text or data."
-msgstr "Zu Text oder Daten wird ein Dateiname benötigt."
-
-#. module: muk_mcp
-#. odoo-python
-#: code:addons/muk_mcp/mcp/write.py:0
-msgid "Pass \"values\" as one JSON object."
-msgstr "Übergeben Sie \"values\" als ein JSON-Objekt."
-
-#. module: muk_mcp
-#. odoo-python
-#: code:addons/muk_mcp/mcp/upload.py:0
-msgid "Pass exactly one of file, text or data."
-msgstr "Übergeben Sie genau eines von file, text oder data."
-
-#. module: muk_mcp
-#: model:ir.model.fields,help:muk_mcp.field_muk_mcp_transfer__attachment_id
-msgid "The attachment an upload fills or a produced file is served from."
-msgstr ""
-"Der Anhang, den ein Upload befüllt oder aus dem eine erzeugte Datei "
-"geliefert wird."
