@@ -989,7 +989,6 @@ msgstr "Répond immédiatement, réfléchit à peine"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_approval
-#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
 msgid "Approval Logs"
 msgstr "Journaux d'approbation"
 
@@ -1006,6 +1005,9 @@ msgstr "Remplacement du mode d'approbation"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/pills/pills.js:0
+#: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
 msgid "Approvals"
 msgstr "Approbations"
 
@@ -1029,6 +1031,8 @@ msgid "Approve or reject to continue..."
 msgstr "Approuvez ou rejetez pour continuer..."
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_approval__decision__approved
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_approval_search
 msgid "Approved"
@@ -1070,6 +1074,7 @@ msgstr "Arguments"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/artifacts.xml:0
+#: code:addons/muk_ai/static/src/chat/chat/chat.xml:0
 msgid "Artifacts"
 msgstr "Artefacts"
 
@@ -1447,7 +1452,6 @@ msgstr "Discussion"
 
 #. module: muk_ai
 #. odoo-javascript
-#: code:addons/muk_ai/static/src/core/chat_plugin/chat_plugin.js:0
 #: code:addons/muk_ai/static/src/core/commands/commands.js:0
 msgid "Chat %s"
 msgstr "Chat %s"
@@ -1493,6 +1497,8 @@ msgid "Chat shared with you"
 msgstr "Discussion partagée avec vous"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_space__session_count
 msgid "Chats"
 msgstr "Discussions"
@@ -1675,11 +1681,6 @@ msgstr "Configuration"
 #: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
 msgid "Confirmation required"
 msgstr "Confirmation requise"
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Connect AI"
-msgstr "Connecter l'IA"
 
 #. module: muk_ai
 #: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_mcp
@@ -2257,6 +2258,7 @@ msgstr "Entrée"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/core/utils/utils.js:0
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__error_message
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_session__state__error
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_session_search
@@ -2564,6 +2566,7 @@ msgstr "Routage HTTP"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat/chat.xml:0
 #: code:addons/muk_ai/static/src/chat/tool_card/tool_labels.js:0
 msgid "Hand over"
 msgstr "Transférer"
@@ -3212,6 +3215,7 @@ msgstr "Gérer"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/sidebar/sidebar.xml:0
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 msgid "Mark all as read"
 msgstr "Tout marquer comme lu"
 
@@ -3597,7 +3601,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/window/window.xml:0
 #: code:addons/muk_ai/static/src/core/commands/commands.js:0
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 #: model:ir.ui.menu,name:muk_ai.menu_ai_root
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "MuK AI"
@@ -3820,6 +3823,7 @@ msgstr ""
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/sidebar/sidebar.xml:0
+#: code:addons/muk_ai/static/src/core/chat_plugin/chat_plugin.js:0
 #: code:addons/muk_ai/static/src/core/commands/commands.js:0
 #: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 msgid "New Chat"
@@ -4273,6 +4277,7 @@ msgstr "Épinglé"
 
 #. module: muk_ai
 #: model:muk_ai.agent.suggestion,label:muk_ai.agent_general_suggestion_summarize
+#: model:muk_ai.agent.suggestion,label:muk_ai.agent_read_only_suggestion_pipeline
 msgid "Pipeline"
 msgstr "Pipeline"
 
@@ -4441,6 +4446,7 @@ msgstr "Objet"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 msgid "Question"
 msgstr "Question"
 
@@ -4636,6 +4642,8 @@ msgid "Reject"
 msgstr "Rejeter"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_approval__decision__rejected
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_approval_search
 msgid "Rejected"
@@ -5011,6 +5019,7 @@ msgstr "Envoyer"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_ir_model__ai_sensitive
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_search_approval
 msgid "Sensitive for AI"
 msgstr "Sensible pour l'IA"
 
