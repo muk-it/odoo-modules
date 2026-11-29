@@ -177,7 +177,7 @@ msgid ""
 "                <em>Run AI Agent</em> to fire an AI agent on a cron cadence."
 msgstr ""
 "Verknüpfen Sie eine geplante Aktion mit einer Serveraktion vom Typ\n"
-"                <em>KI-Agent ausführen</em>, um einen KI-Agenten in einem festen Takt auszulösen."
+"                <em>KI-Agent ausführen</em>, um einen KI-Agenten im Cron-Takt auszulösen."
 
 #. module: muk_ai_automation
 #: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form_agent
