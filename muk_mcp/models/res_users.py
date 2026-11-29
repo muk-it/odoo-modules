@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import _, fields, models
 
 from odoo.addons.base.models.res_users import check_identity
 
@@ -50,7 +50,7 @@ class ResUsers(models.Model):
     def action_generate_mcp_key(self):
         return {
             'type': 'ir.actions.act_window',
-            'name': 'New MCP Key',
+            'name': _('New MCP Key'),
             'res_model': 'muk_mcp.generate_key',
             'views': [(False, 'form')],
             'target': 'new',
