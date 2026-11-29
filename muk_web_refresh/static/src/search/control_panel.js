@@ -1,4 +1,5 @@
 import { browser } from '@web/core/browser/browser';
+import { _t } from '@web/core/l10n/translation';
 import { useBus } from '@web/core/utils/hooks';
 import { patch } from '@web/core/utils/patch';
 
@@ -98,6 +99,11 @@ patch(ControlPanel.prototype, {
             },
             () => [this.autoLoadState.active, this.visibilityState.hidden],
         );
+    },
+    get refreshTitle() {
+        return this.autoLoadState.active
+            ? _t('Auto Refresh Active (Double-Click to Disable)')
+            : _t('Refresh (Double-Click for Auto Refresh)');
     },
     checkAutoLoadAvailability() {
         return ['kanban', 'list'].includes(this.env.config.viewType);

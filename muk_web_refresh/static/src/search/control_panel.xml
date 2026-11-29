@@ -16,7 +16,7 @@
                 <button
                     class="btn btn-link p-0 d-inline-flex align-items-center justify-content-center"
                     type="button"
-                    t-att-title="this.autoLoadState.active ? 'Auto Refresh Active (Double-Click to Disable)' : 'Refresh (Double-Click for Auto Refresh)'"
+                    t-att-title="this.refreshTitle"
                     t-on-click.stop="this.onClickRefresh"
                     t-on-dblclick.stop="this.onDblClickRefresh"
                 >
