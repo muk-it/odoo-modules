@@ -6,10 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 16:38+0000\n"
-"PO-Revision-Date: 2026-09-14 16:38+0000\n"
+"POT-Creation-Date: 2026-11-29 21:56+0000\n"
+"PO-Revision-Date: 2026-11-29 21:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -81,6 +82,121 @@ msgstr ""
 "        "
 
 #. module: muk_ai_skills
+#: model:muk_ai.skill,body:muk_ai_skills.demo_skill_log
+msgid ""
+"\n"
+"Post a quick internal log note on the pinned record's chatter. Fast complement to `/reply` —\n"
+"no composer, no recipients, no review. Use this when the user just wants to capture a short\n"
+"note for the team.\n"
+"\n"
+"1. Take the target record (model + id) from `<ui_ctx>`, or from `<linked_record>` when the\n"
+"   session was started from a record. If neither names one, call `ask_user` once for a\n"
+"   record reference.\n"
+"2. Take the user's text after `/log ...` as the note body. Do NOT rephrase, expand, or polish it;\n"
+"   that is what `/reply` is for. If the user gave no text after the slash command, call\n"
+"   `ask_user` once asking what to log.\n"
+"3. Call `call_method`:\n"
+"   - `model`: target model\n"
+"   - `method`: `message_post`\n"
+"   - `ids`: `[<id>]`\n"
+"   - `kwargs`:\n"
+"     - `body`: the user's text as plain text — `message_post` escapes strings, so HTML tags\n"
+"       would show up literally in the note\n"
+"     - `subtype_xmlid`: `mail.mt_note`\n"
+"     - `message_type`: `comment`\n"
+"4. Reply with one short confirmation line, e.g. `Logged on <display_name>.` Stop. Do not open\n"
+"   the record or call any other tool.\n"
+msgstr ""
+"\n"
+"Pubblica una rapida nota interna nel chatter del record fissato. Complemento veloce di `/reply` —\n"
+"niente compositore, niente destinatari, niente revisione. Usalo quando l'utente vuole solo fissare\n"
+"una breve nota per il team.\n"
+"\n"
+"1. Prendi il record di destinazione (model + id) da `<ui_ctx>`, oppure da `<linked_record>` quando la\n"
+"   sessione è stata avviata da un record. Se nessuno dei due ne indica uno, chiama `ask_user` una volta per un riferimento al record.\n"
+"2. Prendi il testo dell'utente dopo `/log ...` come corpo della nota. NON riformularlo, ampliarlo o rifinirlo;\n"
+"   per quello c'è `/reply`. Se l'utente non ha scritto nulla dopo il comando, chiama\n"
+"   `ask_user` una volta chiedendo cosa registrare.\n"
+"3. Chiama `call_method`:\n"
+"   - `model`: modello di destinazione\n"
+"   - `method`: `message_post`\n"
+"   - `ids`: `[<id>]`\n"
+"   - `kwargs`:\n"
+"     - `body`: il testo dell'utente come testo semplice — `message_post` esegue l'escape delle stringhe, quindi i tag HTML\n"
+"       comparirebbero letteralmente nella nota\n"
+"     - `subtype_xmlid`: `mail.mt_note`\n"
+"     - `message_type`: `comment`\n"
+"4. Rispondi con una sola breve riga di conferma, ad es. `Registrato su <display_name>.` Fermati. Non aprire\n"
+"   il record e non chiamare nessun altro strumento.\n"
+
+#. module: muk_ai_skills
+#: model:muk_ai.skill,body:muk_ai_skills.demo_skill_escalate
+msgid ""
+"\n"
+"Schedule a `mail.activity` on the pinned record. Use when the user wants to create a follow-up\n"
+"todo, call, meeting, or email reminder tied to a record.\n"
+"\n"
+"1. Take the target record (model + id) from `<ui_ctx>`, or from `<linked_record>` when the\n"
+"   session was started from a record. If neither names one, call `ask_user` once for a\n"
+"   record reference.\n"
+"2. Collect the activity details. If the user already gave them in their request, use those; for\n"
+"   anything still missing, call `ask_user` ONCE with a single combined question covering the\n"
+"   missing pieces (type, deadline, assignee, summary). Acceptable activity types:\n"
+"   - To-Do    → `mail.mail_activity_data_todo`\n"
+"   - Call     → `mail.mail_activity_data_call`\n"
+"   - Meeting  → `mail.mail_activity_data_meeting`\n"
+"   - Email    → `mail.mail_activity_data_email`\n"
+"   Defaults if unspecified after asking once: type = To-Do, deadline = today + 3 days, assignee\n"
+"   = current user (omit `user_id`), summary = short echo of the user's request.\n"
+"3. Resolve the assignee: if a name was given, `search_read` `res.users` with\n"
+"   `[('name','ilike',<name>)]` (fall back to `login`), limit 5. Pick the unique match; if more\n"
+"   than one, call `ask_user` once with the candidate list.\n"
+"4. Call `call_method`:\n"
+"   - `model`: target model\n"
+"   - `method`: `activity_schedule`\n"
+"   - `ids`: `[<id>]`\n"
+"   - `kwargs`:\n"
+"     - `act_type_xmlid`: chosen xmlid\n"
+"     - `date_deadline`: ISO date string `YYYY-MM-DD`\n"
+"     - `summary`: short title\n"
+"     - `user_id`: assignee id (omit to default to current user)\n"
+"     - `note`: optional HTML, only if the user provided extra context\n"
+"5. Reply with one short confirmation: `Scheduled <type> on <display_name> for <date>, assigned\n"
+"   to <assignee>.` Stop. Do not open the record afterwards.\n"
+msgstr ""
+"\n"
+"Pianifica una `mail.activity` sul record fissato. Usalo quando l'utente vuole creare un promemoria di\n"
+"follow-up (da fare, chiamata, riunione o email) legato a un record.\n"
+"\n"
+"1. Prendi il record di destinazione (modello + id) da `<ui_ctx>`, oppure da `<linked_record>` quando la\n"
+"   sessione è stata avviata da un record. Se nessuno dei due ne indica uno, chiama `ask_user` una\n"
+"   volta per un riferimento al record.\n"
+"2. Raccogli i dettagli dell'attività. Se l'utente li ha già indicati nella richiesta, usa quelli; per\n"
+"   tutto ciò che manca ancora, chiama `ask_user` UNA SOLA VOLTA con un'unica domanda combinata che copra le\n"
+"   parti mancanti (tipo, scadenza, assegnatario, riepilogo). Tipi di attività ammessi:\n"
+"   - Da fare  → `mail.mail_activity_data_todo`\n"
+"   - Chiamata → `mail.mail_activity_data_call`\n"
+"   - Riunione → `mail.mail_activity_data_meeting`\n"
+"   - Email    → `mail.mail_activity_data_email`\n"
+"   Valori predefiniti se non specificati dopo aver chiesto una volta: tipo = Da fare, scadenza = oggi + 3 giorni,\n"
+"   assegnatario = utente corrente (ometti `user_id`), riepilogo = breve eco della richiesta dell'utente.\n"
+"3. Individua l'assegnatario: se è stato indicato un nome, `search_read` su `res.users` con\n"
+"   `[('name','ilike',<name>)]` (in alternativa `login`), limite 5. Scegli la corrispondenza univoca; se ce n'è\n"
+"   più di una, chiama `ask_user` una volta con l'elenco dei candidati.\n"
+"4. Chiama `call_method`:\n"
+"   - `model`: modello di destinazione\n"
+"   - `method`: `activity_schedule`\n"
+"   - `ids`: `[<id>]`\n"
+"   - `kwargs`:\n"
+"     - `act_type_xmlid`: xmlid scelto\n"
+"     - `date_deadline`: data ISO come stringa `YYYY-MM-DD`\n"
+"     - `summary`: titolo breve\n"
+"     - `user_id`: id dell'assegnatario (ometti per usare l'utente corrente)\n"
+"     - `note`: HTML facoltativo, solo se l'utente ha fornito contesto aggiuntivo\n"
+"5. Rispondi con una breve conferma: `Scheduled <type> on <display_name> for <date>, assigned\n"
+"   to <assignee>.` Fermati. Non aprire il record in seguito.\n"
+
+#. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_kanban
 msgid "<i class=\"fa fa-globe me-1\" title=\"Global\" role=\"img\"/>Global"
 msgstr "<i class=\"fa fa-globe me-1\" title=\"Globale\" role=\"img\"/>Globale"
@@ -122,11 +238,6 @@ msgid ""
 "<i class=\"fa fa-users me-1\" title=\"Shared with everyone\" "
 "role=\"img\"/>Everyone"
 msgstr "<i class=\"fa fa-users me-1\" title=\"Condivisa con tutti\" role=\"img\"/>Tutti"
-
-#. module: muk_ai_skills
-#: model:ir.model,name:muk_ai_skills.model_muk_ai_agent
-msgid "AI Agent"
-msgstr "Agente IA"
 
 #. module: muk_ai_skills
 #: model:ir.model,name:muk_ai_skills.model_muk_ai_session
@@ -173,6 +284,7 @@ msgstr ""
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_panel.js:0
+#, python-format
 msgid "All skills"
 msgstr "Tutte le competenze"
 
@@ -231,6 +343,7 @@ msgstr "Cronologia corpo"
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/ai_session.py:0
+#, python-format
 msgid "Cannot invoke a skill while the session is %s."
 msgstr "Impossibile invocare una competenza mentre la sessione è %s."
 
@@ -270,6 +383,11 @@ msgstr ""
 "guidata di composizione precompilata con la bozza."
 
 #. module: muk_ai_skills
+#: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_kanban
+msgid "Dropdown menu"
+msgstr "Menù a discesa"
+
+#. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__is_editable
 msgid "Editable"
 msgstr "Modificabile"
@@ -282,6 +400,7 @@ msgstr "Tutti"
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/chat.js:0
+#, python-format
 msgid "Failed to invoke skill: %s"
 msgstr "Invocazione della competenza non riuscita: %s"
 
@@ -320,6 +439,11 @@ msgid "Label"
 msgstr "Etichetta"
 
 #. module: muk_ai_skills
+#: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill____last_update
+msgid "Last Modified on"
+msgstr "Ultima modifica il"
+
+#. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__write_uid
 msgid "Last Updated by"
 msgstr "Ultima modifica di"
@@ -347,11 +471,6 @@ msgstr ""
 #: model:ir.model,name:muk_ai_skills.model_muk_mcp_mixin
 msgid "MCP Tool Mixin"
 msgstr "Mixin strumento MCP"
-
-#. module: muk_ai_skills
-#: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_res_config_settings_form
-msgid "Manage AI Skills"
-msgstr "Gestisci competenze IA"
 
 #. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_form
@@ -395,6 +514,7 @@ msgstr "Richiede qualcosa di aperto"
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_panel.xml:0
+#, python-format
 msgid "No skill matches."
 msgstr "Nessuna competenza corrispondente."
 
@@ -416,6 +536,7 @@ msgstr "Su un singolo record"
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_panel.xml:0
+#, python-format
 msgid "Once something is open"
 msgstr "Quando qualcosa è aperto"
 
@@ -450,6 +571,15 @@ msgid "Owner"
 msgstr "Proprietario"
 
 #. module: muk_ai_skills
+#: model:muk_ai.skill,description:muk_ai_skills.demo_skill_log
+msgid ""
+"Post a one-line internal log note on the pinned record's chatter — no "
+"composer, no review."
+msgstr ""
+"Pubblica una nota interna di una riga nel chatter del record fissato — senza"
+" compositore, senza revisione."
+
+#. module: muk_ai_skills
 #: model:ir.model.fields,field_description:muk_ai_skills.field_muk_ai_skill__prompt_history
 msgid "Prompt History"
 msgstr "Cronologia prompt"
@@ -462,6 +592,7 @@ msgstr "Metadati cronologia prompt"
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_panel.js:0
+#, python-format
 msgid "Recently used"
 msgstr "Usate di recente"
 
@@ -484,6 +615,20 @@ msgid "Revisions"
 msgstr "Revisioni"
 
 #. module: muk_ai_skills
+#: model:muk_ai.skill,label:muk_ai_skills.demo_skill_escalate
+msgid "Schedule Activity"
+msgstr "Pianifica attività"
+
+#. module: muk_ai_skills
+#: model:muk_ai.skill,description:muk_ai_skills.demo_skill_escalate
+msgid ""
+"Schedule a follow-up activity (to-do, call, meeting, email) on the pinned "
+"record."
+msgstr ""
+"Pianifica un'attività di follow-up (da fare, chiamata, riunione, email) sul "
+"record fissato."
+
+#. module: muk_ai_skills
 #: model_terms:ir.ui.view,arch_db:muk_ai_skills.view_muk_ai_skill_form
 msgid "Scope"
 msgstr "Ambito"
@@ -496,6 +641,7 @@ msgstr "Limitato"
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/skills_panel.xml:0
+#, python-format
 msgid "Search skills…"
 msgstr "Cerca competenze…"
 
@@ -512,6 +658,7 @@ msgstr "Sequenza"
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/mcp/skill.py:0
+#, python-format
 msgid "Session %(sid)s no longer exists."
 msgstr "La sessione %(sid)s non esiste più."
 
@@ -544,12 +691,14 @@ msgstr "Competenza"
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/mcp/skill.py:0
+#, python-format
 msgid "Skill %(name)r is invalid."
 msgstr "La competenza %(name)r non è valida."
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/ai_session.py:0
+#, python-format
 msgid "Skill %(name)s %(requirement)s."
 msgstr "La competenza %(name)s %(requirement)s."
 
@@ -557,6 +706,7 @@ msgstr "La competenza %(name)s %(requirement)s."
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
 #: code:addons/muk_ai_skills/models/skill.py:0
+#, python-format
 msgid "Skill %(name)s asks for a chatter, which %(models)s does not have."
 msgstr ""
 "La competenza %(name)s richiede un chatter, di cui %(models)s non dispone."
@@ -564,12 +714,14 @@ msgstr ""
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/ai_session.py:0
+#, python-format
 msgid "Skill %r is not available."
 msgstr "La competenza %r non è disponibile."
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
+#, python-format
 msgid "Skill name %(name)r must match [a-z][a-z0-9_]*."
 msgstr ""
 "Il nome della competenza %(name)r deve corrispondere a [a-z][a-z0-9_]*."
@@ -577,6 +729,7 @@ msgstr ""
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/mcp/skill.py:0
+#, python-format
 msgid "Skill tools can only be invoked from inside an AI session."
 msgstr ""
 "Gli strumenti delle competenze possono essere invocati solo all'interno di "
@@ -585,6 +738,7 @@ msgstr ""
 #. module: muk_ai_skills
 #. odoo-javascript
 #: code:addons/muk_ai_skills/static/src/chat/turn_decorators.js:0
+#, python-format
 msgid "Skill: %s"
 msgstr "Competenza: %s"
 
@@ -593,6 +747,7 @@ msgstr "Competenza: %s"
 #: code:addons/muk_ai_skills/static/src/chat/composer.xml:0
 #: model:ir.actions.act_window,name:muk_ai_skills.action_muk_ai_skill
 #: model:ir.ui.menu,name:muk_ai_skills.menu_muk_ai_skill
+#, python-format
 msgid "Skills"
 msgstr "Competenze IA"
 
@@ -704,104 +859,27 @@ msgstr "ad es. quote_followup"
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
+#, python-format
 msgid "needs a record open"
 msgstr "richiede un record aperto"
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
+#, python-format
 msgid "needs a record or a list open"
 msgstr "richiede un record o un elenco aperto"
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
+#, python-format
 msgid "needs a record with a chatter open"
 msgstr "richiede un record con chatter aperto"
 
 #. module: muk_ai_skills
 #. odoo-python
 #: code:addons/muk_ai_skills/models/skill.py:0
+#, python-format
 msgid "only on %(models)s"
 msgstr "solo su %(models)s"
-
-#. module: muk_ai_skills
-#: model:muk_ai.skill,body:muk_ai_skills.demo_skill_escalate
-msgid ""
-"\n"
-"Schedule a `mail.activity` on the pinned record. Use when the user wants to create a follow-up\n"
-"todo, call, meeting, or email reminder tied to a record.\n"
-"\n"
-"1. Take the target record (model + id) from `<ui_ctx>`, or from `<linked_record>` when the\n"
-"   session was started from a record. If neither names one, call `ask_user` once for a\n"
-"   record reference.\n"
-"2. Collect the activity details. If the user already gave them in their request, use those; for\n"
-"   anything still missing, call `ask_user` ONCE with a single combined question covering the\n"
-"   missing pieces (type, deadline, assignee, summary). Acceptable activity types:\n"
-"   - To-Do    → `mail.mail_activity_data_todo`\n"
-"   - Call     → `mail.mail_activity_data_call`\n"
-"   - Meeting  → `mail.mail_activity_data_meeting`\n"
-"   - Email    → `mail.mail_activity_data_email`\n"
-"   Defaults if unspecified after asking once: type = To-Do, deadline = today + 3 days, assignee\n"
-"   = current user (omit `user_id`), summary = short echo of the user's request.\n"
-"3. Resolve the assignee: if a name was given, `search_read` `res.users` with\n"
-"   `[('name','ilike',<name>)]` (fall back to `login`), limit 5. Pick the unique match; if more\n"
-"   than one, call `ask_user` once with the candidate list.\n"
-"4. Call `call_method`:\n"
-"   - `model`: target model\n"
-"   - `method`: `activity_schedule`\n"
-"   - `ids`: `[<id>]`\n"
-"   - `kwargs`:\n"
-"     - `act_type_xmlid`: chosen xmlid\n"
-"     - `date_deadline`: ISO date string `YYYY-MM-DD`\n"
-"     - `summary`: short title\n"
-"     - `user_id`: assignee id (omit to default to current user)\n"
-"     - `note`: optional HTML, only if the user provided extra context\n"
-"5. Reply with one short confirmation: `Scheduled <type> on <display_name> for <date>, assigned\n"
-"   to <assignee>.` Stop. Do not open the record afterwards.\n"
-msgstr ""
-"\n"
-"Pianifica una `mail.activity` sul record fissato. Usalo quando l'utente vuole creare un promemoria di\n"
-"follow-up (da fare, chiamata, riunione o email) legato a un record.\n"
-"\n"
-"1. Prendi il record di destinazione (modello + id) da `<ui_ctx>`, oppure da `<linked_record>` quando la\n"
-"   sessione è stata avviata da un record. Se nessuno dei due ne indica uno, chiama `ask_user` una\n"
-"   volta per un riferimento al record.\n"
-"2. Raccogli i dettagli dell'attività. Se l'utente li ha già indicati nella richiesta, usa quelli; per\n"
-"   tutto ciò che manca ancora, chiama `ask_user` UNA SOLA VOLTA con un'unica domanda combinata che copra le\n"
-"   parti mancanti (tipo, scadenza, assegnatario, riepilogo). Tipi di attività ammessi:\n"
-"   - Da fare  → `mail.mail_activity_data_todo`\n"
-"   - Chiamata → `mail.mail_activity_data_call`\n"
-"   - Riunione → `mail.mail_activity_data_meeting`\n"
-"   - Email    → `mail.mail_activity_data_email`\n"
-"   Valori predefiniti se non specificati dopo aver chiesto una volta: tipo = Da fare, scadenza = oggi + 3 giorni,\n"
-"   assegnatario = utente corrente (ometti `user_id`), riepilogo = breve eco della richiesta dell'utente.\n"
-"3. Individua l'assegnatario: se è stato indicato un nome, `search_read` su `res.users` con\n"
-"   `[('name','ilike',<name>)]` (in alternativa `login`), limite 5. Scegli la corrispondenza univoca; se ce n'è\n"
-"   più di una, chiama `ask_user` una volta con l'elenco dei candidati.\n"
-"4. Chiama `call_method`:\n"
-"   - `model`: modello di destinazione\n"
-"   - `method`: `activity_schedule`\n"
-"   - `ids`: `[<id>]`\n"
-"   - `kwargs`:\n"
-"     - `act_type_xmlid`: xmlid scelto\n"
-"     - `date_deadline`: data ISO come stringa `YYYY-MM-DD`\n"
-"     - `summary`: titolo breve\n"
-"     - `user_id`: id dell'assegnatario (ometti per usare l'utente corrente)\n"
-"     - `note`: HTML facoltativo, solo se l'utente ha fornito contesto aggiuntivo\n"
-"5. Rispondi con una breve conferma: `Scheduled <type> on <display_name> for <date>, assigned\n"
-"   to <assignee>.` Fermati. Non aprire il record in seguito.\n"
-
-#. module: muk_ai_skills
-#: model:muk_ai.skill,label:muk_ai_skills.demo_skill_escalate
-msgid "Schedule Activity"
-msgstr "Pianifica attività"
-
-#. module: muk_ai_skills
-#: model:muk_ai.skill,description:muk_ai_skills.demo_skill_escalate
-msgid ""
-"Schedule a follow-up activity (to-do, call, meeting, email) on the pinned "
-"record."
-msgstr ""
-"Pianifica un'attività di follow-up (da fare, chiamata, riunione, email) sul "
-"record fissato."
