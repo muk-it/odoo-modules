@@ -1,10 +1,13 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* muk_ai_automation
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 00:27+0000\n"
-"PO-Revision-Date: 2026-10-10 23:36+0000\n"
+"POT-Creation-Date: 2026-11-29 21:57+0000\n"
+"PO-Revision-Date: 2026-11-29 21:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -64,9 +67,42 @@ msgid ""
 msgstr ""
 
 #. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid ""
+"<i class=\"fa fa-bars me-1\" aria-hidden=\"true\"/>\n"
+"                                    <span>Actions Menu</span>"
+msgstr ""
+"<i class=\"fa fa-bars me-1\" aria-hidden=\"true\"/>\n"
+"                                    <span>Menú de acciones</span>"
+
+#. module: muk_ai_automation
 #: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
 msgid "<i class=\"fa fa-clock-o me-1\" title=\"Interval\"/>"
 msgstr "<i class=\"fa fa-clock-o me-1\" title=\"Intervalo\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid "<i class=\"fa fa-comments me-1\" title=\"Dispatch\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"fa fa-comments me-1\" title=\"Distribución\" aria-hidden=\"true\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid "<i class=\"fa fa-folder-o me-1\" title=\"Space\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"fa fa-folder-o me-1\" title=\"Espacio\" aria-hidden=\"true\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid ""
+"<i class=\"fa fa-pause me-1\" aria-hidden=\"true\"/>\n"
+"                                    <span>Paused</span>"
+msgstr ""
+"<i class=\"fa fa-pause me-1\" aria-hidden=\"true\"/>\n"
+"                                    <span>En pausa</span>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "<span>Every</span>"
+msgstr "<span>Cada</span>"
 
 #. module: muk_ai_automation
 #: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_scheduled_actions
@@ -89,6 +125,16 @@ msgstr "Chats de IA"
 #: model:ir.model,name:muk_ai_automation.model_muk_ai_session
 msgid "AI Session"
 msgstr "Sesión de IA"
+
+#. module: muk_ai_automation
+#: model:ir.model,name:muk_ai_automation.model_muk_ai_space
+msgid "AI Space"
+msgstr "Espacio de IA"
+
+#. module: muk_ai_automation
+#: model:res.partner.category,name:muk_ai_automation.demo_category_ai_summary
+msgid "AI Summary"
+msgstr "Resumen de IA"
 
 #. module: muk_ai_automation
 #: model:ir.model.fields,field_description:muk_ai_automation.field_base_automation__state
@@ -143,6 +189,11 @@ msgid "Automated Action"
 msgstr "Acción automatizada"
 
 #. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form
+msgid "Automatic"
+msgstr "Automático"
+
+#. module: muk_ai_automation
 #: model:ir.ui.menu,name:muk_ai_automation.menu_ai_automation
 #: model:muk_ai.space,name:muk_ai_automation.space_automation
 msgid "Automation"
@@ -181,10 +232,14 @@ msgid "Create an agent action"
 msgstr "Cree una acción de agente"
 
 #. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Daily"
+msgstr "Diario"
+
+#. module: muk_ai_automation
 #: model:ir.model.fields,field_description:muk_ai_automation.field_base_automation__agent_dispatch_mode
 #: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_dispatch_mode
 #: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_dispatch_mode
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
 msgid "Dispatch"
 msgstr "Distribución"
 
@@ -205,6 +260,11 @@ msgstr ""
 "acción, del usuario de su acción planificada o del usuario con el que su "
 "regla de automatización ejecuta los agentes de IA. Un chat por registro "
 "aparece en las sesiones de IA de su registro."
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Every minute"
+msgstr "Cada minuto"
 
 #. module: muk_ai_automation
 #: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_form
@@ -230,6 +290,11 @@ msgid "Help"
 msgstr "Ayuda"
 
 #. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Hourly"
+msgstr "Cada hora"
+
+#. module: muk_ai_automation
 #: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_automation_rules
 msgid "Let an AI agent react to your records"
 msgstr "Deje que un agente de IA reaccione a sus registros"
@@ -253,6 +318,11 @@ msgstr ""
 "línea con record, records, previous_session, env, user y today."
 
 #. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Monthly"
+msgstr "Mensual"
+
+#. module: muk_ai_automation
 #: model:ir.model.fields,help:muk_ai_automation.field_base_automation__agent_max_records_per_fire
 #: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_max_records_per_fire
 #: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_max_records_per_fire
@@ -260,6 +330,16 @@ msgid "Most records one run starts a chat for. Zero means no limit."
 msgstr ""
 "Máximo de registros para los que una ejecución inicia un chat. Cero "
 "significa sin límite."
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Next run"
+msgstr "Próxima ejecución"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid "No AI chats yet"
+msgstr "Aún no hay chats de IA"
 
 #. module: muk_ai_automation
 #: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_dispatch_mode__single
@@ -369,6 +449,11 @@ msgid "Schedule an AI agent"
 msgstr "Planifique un agente de IA"
 
 #. module: muk_ai_automation
+#: model:muk_ai.space,name:muk_ai_automation.space_scheduled
+msgid "Scheduled"
+msgstr "Programados"
+
+#. module: muk_ai_automation
 #: model:ir.actions.act_window,name:muk_ai_automation.action_ai_scheduled_actions
 #: model:ir.ui.menu,name:muk_ai_automation.menu_ai_scheduled_actions
 msgid "Scheduled Actions"
@@ -408,6 +493,18 @@ msgid "Source"
 msgstr "Origen"
 
 #. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_base_automation__agent_space_id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_space_id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_space_id
+msgid "Space"
+msgstr "Espacio"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_space_id
+msgid "Space of the Action"
+msgstr "Espacio de la acción"
+
+#. module: muk_ai_automation
 #: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_chain_strategy__none
 msgid "Start Fresh"
 msgstr "Empezar de cero"
@@ -418,6 +515,11 @@ msgid "Started By"
 msgstr "Iniciado por"
 
 #. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_server_usage
+msgid "Started By Usage"
+msgstr "Uso del iniciador"
+
+#. module: muk_ai_automation
 #: model:ir.actions.server,name:muk_ai_automation.demo_rule_partner_on_create_ir_actions_server
 msgid "Summarize Tagged Contacts"
 msgstr "Resumir contactos etiquetados"
@@ -426,6 +528,18 @@ msgstr "Resumir contactos etiquetados"
 #: model:ir.actions.server,agent_prompt:muk_ai_automation.demo_rule_partner_on_create_ir_actions_server
 msgid "Summarize this contact: {{ record.display_name }} ({{ record.email }})"
 msgstr "Resume este contacto: {{ record.display_name }} ({{ record.email }})"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_base_automation__agent_space_id
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_space_id
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_space_id
+#: model:ir.model.fields,help:muk_ai_automation.field_muk_ai_session__action_space_id
+msgid ""
+"System space that lists the chats of this action. Leave empty to list them "
+"under Automation, or under Scheduled for a scheduled action."
+msgstr ""
+"Espacio del sistema que muestra los chats de esta acción. Déjelo vacío para "
+"mostrarlos en Automatización, o en Programados para una acción planificada."
 
 #. module: muk_ai_automation
 #: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_form
@@ -500,6 +614,11 @@ msgstr ""
 "agente de IA, sea quien sea quien active la regla."
 
 #. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Weekly"
+msgstr "Semanal"
+
+#. module: muk_ai_automation
 #: model:ir.model.fields,help:muk_ai_automation.field_base_automation__agent_record_source
 #: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_record_source
 #: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_record_source
@@ -569,115 +688,3 @@ msgid "Run AI agents as server actions and automation rule steps"
 msgstr ""
 "Ejecute agentes de IA como acciones de servidor y pasos de reglas de "
 "automatización"
-
-#. module: muk_ai_automation
-#: model:res.partner.category,name:muk_ai_automation.demo_category_ai_summary
-msgid "AI Summary"
-msgstr "Resumen de IA"
-
-#. module: muk_ai_automation
-#: model:ir.model,name:muk_ai_automation.model_muk_ai_space
-msgid "AI Space"
-msgstr "Espacio de IA"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form
-msgid "Automatic"
-msgstr "Automático"
-
-#. module: muk_ai_automation
-#: model:muk_ai.space,name:muk_ai_automation.space_scheduled
-msgid "Scheduled"
-msgstr "Programados"
-
-#. module: muk_ai_automation
-#: model:ir.model.fields,field_description:muk_ai_automation.field_base_automation__agent_space_id
-#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_space_id
-#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_space_id
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
-msgid "Space"
-msgstr "Espacio"
-
-#. module: muk_ai_automation
-#: model:ir.model.fields,help:muk_ai_automation.field_base_automation__agent_space_id
-#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_space_id
-#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_space_id
-msgid ""
-"System space that lists the chats of this action. Leave empty to list them "
-"under Automation, or under Scheduled for a scheduled action."
-msgstr ""
-"Espacio del sistema que muestra los chats de esta acción. Déjelo vacío para "
-"mostrarlos en Automatización, o en Programados para una acción planificada."
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
-msgid ""
-"<i class=\"fa fa-bars me-1\" aria-hidden=\"true\"/>\n"
-"                                    <span>Actions Menu</span>"
-msgstr ""
-"<i class=\"fa fa-bars me-1\" aria-hidden=\"true\"/>\n"
-"                                    <span>Menú de acciones</span>"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid ""
-"<i class=\"fa fa-pause me-1\" aria-hidden=\"true\"/>\n"
-"                                    <span>Paused</span>"
-msgstr ""
-"<i class=\"fa fa-pause me-1\" aria-hidden=\"true\"/>\n"
-"                                    <span>En pausa</span>"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "<span>Every</span>"
-msgstr "<span>Cada</span>"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Daily"
-msgstr "Diario"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Every minute"
-msgstr "Cada minuto"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Hourly"
-msgstr "Cada hora"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Monthly"
-msgstr "Mensual"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Next run"
-msgstr "Próxima ejecución"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
-msgid "No AI chats yet"
-msgstr "Aún no hay chats de IA"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Weekly"
-msgstr "Semanal"
-
-#. module: muk_ai_automation
-#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_space_id
-msgid "Space of the Action"
-msgstr "Espacio de la acción"
-
-#. module: muk_ai_automation
-#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_server_usage
-msgid "Started By Usage"
-msgstr "Uso del iniciador"
-
-#. module: muk_ai_automation
-#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
-msgid "Interval"
-msgstr "Intervalo"
