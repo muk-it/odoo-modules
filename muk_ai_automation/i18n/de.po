@@ -1,0 +1,618 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* muk_ai_automation
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 21:44+0000\n"
+"PO-Revision-Date: 2026-11-29 21:44+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_res_config_settings_form
+msgid "<i class=\"fa fa-arrow-right me-1\"/>Manage AI Automation Rules"
+msgstr "<i class=\"fa fa-arrow-right me-1\"/>KI-Automatisierungsregeln verwalten"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid ""
+"<i class=\"fa fa-bars me-1\" aria-hidden=\"true\"/>\n"
+"                                <span>Actions Menu</span>"
+msgstr ""
+"<i class=\"fa fa-bars me-1\" aria-hidden=\"true\"/>\n"
+"                                <span>Aktionsmenü</span>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "<i class=\"fa fa-clock-o me-1\" title=\"Interval\"/>"
+msgstr "<i class=\"fa fa-clock-o me-1\" title=\"Intervall\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid "<i class=\"fa fa-comments-o me-1\" title=\"Dispatch\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"fa fa-comments-o me-1\" title=\"Verteilung\" aria-hidden=\"true\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+msgid "<i class=\"fa fa-folder-o me-1\" title=\"Space\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"fa fa-folder-o me-1\" title=\"Space\" aria-hidden=\"true\"/>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "<span>Every</span>"
+msgstr "<span>Alle</span>"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form_agent
+msgid "AI Agent"
+msgstr "KI-Agent"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_base_automation_search_agent
+msgid "AI Agent Rules"
+msgstr "KI-Agentenregeln"
+
+#. module: muk_ai_automation
+#: model:ir.model,name:muk_ai_automation.model_muk_ai_session
+msgid "AI Session"
+msgstr "KI-Sitzung"
+
+#. module: muk_ai_automation
+#: model:ir.model,name:muk_ai_automation.model_muk_ai_space
+msgid "AI Space"
+msgstr "KI-Space"
+
+#. module: muk_ai_automation
+#: model:res.partner.category,name:muk_ai_automation.demo_category_ai_summary
+msgid "AI Summary"
+msgstr "KI-Zusammenfassung"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_list
+msgid "Actions Menu"
+msgstr "Aktionsmenü"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_id
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_action_kanban
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Agent"
+msgstr "Agent"
+
+#. module: muk_ai_automation
+#: model:ir.actions.act_window,name:muk_ai_automation.action_ai_agent_actions
+#: model:ir.ui.menu,name:muk_ai_automation.menu_ai_agent_actions
+msgid "Agent Actions"
+msgstr "Agentenaktionen"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_chain_strategy
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_chain_strategy
+msgid "Agent Chain Strategy"
+msgstr "Verkettungsstrategie des Agenten"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_dispatch_mode
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_dispatch_mode
+msgid "Agent Dispatch Mode"
+msgstr "Verteilungsmodus des Agenten"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_max_cost_eur
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_max_cost_eur
+msgid "Agent Max Cost (EUR)"
+msgstr "Max. Kosten des Agenten (EUR)"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_max_lifetime_hours
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_max_lifetime_hours
+msgid "Agent Max Lifetime (hours)"
+msgstr "Max. Laufzeit des Agenten (Stunden)"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_max_records_per_fire
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_max_records_per_fire
+msgid "Agent Max Records Per Fire"
+msgstr "Max. Datensätze des Agenten pro Auslösung"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_max_resumes
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_max_resumes
+msgid "Agent Max Resumes"
+msgstr "Max. Fortsetzungen des Agenten"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_max_total_tokens
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_max_total_tokens
+msgid "Agent Max Total Tokens"
+msgstr "Max. Gesamt-Tokens des Agenten"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_prompt
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_prompt
+msgid "Agent Prompt"
+msgstr "Agenten-Prompt"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_record_code
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_record_code
+msgid "Agent Record Code"
+msgstr "Datensatz-Code des Agenten"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_record_domain
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_record_domain
+msgid "Agent Record Domain"
+msgstr "Datensatz-Domain des Agenten"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_record_source
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_record_source
+msgid "Agent Record Source"
+msgstr "Datensatzquelle des Agenten"
+
+#. module: muk_ai_automation
+#: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_agent_actions
+msgid ""
+"An agent action hands records to an AI agent with a prompt. Run it\n"
+"                from the Actions menu of a list, an automation rule or a schedule."
+msgstr ""
+"Eine Agentenaktion übergibt Datensätze mit einem Prompt an einen KI-Agenten."
+" Starten Sie sie aus dem Aktionsmenü einer Liste, über eine "
+"Automatisierungsregel oder einen Zeitplan."
+
+#. module: muk_ai_automation
+#: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_scheduled_actions
+msgid ""
+"Attach a scheduled action to a server action with state\n"
+"                <em>Run AI Agent</em> to fire an AI agent on a cron cadence."
+msgstr ""
+"Verknüpfen Sie eine geplante Aktion mit einer Serveraktion vom Typ\n"
+"                <em>KI-Agent ausführen</em>, um einen KI-Agenten in einem festen Takt auszulösen."
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form_agent
+msgid "Automatic"
+msgstr "Automatisch"
+
+#. module: muk_ai_automation
+#: model:ir.ui.menu,name:muk_ai_automation.menu_ai_automation
+#: model:muk_ai.space,name:muk_ai_automation.space_automation
+msgid "Automation"
+msgstr "Automatisierung"
+
+#. module: muk_ai_automation
+#: model:ir.model,name:muk_ai_automation.model_base_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__base_automation_id
+msgid "Automation Rule"
+msgstr "Automatisierungsregel"
+
+#. module: muk_ai_automation
+#: model:ir.actions.act_window,name:muk_ai_automation.action_ai_automation_rules
+#: model:ir.ui.menu,name:muk_ai_automation.menu_ai_automation_rules
+msgid "Automation Rules"
+msgstr "Automatisierungsregeln"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form_agent
+msgid "Caps"
+msgstr "Limits"
+
+#. module: muk_ai_automation
+#: model:ir.model,name:muk_ai_automation.model_res_config_settings
+msgid "Config Settings"
+msgstr "Konfigurationseinstellungen"
+
+#. module: muk_ai_automation
+#: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_automation_rules
+msgid ""
+"Create a base automation rule whose server action is set to\n"
+"                <em>Run AI Agent</em> to fire an AI agent from any record\n"
+"                event."
+msgstr ""
+"Legen Sie eine Automatisierungsregel an, deren Serveraktion auf\n"
+"                <em>KI-Agent ausführen</em> steht, um einen KI-Agenten bei einem beliebigen\n"
+"                Datensatzereignis auszulösen."
+
+#. module: muk_ai_automation
+#: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_agent_actions
+msgid "Create an agent action"
+msgstr "Agentenaktion anlegen"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Daily"
+msgstr "Täglich"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_base_automation__display_name
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__display_name
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_space__display_name
+#: model:ir.model.fields,field_description:muk_ai_automation.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Anzeigename"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_record_source__domain
+msgid "Domain"
+msgstr "Domain"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Every minute"
+msgstr "Jede Minute"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Hourly"
+msgstr "Stündlich"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_record_source
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_record_source
+msgid ""
+"How target records are resolved when no records come from the trigger "
+"context: from a search domain or from safe-evaluated Python code."
+msgstr ""
+"Wie die Zieldatensätze ermittelt werden, wenn der Auslösekontext keine "
+"Datensätze liefert: über eine Suchdomain oder über sicher ausgewerteten "
+"Python-Code."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_base_automation__id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_space__id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_res_config_settings__id
+msgid "ID"
+msgstr ""
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_prompt
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_prompt
+msgid ""
+"Initial prompt sent to the agent on each fire. Rendered as an inline "
+"template with the evaluation context of the action (record, records, env, "
+"user), plus previous_session (previous_session.last_text and "
+"previous_session.tool_log) when the action chains after an earlier agent "
+"run."
+msgstr ""
+"Erster Prompt, der bei jeder Auslösung an den Agenten gesendet wird. Wird "
+"als Inline-Vorlage mit dem Auswertungskontext der Aktion (record, records, "
+"env, user) gerendert, dazu previous_session (previous_session.last_text und "
+"previous_session.tool_log), wenn die Aktion an einen früheren Agentenlauf "
+"anschließt."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_max_cost_eur
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_max_cost_eur
+msgid ""
+"Maximum cumulative cost in EUR a spawned session may incur. Enforced when "
+"the session resumes through MuK AI Schedule; zero falls back to the module-"
+"wide default."
+msgstr ""
+"Maximale kumulierte Kosten in EUR, die eine gestartete Sitzung verursachen "
+"darf. Wird geprüft, wenn die Sitzung über MuK AI Schedule fortgesetzt wird; "
+"null verwendet den modulweiten Standardwert."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_max_resumes
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_max_resumes
+msgid ""
+"Maximum number of times a spawned session may resume. Enforced when the "
+"session resumes through MuK AI Schedule; zero falls back to the module-wide "
+"default."
+msgstr ""
+"Maximale Anzahl an Fortsetzungen einer gestarteten Sitzung. Wird geprüft, "
+"wenn die Sitzung über MuK AI Schedule fortgesetzt wird; null verwendet den "
+"modulweiten Standardwert."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_max_total_tokens
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_max_total_tokens
+msgid ""
+"Maximum total tokens a spawned session may consume. Enforced when the "
+"session resumes through MuK AI Schedule; zero falls back to the module-wide "
+"default."
+msgstr ""
+"Maximale Gesamtzahl an Tokens, die eine gestartete Sitzung verbrauchen darf."
+" Wird geprüft, wenn die Sitzung über MuK AI Schedule fortgesetzt wird; null "
+"verwendet den modulweiten Standardwert."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_max_lifetime_hours
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_max_lifetime_hours
+msgid ""
+"Maximum wall-clock lifetime of a spawned session in hours. Enforced when the"
+" session resumes through MuK AI Schedule; zero falls back to the module-wide"
+" default."
+msgstr ""
+"Maximale Laufzeit einer gestarteten Sitzung in Stunden (Echtzeit). Wird "
+"geprüft, wenn die Sitzung über MuK AI Schedule fortgesetzt wird; null "
+"verwendet den modulweiten Standardwert."
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Monthly"
+msgstr "Monatlich"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_res_config_settings__module_muk_ai_automation
+msgid "MuK AI Automation"
+msgstr ""
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Next run"
+msgstr "Nächste Ausführung"
+
+#. module: muk_ai_automation
+#: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_automation_rules
+msgid "No AI automation rules yet."
+msgstr "Noch keine KI-Automatisierungsregeln."
+
+#. module: muk_ai_automation
+#: model_terms:ir.actions.act_window,help:muk_ai_automation.action_ai_scheduled_actions
+msgid "No AI scheduled actions yet."
+msgstr "Noch keine geplanten KI-Aktionen."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_chain_strategy__none
+msgid "None"
+msgstr "Keine"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Paused"
+msgstr "Pausiert"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_chain_strategy__per_record
+#: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_dispatch_mode__per_record
+msgid "Per Record"
+msgstr "Pro Datensatz"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_chain_strategy
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_chain_strategy
+msgid ""
+"Per Record links each new session to the prior session for the same record "
+"so the agent can recall its previous run; None starts every session fresh."
+msgstr ""
+"Pro Datensatz verknüpft jede neue Sitzung mit der vorherigen Sitzung "
+"desselben Datensatzes, damit sich der Agent an seinen letzten Lauf erinnern "
+"kann; Keine beginnt jede Sitzung neu."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__previous_session_id
+msgid "Previous Session"
+msgstr "Vorherige Sitzung"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_muk_ai_session__previous_session_id
+msgid "Prior session in the per-record chain."
+msgstr "Vorherige Sitzung in der Kette pro Datensatz."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_record_source__code
+msgid "Python"
+msgstr ""
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_record_code
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_record_code
+msgid ""
+"Python code (safe-evaluated). Must assign a recordset to the \"records\" "
+"variable. Context: env, now, today."
+msgstr ""
+"Python-Code (sicher ausgewertet). Muss der Variable \"records\" ein "
+"Recordset zuweisen. Kontext: env, now, today."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__state__ai_agent
+msgid "Run AI Agent"
+msgstr "KI-Agent ausführen"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_res_config_settings__module_muk_ai_automation
+msgid "Run AI agents as server actions and automation rule steps."
+msgstr ""
+"KI-Agenten als Serveraktionen und Schritte von Automatisierungsregeln "
+"ausführen."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_base_automation__agent_user_id
+msgid "Run Agents As"
+msgstr "Agenten ausführen als"
+
+#. module: muk_ai_automation
+#: model:muk_ai.space,name:muk_ai_automation.space_scheduled
+msgid "Scheduled"
+msgstr "Geplant"
+
+#. module: muk_ai_automation
+#: model:ir.actions.act_window,name:muk_ai_automation.action_ai_scheduled_actions
+#: model:ir.ui.menu,name:muk_ai_automation.menu_ai_scheduled_actions
+msgid "Scheduled Actions"
+msgstr "Geplante Aktionen"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_record_domain
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_record_domain
+msgid ""
+"Search domain used to resolve target records when the record source is "
+"Domain. Evaluated against the action model."
+msgstr ""
+"Suchdomain, mit der die Zieldatensätze ermittelt werden, wenn die "
+"Datensatzquelle Domain ist. Wird auf dem Modell der Aktion ausgewertet."
+
+#. module: muk_ai_automation
+#: model:ir.model,name:muk_ai_automation.model_ir_actions_server
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_server_id
+msgid "Server Action"
+msgstr "Serveraktion"
+
+#. module: muk_ai_automation
+#. odoo-python
+#: code:addons/muk_ai_automation/tools/dispatch.py:0
+msgid ""
+"Server action %(name)s cannot run: the user it runs as is archived or not "
+"set."
+msgstr ""
+"Serveraktion %(name)s kann nicht ausgeführt werden: Der Benutzer, als der "
+"sie läuft, ist archiviert oder nicht gesetzt."
+
+#. module: muk_ai_automation
+#. odoo-python
+#: code:addons/muk_ai_automation/tools/dispatch.py:0
+msgid "Server action %(name)s has no active agent."
+msgstr "Serveraktion %(name)s hat keinen aktiven Agenten."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_muk_ai_session__action_server_id
+msgid "Server action that spawned this session."
+msgstr "Serveraktion, die diese Sitzung gestartet hat."
+
+#. module: muk_ai_automation
+#. odoo-python
+#: code:addons/muk_ai_automation/tools/dispatch.py:0
+msgid "Session start failed."
+msgstr "Start der Sitzung fehlgeschlagen."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields.selection,name:muk_ai_automation.selection__ir_actions_server__agent_dispatch_mode__single
+msgid "Single"
+msgstr "Einzeln"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_dispatch_mode
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_dispatch_mode
+msgid ""
+"Single spawns one session for the whole target recordset; Per Record spawns "
+"one session per resolved record so the agent runs independently against "
+"each."
+msgstr ""
+"Einzeln startet eine Sitzung für das gesamte Ziel-Recordset; Pro Datensatz "
+"startet eine Sitzung je ermitteltem Datensatz, sodass der Agent für jeden "
+"unabhängig läuft."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__agent_space_id
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__agent_space_id
+msgid "Space"
+msgstr "Space"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_space_id
+msgid "Space of the Action"
+msgstr "Space der Aktion"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_muk_ai_session__action_server_usage
+msgid "Started By Usage"
+msgstr "Verwendung des Auslösers"
+
+#. module: muk_ai_automation
+#: model:ir.actions.server,name:muk_ai_automation.demo_agent_action_partner_summary
+msgid "Summarize Contact"
+msgstr "Kontakt zusammenfassen"
+
+#. module: muk_ai_automation
+#: model:base.automation,name:muk_ai_automation.demo_rule_partner_on_create
+msgid "Summarize Tagged Contacts"
+msgstr "Markierte Kontakte zusammenfassen"
+
+#. module: muk_ai_automation
+#: model:ir.actions.server,agent_prompt:muk_ai_automation.demo_agent_action_partner_summary
+msgid "Summarize this contact: {{ record.display_name }} ({{ record.email }})"
+msgstr ""
+"Fasse diesen Kontakt zusammen: {{ record.display_name }} ({{ record.email "
+"}})"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_space_id
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_space_id
+#: model:ir.model.fields,help:muk_ai_automation.field_muk_ai_session__action_space_id
+msgid ""
+"System space that lists the chats of this action. Leave empty to list them "
+"under Automation, or under Scheduled for a scheduled action."
+msgstr ""
+"System-Space, der die Chats dieser Aktion auflistet. Leer lassen, um sie "
+"unter Automatisierung aufzulisten, oder unter Geplant bei einer geplanten "
+"Aktion."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_actions_server__state
+#: model:ir.model.fields,field_description:muk_ai_automation.field_ir_cron__state
+msgid "Type"
+msgstr "Typ"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__state
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__state
+msgid ""
+"Type of server action. The following values are available:\n"
+"- 'Update a Record': update the values of a record\n"
+"- 'Create Activity': create an activity (Discuss)\n"
+"- 'Send Email': post a message, a note or send an email (Discuss)\n"
+"- 'Send SMS': send SMS, log them on documents (SMS)- 'Add/Remove Followers': add or remove followers to a record (Discuss)\n"
+"- 'Create Record': create a new record with new values\n"
+"- 'Execute Code': a block of Python code that will be executed\n"
+"- 'Send Webhook Notification': send a POST request to an external system, also known as a Webhook\n"
+"- 'Multi Actions': define an action that triggers several other server actions\n"
+msgstr ""
+"Art der Serveraktion. Die folgenden Werte sind verfügbar:\n"
+"- „Einen Datensatz aktualisieren“: Aktualisieren Sie die Werte eines Datensatzes.\n"
+"- „Aktivität erstellen“: Erstellen Sie eine Aktivität (Dialog)\n"
+"- „E-Mail versenden“: Hinterlassen Sie eine Nachricht, oder Notiz oder senden Sie eine E-Mail (Dialog)\n"
+"- „SMS versenden“: Senden Sie eine SMS, protokollieren Sie diese in Dokumenten (SMS), log them on documents (SMS)\n"
+"- „Follower hinzufügen/entfernen“: Fügen Sie einem Datensatz Follower hinzu oder entfernen Sie sie (Dialog)\n"
+"- „Datensatz erstellen“: Erstellen Sie einen neuen Datensatz mit neuen Werten\n"
+"- „Code ausführen“: ein Block Python-Code, der ausgeführt wird\n"
+"- „Webhook-Benachrichtigung versenden“: Senden Sie eine Anfrage zur VERÖFFENTLICHUNG an ein externes System, auch bekannt als Webhook\n"
+"- „Mehrere Aktionen ausführen“: Legen Sie eine Aktion fest, die mehrere andere Serveraktionen auslöst\n"
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_actions_server__agent_max_records_per_fire
+#: model:ir.model.fields,help:muk_ai_automation.field_ir_cron__agent_max_records_per_fire
+msgid ""
+"Upper bound on the number of records processed in a single per-record fire. "
+"Excess records are skipped. Zero means no limit."
+msgstr ""
+"Obergrenze der Datensätze, die bei einer Auslösung pro Datensatz verarbeitet"
+" werden. Überzählige Datensätze werden übersprungen. Null bedeutet keine "
+"Begrenzung."
+
+#. module: muk_ai_automation
+#: model:ir.model.fields,help:muk_ai_automation.field_base_automation__agent_user_id
+msgid ""
+"User whose access rights the chats of the AI agent steps run with, whoever "
+"triggers the rule."
+msgstr ""
+"Benutzer, mit dessen Zugriffsrechten die Chats der KI-Agenten-Schritte "
+"laufen, egal wer die Regel auslöst."
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ai_agent_cron_kanban
+msgid "Weekly"
+msgstr "Wöchentlich"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form_agent
+msgid "e.g. Summarize this record: {{ record.display_name }}"
+msgstr "z. B. Fasse diesen Datensatz zusammen: {{ record.display_name }}"
+
+#. module: muk_ai_automation
+#: model_terms:ir.ui.view,arch_db:muk_ai_automation.view_ir_actions_server_form_agent
+msgid "records = env['res.partner'].search([], limit=10)"
+msgstr ""
