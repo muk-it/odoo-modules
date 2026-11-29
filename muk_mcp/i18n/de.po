@@ -635,7 +635,7 @@ msgstr "JSON-RPC"
 #: code:addons/muk_mcp/static/src/playground/tool_detail.js:0
 #, python-format
 msgid "JSON-RPC payload copied"
-msgstr "JSON-RPC-Nutzlast kopiert"
+msgstr "JSON-RPC-Payload kopiert"
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -1057,14 +1057,14 @@ msgstr "Ratenlimitierung"
 #: code:addons/muk_mcp/static/src/playground/playground.xml:0
 #, python-format
 msgid "Raw JSON-RPC response"
-msgstr "Rohe JSON-RPC-Antwort"
+msgstr "Rohe JSON-RPC-Response"
 
 #. module: muk_mcp
 #. odoo-javascript
 #: code:addons/muk_mcp/static/src/playground/response_panel.js:0
 #, python-format
 msgid "Raw response copied"
-msgstr "Rohantwort kopiert"
+msgstr "Rohe Response kopiert"
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -1142,7 +1142,7 @@ msgstr "Bericht %r nicht gefunden."
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_log__request_data
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_mcp_log_form
 msgid "Request"
-msgstr "Anfrage"
+msgstr "Request"
 
 #. module: muk_mcp
 #. odoo-javascript
@@ -1169,7 +1169,7 @@ msgstr "Die Ressource %s ist leer."
 #: model:ir.model.fields,field_description:muk_mcp.field_muk_mcp_log__response_data
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_mcp_log_form
 msgid "Response"
-msgstr "Antwort"
+msgstr "Response"
 
 #. module: muk_mcp
 #: model:ir.model.fields,help:muk_mcp.field_muk_mcp_tool__registry
