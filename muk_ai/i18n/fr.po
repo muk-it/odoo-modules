@@ -6,10 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 16:37+0000\n"
-"PO-Revision-Date: 2026-09-14 16:37+0000\n"
+"POT-Creation-Date: 2026-11-29 21:55+0000\n"
+"PO-Revision-Date: 2026-11-29 21:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -301,6 +302,17 @@ msgstr ""
 
 #. module: muk_ai
 #. odoo-python
+#: code:addons/muk_ai/models/provider.py:0
+#, python-format
+msgid ""
+"%(model)s cannot read PDF files such as %(files)s. Choose a model that reads"
+" documents, or attach the content as text."
+msgstr ""
+"%(model)s ne peut pas lire les fichiers PDF tels que %(files)s. Choisissez "
+"un modèle qui lit les documents, ou joignez le contenu sous forme de texte."
+
+#. module: muk_ai
+#. odoo-python
 #: code:addons/muk_ai/models/session.py:0
 #, python-format
 msgid "%(name)s handed you the chat \"%(chat)s\"."
@@ -339,11 +351,60 @@ msgid "%s (fork)"
 msgstr "%s (bifurcation)"
 
 #. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "%s new records"
+msgstr "%s nouveaux enregistrements"
+
+#. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/share/share_users.js:0
 #, python-format
 msgid "%s people can read this chat"
 msgstr "%s personnes peuvent lire ce chat"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "%s records"
+msgstr "%s enregistrements"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "%s records need your approval before the assistant changes them."
+msgstr ""
+"Les enregistrements %s nécessitent votre approbation avant que l'assistant "
+"ne les modifie."
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "%s records need your approval before the assistant deletes them."
+msgstr ""
+"Les enregistrements %s nécessitent votre approbation avant que l'assistant "
+"ne les supprime."
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid ""
+"%s records need your approval before the assistant runs actions on them."
+msgstr ""
+"Les enregistrements %s nécessitent votre approbation avant que l'assistant "
+"n'exécute des actions sur eux."
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
+#, python-format
+msgid "%s things need you"
+msgstr "%s en attente de vous"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -408,6 +469,13 @@ msgstr "(pas d'accès)"
 #, python-format
 msgid "1 person can read this chat"
 msgstr "1 personne peut lire ce chat"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
+#, python-format
+msgid "1 thing needs you"
+msgstr "1 en attente de vous"
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_agent_form
@@ -521,6 +589,11 @@ msgid "<span class=\"ms-2\">Days</span>"
 msgstr "<span class=\"ms-2\">jours</span>"
 
 #. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "<span class=\"o_form_label\">Connection</span>"
+msgstr "<span class=\"o_form_label\">Connexion</span>"
+
+#. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_provider_form
 msgid "<span class=\"text-nowrap\">/ Minute</span>"
 msgstr "<span class=\"text-nowrap\">/ minute</span>"
@@ -529,6 +602,14 @@ msgstr "<span class=\"text-nowrap\">/ minute</span>"
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_provider_form
 msgid "<span>Seconds</span>"
 msgstr "<span>Secondes</span>"
+
+#. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid ""
+"<strong>Save</strong> this page and come back here to set up the feature."
+msgstr ""
+"<strong>Enregistrez</strong> cette page et revenez ici pour configurer la "
+"fonctionnalité."
 
 #. module: muk_ai
 #. odoo-python
@@ -658,6 +739,11 @@ msgstr "Audit d'approbation IA"
 #, python-format
 msgid "AI Chat"
 msgstr "Chat IA"
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_ir_attachment__ai_generated
+msgid "AI Generated"
+msgstr "Généré par IA"
 
 #. module: muk_ai
 #: model:ir.model,name:muk_ai.model_muk_ai_model
@@ -928,6 +1014,24 @@ msgid "Agents"
 msgstr "Agents"
 
 #. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_browser
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Agents read and act on the web pages in your browser."
+msgstr "Les agents lisent et utilisent les pages web de votre navigateur."
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
+#, python-format
+msgid "All actions"
+msgstr "Toutes les actions"
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__allow_chat
+msgid "Allow Chat"
+msgstr "Autoriser le chat"
+
+#. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__allow_handoff
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_agent_form
 msgid "Allow Handoff"
@@ -972,8 +1076,14 @@ msgid "Answers immediately, barely thinks"
 msgstr "Répond immédiatement, réfléchit à peine"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
+#, python-format
+msgid "Approval"
+msgstr "Approbation"
+
+#. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_approval
-#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
 msgid "Approval Logs"
 msgstr "Journaux d'approbation"
 
@@ -986,6 +1096,13 @@ msgstr "Mode d'approbation"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__override_approval_mode
 msgid "Approval Mode Override"
 msgstr "Remplacement du mode d'approbation"
+
+#. module: muk_ai
+#: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
+msgid "Approvals"
+msgstr "Approbations"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -1014,6 +1131,7 @@ msgstr "Approuvez ou rejetez pour continuer…"
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_approval__decision__approved
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_approval_search
+#, python-format
 msgid "Approved"
 msgstr "Approuvé"
 
@@ -1053,6 +1171,7 @@ msgstr "Arguments"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/chat_artifacts_panel.xml:0
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
 #, python-format
 msgid "Artifacts"
 msgstr "Artefacts"
@@ -1063,6 +1182,20 @@ msgstr "Artefacts"
 #, python-format
 msgid "Ask"
 msgstr "Demander"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
+#, python-format
+msgid "Ask about %s"
+msgstr "Poser une question sur %s"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
+#, python-format
+msgid "Ask about this record"
+msgstr "Poser une question sur cet enregistrement"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -1298,6 +1431,11 @@ msgstr ""
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Browser"
+msgstr "Navigateur"
+
+#. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "Budget"
 msgstr "Budget"
 
@@ -1499,6 +1637,7 @@ msgstr "Nom du chat"
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_space__session_count
+#, python-format
 msgid "Chats"
 msgstr "Discussions"
 
@@ -1515,6 +1654,13 @@ msgstr "Les chats ne peuvent pas être classés dans l'espace système « %s ».
 #, python-format
 msgid "Clear"
 msgstr "Effacer"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Clear the view context pinned to this session"
+msgstr "Effacer le contexte de vue épinglé à cette session"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__cleared_at
@@ -1688,7 +1834,6 @@ msgstr "Confirmation requise"
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_provider_form
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "Connection"
 msgstr "Connexion"
 
@@ -2124,6 +2269,13 @@ msgid "Delete \"%s\"? This cannot be undone."
 msgstr "Supprimer « %s » ? Cette action est irréversible."
 
 #. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "Delete %s"
+msgstr "Supprimer %s"
+
+#. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "Delete Old Chats"
 msgstr "Supprimer les anciens chats"
@@ -2358,6 +2510,11 @@ msgstr ""
 "Exposer cet agent comme cible des outils de transfert switch_agent / "
 "list_agents, afin qu'un routeur ou un autre agent puisse lui confier la "
 "conversation."
+
+#. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Extensions"
+msgstr "Extensions"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -2605,6 +2762,13 @@ msgstr "Donnez un nom descriptif à ce chat."
 #: model:ir.model,name:muk_ai.model_ir_http
 msgid "HTTP Routing"
 msgstr "Routage HTTP"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
+#, python-format
+msgid "Hand over"
+msgstr "Transférer"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -3232,6 +3396,13 @@ msgid "MCP Tool Mixin"
 msgstr "Mixin d'outil MCP"
 
 #. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_ir_attachment__ai_generated
+msgid "Made by an AI model. A PNG or JPEG image also says so in its metadata."
+msgstr ""
+"Créé par un modèle d'IA. Une image PNG ou JPEG l'indique aussi dans ses "
+"métadonnées."
+
+#. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__message_main_attachment_id
 msgid "Main Attachment"
 msgstr "Pièce jointe principale"
@@ -3583,11 +3754,24 @@ msgstr ""
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
+#, python-format
+msgid "More"
+msgstr "Plus"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/core/commands/command_setup.js:0
+#: model:ir.ui.menu,name:muk_ai.menu_ai_root
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 #, python-format
 msgid "MuK AI"
 msgstr "MuK AI"
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_res_config_settings__module_muk_ai_browser
+msgid "MuK AI Browser"
+msgstr ""
 
 #. module: muk_ai
 #: model:ir.actions.client,name:muk_ai.action_ai_chat
@@ -3641,6 +3825,20 @@ msgid "Name"
 msgstr "Nom"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
+#, python-format
+msgid "Needs you"
+msgstr "En attente de vous"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/session.py:0
+#, python-format
+msgid "Needs your approval before running a tool"
+msgstr "Attend votre approbation avant d'exécuter un outil"
+
+#. module: muk_ai
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_agent__approval_mode__off
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_session__override_approval_mode__off
 msgid "Never ask"
@@ -3654,6 +3852,22 @@ msgstr "Ne jamais demander"
 #, python-format
 msgid "New"
 msgstr "Nouveau"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "New %s"
+msgstr "Nouveau : %s"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "New %s records need your approval before the assistant creates them."
+msgstr ""
+"Les nouveaux enregistrements %s nécessitent votre approbation avant que "
+"l'assistant ne les crée."
 
 #. module: muk_ai
 #. odoo-javascript
@@ -3876,13 +4090,6 @@ msgid "No sources in this conversation yet."
 msgstr "Aucune source dans cette conversation pour l'instant."
 
 #. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/sidebar/chat_sidebar.xml:0
-#, python-format
-msgid "No space yet. Create a new space."
-msgstr "Aucun espace pour l'instant. Créez un nouvel espace."
-
-#. module: muk_ai
 #. odoo-python
 #: code:addons/muk_ai/models/session.py:0
 #, python-format
@@ -3974,6 +4181,11 @@ msgid "Off"
 msgstr "Désactivé"
 
 #. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_muk_ai_agent__allow_chat
+msgid "Offer this agent in the agent picker of a chat."
+msgstr "Proposer cet agent dans le sélecteur d'agents d'un chat."
+
+#. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/sidebar/chat_sidebar.js:0
 #, python-format
@@ -4049,10 +4261,27 @@ msgstr "Ouvrir le chat complet"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
+#, python-format
+msgid "Open all chats"
+msgstr "Ouvrir tous les chats"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/window/chat_window.xml:0
 #, python-format
 msgid "Open fullscreen"
 msgstr "Ouvrir en plein écran"
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_usage__res_id
+msgid "Origin"
+msgstr "Origine"
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_usage__res_model
+msgid "Origin Model"
+msgstr "Modèle d'origine"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -4168,6 +4397,7 @@ msgid "Pinned"
 msgstr "Épinglé"
 
 #. module: muk_ai
+#: model:muk_ai.agent.suggestion,label:muk_ai.agent_general_suggestion_summarize
 #: model:muk_ai.agent.suggestion,label:muk_ai.agent_read_only_suggestion_pipeline
 msgid "Pipeline"
 msgstr "Pipeline"
@@ -4305,6 +4535,12 @@ msgid "Providers"
 msgstr "Fournisseurs"
 
 #. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_usage__purpose
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_usage_search
+msgid "Purpose"
+msgstr "Objet"
+
+#. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 #: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
@@ -4432,16 +4668,17 @@ msgid "Reasoning Effort Override"
 msgstr "Remplacement de l'effort de raisonnement"
 
 #. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-#, python-format
-msgid "Recent sessions"
-msgstr "Sessions récentes"
-
-#. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_approval__res_ids
 msgid "Record IDs"
 msgstr "IDs d'enregistrement"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/mcp/image.py:0
+#, python-format
+msgid "Reference images must be PNG, JPEG, WebP or GIF images: %s"
+msgstr ""
+"Les images de référence doivent être au format PNG, JPEG, WebP ou GIF : %s"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -4496,6 +4733,7 @@ msgstr "Rejeter"
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_approval__decision__rejected
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_approval_search
+#, python-format
 msgid "Rejected"
 msgstr "Rejeté"
 
@@ -4587,8 +4825,8 @@ msgstr "Délai de requête"
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 #, python-format
-msgid "Resolved."
-msgstr "Résolu."
+msgid "Resolved"
+msgstr "Résolu"
 
 #. module: muk_ai
 #. odoo-python
@@ -4741,6 +4979,13 @@ msgstr "Achemine la conversation vers l'agent spécialiste le plus adapté."
 
 #. module: muk_ai
 #. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "Run %(method)s on %(what)s"
+msgstr "Exécuter %(method)s sur %(what)s"
+
+#. module: muk_ai
+#. odoo-python
 #: code:addons/muk_ai/models/session.py:0
 #, python-format
 msgid "Run code to calculate and analyse data"
@@ -4804,6 +5049,13 @@ msgstr "Indiquez combien de jours « %(name)s » conserve ses chats."
 #, python-format
 msgid "Scroll to latest"
 msgstr "Aller au plus récent"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat.xml:0
+#, python-format
+msgid "Search"
+msgstr "Rechercher"
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
@@ -4911,12 +5163,12 @@ msgstr "Sélectionnez un utilisateur interne actif à qui transmettre."
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid ""
 "Self-hosted and free: no account and no API key. The instance\n"
-"\t\t\t\t\t\t\t\tmust list <code>json</code> under <code>search.formats</code>,\n"
-"\t\t\t\t\t\t\t\tor it answers 403."
+"\t\t\t\t\t\t\t\t\t\tmust list <code>json</code> under <code>search.formats</code>,\n"
+"\t\t\t\t\t\t\t\t\t\tor it answers 403."
 msgstr ""
 "Auto-hébergé et gratuit : aucun compte ni clé API. L'instance\n"
-"\t\t\t\t\t\t\t\tdoit lister <code>json</code> sous <code>search.formats</code>,\n"
-"\t\t\t\t\t\t\t\tsinon elle répond 403."
+"\t\t\t\t\t\t\t\t\t\tdoit lister <code>json</code> sous <code>search.formats</code>,\n"
+"\t\t\t\t\t\t\t\t\t\tsinon elle répond 403."
 
 #. module: muk_ai
 #. odoo-javascript
@@ -4927,6 +5179,7 @@ msgstr "Envoyer"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_ir_model__ai_sensitive
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_search_approval
 msgid "Sensitive for AI"
 msgstr "Sensible pour l'IA"
 
@@ -5137,6 +5390,13 @@ msgstr "Afficher tous les chats"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Show available slash commands"
+msgstr "Afficher les commandes slash disponibles"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/types/sources_tab.xml:0
 #, python-format
 msgid "Show less"
@@ -5219,6 +5479,13 @@ msgstr "Nom de l'espace"
 #, python-format
 msgid "Spaces"
 msgstr "Espaces"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Start a fresh conversation in this session"
+msgstr "Démarrer une nouvelle conversation dans cette session"
 
 #. module: muk_ai
 #. odoo-javascript
@@ -5361,6 +5628,13 @@ msgstr "Suggestions (JSON)"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Summarize and collapse older turns to free context"
+msgstr "Résumer et replier les tours plus anciens pour libérer du contexte"
+
+#. module: muk_ai
+#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 #, python-format
 msgid "Summarizing conversation…"
@@ -5375,6 +5649,12 @@ msgstr "Efforts de raisonnement pris en charge"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_provider__supports_code_interpreter
 msgid "Supports Code Interpreter"
 msgstr "Prend en charge l'interpréteur de code"
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_model__supports_documents
+#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_provider__supports_documents
+msgid "Supports Documents"
+msgstr "Prend en charge les documents"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_provider__supports_vision
@@ -5392,6 +5672,13 @@ msgstr "Prend en charge la recherche web"
 #, python-format
 msgid "Switch agent"
 msgstr "Changer d'agent"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Switch the active agent"
+msgstr "Changer l'agent actif"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__disabled_tool_sources
@@ -5516,6 +5803,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "The model is warned shortly before the limit so it can wrap up."
 msgstr "Le modèle est averti peu avant la limite afin de pouvoir conclure."
+
+#. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_muk_ai_model__supports_documents
+#: model:ir.model.fields,help:muk_ai.field_muk_ai_provider__supports_documents
+msgid "The models of this provider read PDF files natively."
+msgstr "Les modèles de ce fournisseur lisent nativement les fichiers PDF."
 
 #. module: muk_ai
 #. odoo-python
@@ -5694,6 +5987,7 @@ msgstr "À"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/sidebar/chat_sidebar.js:0
+#: model:muk_ai.agent.suggestion,label:muk_ai.agent_general_suggestion_explore
 #, python-format
 msgid "Today"
 msgstr "Aujourd'hui"
@@ -5799,6 +6093,13 @@ msgid "Total Cost"
 msgstr "Coût total"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/session/use_ai_session.js:0
+#, python-format
+msgid "Transfer this chat to another user"
+msgstr "Transmettre ce chat à un autre utilisateur"
+
+#. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__turn_seq
 msgid "Turn"
 msgstr "Tour"
@@ -5883,6 +6184,15 @@ msgid ""
 "- 'Create Next Activity': create an activity (Discuss)\n"
 "- 'Send SMS Text Message': send SMS, log them on documents (SMS)"
 msgstr ""
+"Type d'action du serveur. Les valeurs suivantes sont disponibles :\n"
+"- 'Exécuter du code Python' : un bloc de code python qui sera exécuté\n"
+"- 'Créer un nouvel enregistrement' : créer un nouvel enregistrement avec de nouvelles valeurs\n"
+"- 'Mettre à jour un enregistrement' : mettre à jour les valeurs d'un enregistrement\n"
+"- 'Exécuter plusieurs actions' : définir une action qui déclenche plusieurs autres actions du serveur\n"
+"- 'Envoyer un e-mail' : poster un message, une note ou envoyer un e-mail (Discussion)\n"
+"- 'Ajouter des abonnés' : ajouter des abonnés à un enregistrement (Discussion)\n"
+"- 'Créer l'activité suivante' : créer une activité (Discussion)\n"
+"- 'Envoyer un message/SMS': envoyez des SMS, enregistrez-les sur des documents (SMS)"
 
 #. module: muk_ai
 #: model:ir.model.fields,help:muk_ai.field_muk_ai_agent__activity_exception_decoration
@@ -5964,6 +6274,20 @@ msgstr "Chats non lus ici"
 #, python-format
 msgid "Unread only"
 msgstr "Non lus uniquement"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "Update %(what)s (%(lang)s)"
+msgstr "Mettre à jour %(what)s (%(lang)s)"
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/approval.py:0
+#, python-format
+msgid "Update %s"
+msgstr "Mettre à jour %s"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_usage
@@ -6058,11 +6382,23 @@ msgid "Waiting"
 msgstr "En attente"
 
 #. module: muk_ai
+#: model:muk_ai.space,name:muk_ai.space_waiting
+msgid "Waiting for You"
+msgstr "En attente de vous"
+
+#. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/chat.xml:0
 #, python-format
 msgid "Waiting for the owner to answer."
 msgstr "En attente de la réponse du propriétaire."
+
+#. module: muk_ai
+#. odoo-python
+#: code:addons/muk_ai/models/session.py:0
+#, python-format
+msgid "Waiting for your answer"
+msgstr "Attend votre réponse"
 
 #. module: muk_ai
 #: model:ir.model.fields,help:muk_ai.field_muk_ai_session__cleared_at
@@ -6184,6 +6520,13 @@ msgstr ""
 "`kind`."
 
 #. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_muk_ai_usage__purpose
+msgid "What the spend was for, such as chat, image, decision or embedding."
+msgstr ""
+"À quoi a servi la dépense, par exemple discussion, image, décision ou "
+"embedding."
+
+#. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/share/share_dialog.xml:0
 #, python-format
@@ -6201,6 +6544,13 @@ msgstr "Worker réservé à"
 #, python-format
 msgid "Worker abandoned the session — please retry."
 msgstr "Le worker a abandonné la session — veuillez réessayer."
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
+#, python-format
+msgid "Working..."
+msgstr "En cours ..."
 
 #. module: muk_ai
 #. odoo-python
@@ -6378,14 +6728,6 @@ msgstr "activé"
 
 #. module: muk_ai
 #. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-#, python-format
-msgid "running"
-msgstr "en cours"
-
-#. module: muk_ai
-#. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/tools/tool_card.xml:0
 #, python-format
 msgid "running…"
@@ -6446,304 +6788,3 @@ msgstr "view_context.id doit être un entier positif."
 #: model:ir.model,name:muk_ai.model_ir_websocket
 msgid "websocket message handling"
 msgstr "traitement des messages du websocket"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/provider.py:0
-#, python-format
-msgid ""
-"%(model)s cannot read PDF files such as %(files)s. Choose a model that reads"
-" documents, or attach the content as text."
-msgstr ""
-"%(model)s ne peut pas lire les fichiers PDF tels que %(files)s. Choisissez "
-"un modèle qui lit les documents, ou joignez le contenu sous forme de texte."
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "%s new records"
-msgstr "%s nouveaux enregistrements"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "%s records"
-msgstr "%s enregistrements"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "%s records need your approval before the assistant changes them."
-msgstr ""
-"Les enregistrements %s nécessitent votre approbation avant que l'assistant "
-"ne les modifie."
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "%s records need your approval before the assistant deletes them."
-msgstr ""
-"Les enregistrements %s nécessitent votre approbation avant que l'assistant "
-"ne les supprime."
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid ""
-"%s records need your approval before the assistant runs actions on them."
-msgstr ""
-"Les enregistrements %s nécessitent votre approbation avant que l'assistant "
-"n'exécute des actions sur eux."
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
-#, python-format
-msgid "%s things need you"
-msgstr "%s en attente de vous"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
-#, python-format
-msgid "1 thing needs you"
-msgstr "1 en attente de vous"
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_ir_attachment__ai_generated
-msgid "AI Generated"
-msgstr "Généré par IA"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-#, python-format
-msgid "Approval"
-msgstr "Approbation"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
-#, python-format
-msgid "Ask about %s"
-msgstr "Poser une question sur %s"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
-#, python-format
-msgid "Ask about this record"
-msgstr "Poser une question sur cet enregistrement"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "Delete %s"
-msgstr "Supprimer %s"
-
-#. module: muk_ai
-#: model:ir.model.fields,help:muk_ai.field_ir_attachment__ai_generated
-msgid "Made by an AI model. A PNG or JPEG image also says so in its metadata."
-msgstr ""
-"Créé par un modèle d'IA. Une image PNG ou JPEG l'indique aussi dans ses "
-"métadonnées."
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-#, python-format
-msgid "Needs you"
-msgstr "En attente de vous"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/session.py:0
-#, python-format
-msgid "Needs your approval before running a tool"
-msgstr "Attend votre approbation avant d'exécuter un outil"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "New %s"
-msgstr "Nouveau : %s"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "New %s records need your approval before the assistant creates them."
-msgstr ""
-"Les nouveaux enregistrements %s nécessitent votre approbation avant que "
-"l'assistant ne les crée."
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-#, python-format
-msgid "Open all chats"
-msgstr "Ouvrir tous les chats"
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_usage__res_id
-msgid "Origin"
-msgstr "Origine"
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_usage__res_model
-msgid "Origin Model"
-msgstr "Modèle d'origine"
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_usage__purpose
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_usage_search
-msgid "Purpose"
-msgstr "Objet"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/mcp/image.py:0
-#, python-format
-msgid "Reference images must be PNG, JPEG, WebP or GIF images: %s"
-msgstr ""
-"Les images de référence doivent être au format PNG, JPEG, WebP ou GIF : %s"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-#, python-format
-msgid "Resolved"
-msgstr "Résolu"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "Run %(method)s on %(what)s"
-msgstr "Exécuter %(method)s sur %(what)s"
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_model__supports_documents
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_provider__supports_documents
-msgid "Supports Documents"
-msgstr "Prend en charge les documents"
-
-#. module: muk_ai
-#: model:ir.model.fields,help:muk_ai.field_muk_ai_model__supports_documents
-#: model:ir.model.fields,help:muk_ai.field_muk_ai_provider__supports_documents
-msgid "The models of this provider read PDF files natively."
-msgstr "Les modèles de ce fournisseur lisent nativement les fichiers PDF."
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "Update %(what)s (%(lang)s)"
-msgstr "Mettre à jour %(what)s (%(lang)s)"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/approval.py:0
-#, python-format
-msgid "Update %s"
-msgstr "Mettre à jour %s"
-
-#. module: muk_ai
-#: model:muk_ai.space,name:muk_ai.space_waiting
-msgid "Waiting for You"
-msgstr "En attente de vous"
-
-#. module: muk_ai
-#. odoo-python
-#: code:addons/muk_ai/models/session.py:0
-#, python-format
-msgid "Waiting for your answer"
-msgstr "Attend votre réponse"
-
-#. module: muk_ai
-#: model:ir.model.fields,help:muk_ai.field_muk_ai_usage__purpose
-msgid "What the spend was for, such as chat, image, decision or embedding."
-msgstr ""
-"À quoi a servi la dépense, par exemple discussion, image, décision ou "
-"embedding."
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.js:0
-#, python-format
-msgid "Working..."
-msgstr "En cours ..."
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
-#, python-format
-msgid "All actions"
-msgstr "Toutes les actions"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-#, python-format
-msgid "Hand over"
-msgstr "Transférer"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-#, python-format
-msgid "More"
-msgstr "Plus"
-
-#. module: muk_ai
-#. odoo-javascript
-#: code:addons/muk_ai/static/src/chat/chat.xml:0
-#, python-format
-msgid "Search"
-msgstr "Rechercher"
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_muk_ai_agent__allow_chat
-msgid "Allow Chat"
-msgstr "Autoriser le chat"
-
-#. module: muk_ai
-#: model:ir.model.fields,help:muk_ai.field_muk_ai_agent__allow_chat
-msgid "Offer this agent in the agent picker of a chat."
-msgstr "Proposer cet agent dans le sélecteur d'agents d'un chat."
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Extensions"
-msgstr ""
-
-#. module: muk_ai
-#: model:ir.model.fields,field_description:muk_ai.field_res_config_settings__module_muk_ai_browser
-msgid "MuK AI Browser"
-msgstr ""
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Browser"
-msgstr "Navigateur"
-
-#. module: muk_ai
-#: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_browser
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Agents read and act on the web pages in your browser."
-msgstr "Les agents lisent et utilisent les pages web de votre navigateur."
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid ""
-"<strong>Save</strong> this page and come back here to set up the feature."
-msgstr ""
-"<strong>Enregistrez</strong> cette page et revenez ici pour configurer la"
-" fonctionnalité."

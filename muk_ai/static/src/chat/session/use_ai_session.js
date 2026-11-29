@@ -3,6 +3,7 @@
 import { markup, onWillDestroy, useEnv, useState } from '@odoo/owl';
 
 import { ConfirmationDialog } from '@web/core/confirmation_dialog/confirmation_dialog';
+import { _lt } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
 import { _t } from '@muk_ai/core/compat/translation';
 import { useService } from '@web/core/utils/hooks';
@@ -56,29 +57,29 @@ export const SESSION_READ_FIELDS = [
 export const SLASH_COMMANDS = [
     {
         name: '/help',
-        hint: 'Show available slash commands',
+        hint: _lt('Show available slash commands'),
     },
     {
         name: '/compact',
-        hint: 'Summarize and collapse older turns to free context',
+        hint: _lt('Summarize and collapse older turns to free context'),
     },
     {
         name: '/clear',
-        hint: 'Start a fresh conversation in this session',
+        hint: _lt('Start a fresh conversation in this session'),
         destructive: true,
     },
     {
         name: '/unpin',
-        hint: 'Clear the view context pinned to this session',
+        hint: _lt('Clear the view context pinned to this session'),
     },
     {
         name: '/agent',
-        hint: 'Switch the active agent',
+        hint: _lt('Switch the active agent'),
         opensPicker: true,
     },
     {
         name: '/handover',
-        hint: 'Transfer this chat to another user',
+        hint: _lt('Transfer this chat to another user'),
     },
 ];
 
