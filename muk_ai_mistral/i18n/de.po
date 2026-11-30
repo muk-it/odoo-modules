@@ -1,0 +1,70 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* muk_ai_mistral
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 23:02+0000\n"
+"PO-Revision-Date: 2026-11-29 23:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: muk_ai_mistral
+#: model:ir.module.module,description:base.module_muk_ai_mistral
+msgid ""
+"\n"
+"Adds Mistral AI as a first-class provider for muk_ai. Ships the\n"
+"full Mistral catalogue pre-seeded with context windows and\n"
+"pricing, so the only thing left to configure is your API key.\n"
+"Talks to Mistral's stateless Conversations API with live\n"
+"streaming, function/tool calling, vision and structured output,\n"
+"plus the Mistral built-in connectors, web search and code\n"
+"interpreter, wired to the same capability toggles the other\n"
+"muk_ai providers use, and image generation as a catalogued\n"
+"image model any agent can pick.\n"
+msgstr ""
+"\n"
+"Fügt Mistral AI als vollwertigen Anbieter für muk_ai hinzu. Liefert\n"
+"den vollständigen Mistral-Katalog mit Kontextfenstern und Preisen\n"
+"vorbelegt aus, sodass nur noch Ihr API-Schlüssel zu konfigurieren ist.\n"
+"Spricht mit der zustandslosen Conversations-API von Mistral mit\n"
+"Live-Streaming, Function/Tool Calling, Bildverständnis und\n"
+"strukturierter Ausgabe, dazu den integrierten Mistral-Connectoren\n"
+"Websuche und Code-Interpreter, verbunden mit denselben\n"
+"Fähigkeitsschaltern wie die übrigen muk_ai-Anbieter, sowie\n"
+"Bildgenerierung als katalogisiertes Bildmodell, das jeder Agent\n"
+"wählen kann.\n"
+
+#. module: muk_ai_mistral
+#: model_terms:ir.ui.view,arch_db:muk_ai_mistral.view_res_config_settings_form
+msgid "Manage AI Providers"
+msgstr "KI-Anbieter verwalten"
+
+#. module: muk_ai_mistral
+#: model:ir.module.module,summary:base.module_muk_ai_mistral
+msgid "Mistral AI provider for the MuK AI Assistant"
+msgstr "Mistral AI als Anbieter für den MuK AI Assistant"
+
+#. module: muk_ai_mistral
+#. odoo-python
+#: code:addons/muk_ai_mistral/providers/mistral.py:0
+msgid "Mistral image generation takes no reference images"
+msgstr "Die Bildgenerierung von Mistral akzeptiert keine Referenzbilder"
+
+#. module: muk_ai_mistral
+#: model:ir.module.module,shortdesc:base.module_muk_ai_mistral
+msgid "MuK AI Mistral"
+msgstr ""
+
+#. module: muk_ai_mistral
+#. odoo-python
+#: code:addons/muk_ai_mistral/providers/mistral.py:0
+msgid "the model answered with text instead of an image"
+msgstr "das Modell hat mit Text statt mit einem Bild geantwortet"
