@@ -415,7 +415,7 @@ msgstr "MCP-API-Schlüssel"
 #. module: muk_ai_browser
 #: model:ir.model,name:muk_ai_browser.model_muk_mcp_mixin
 msgid "MCP Tool Mixin"
-msgstr ""
+msgstr "MCP-Tool-Mixin"
 
 #. module: muk_ai_browser
 #. odoo-javascript
