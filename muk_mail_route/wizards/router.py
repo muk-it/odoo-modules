@@ -70,18 +70,16 @@ class Router(models.TransientModel):
     @api.model
     def _selection_model(self) -> list[tuple[str, str]]:
         """Return the mail-thread models the current user may target."""
-        model_ids = (
+        mail_models = (
             self.env['ir.model']
             .sudo()
-            .search(
-                [
-                    ('access_ids.group_id.user_ids', '=', self.env.uid),
-                    ('is_mail_thread', '=', True),
-                    ('transient', '=', False),
-                ]
-            )
+            .search([('is_mail_thread', '=', True), ('transient', '=', False)])
         )
-        return model_ids.mapped(lambda rec: (rec.model, rec.name))
+        return [
+            (model.model, model.name)
+            for model in mail_models
+            if self.env[model.model].has_access('read')
+        ]
 
     @api.model
     def _create_record_from_message(self, configuration, message) -> models.BaseModel:

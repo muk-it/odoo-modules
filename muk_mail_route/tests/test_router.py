@@ -286,11 +286,18 @@ class TestRouter(MailCommon):
             'router_manager_user',
             groups='base.group_user,base.group_erp_manager',
         )
+        system_user = new_test_user(
+            self.env,
+            'router_system_user',
+            groups='base.group_user,base.group_system',
+        )
         wizard_model = self.env['muk_mail_route.router']
 
         plain_models = dict(wizard_model.with_user(plain_user)._selection_model())
         manager_models = dict(wizard_model.with_user(manager_user)._selection_model())
+        system_models = dict(wizard_model.with_user(system_user)._selection_model())
 
         self.assertIn('res.partner', plain_models)
         self.assertNotIn('muk_mail_route.container', plain_models)
         self.assertIn('muk_mail_route.container', manager_models)
+        self.assertIn('muk_mail_route.container', system_models)
