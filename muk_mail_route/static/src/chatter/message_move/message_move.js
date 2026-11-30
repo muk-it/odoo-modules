@@ -2,7 +2,7 @@ import { Chatter } from '@mail/chatter/web_portal/chatter';
 import { Message } from '@mail/core/common/message';
 import { registerMessageAction } from '@mail/core/common/message_actions';
 
-import { useState } from '@odoo/owl';
+import { reactive, useState } from '@odoo/owl';
 
 import { DropdownItem } from '@web/core/dropdown/dropdown_item';
 import { useHotkey } from '@web/core/hotkeys/hotkey_hook';
@@ -73,21 +73,28 @@ patch(Chatter.prototype, {
         super.setup(...arguments);
         this.action = useService('action');
         this.state.moveConfigurations = [];
-        this.state.messageMove = new MessageMoveSelection({
-            onStart: () => {
-                this.state.composerType = false;
-                this.closeSearch();
-                this.orm
-                    .call('mail.message', 'get_route_configurations', [])
-                    .then((configurations) => {
-                        this.state.moveConfigurations = configurations;
-                    });
-            },
-        });
-        this.messageMove = this.state.messageMove;
+        this.messageMove = useState(this.messageMove);
         useHotkey('escape', () => this.messageMove.stop(), {
             isAvailable: () => this.messageMove.active,
         });
+    },
+    get childSubEnv() {
+        const res = super.childSubEnv;
+        this.messageMove ??= reactive(
+            new MessageMoveSelection({
+                onStart: () => {
+                    this.state.composerType = false;
+                    this.closeSearch();
+                    this.orm
+                        .call('mail.message', 'get_route_configurations', [])
+                        .then((configurations) => {
+                            this.state.moveConfigurations = configurations;
+                        });
+                },
+            }),
+        );
+        res.inChatter.messageMove = this.messageMove;
+        return res;
     },
     get moveCountLabel() {
         const count = this.messageMove.ids.size;
