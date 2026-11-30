@@ -1000,6 +1000,7 @@ msgstr "Approvazione"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
 msgid "Approval Logs"
 msgstr "Log di approvazione"
 
@@ -1015,7 +1016,7 @@ msgstr "Override modalità di approvazione"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
-#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_config_approval
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
 msgid "Approvals"
 msgstr "Approvazioni"
