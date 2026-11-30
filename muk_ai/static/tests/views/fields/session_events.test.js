@@ -63,6 +63,20 @@ class SessionStub extends models.Model {
                 },
             ],
         },
+        {
+            id: 5,
+            name: 'Choice',
+            log: [
+                { event_id: 1, kind: 'user_message', content: 'Pick a colour' },
+                {
+                    event_id: 2,
+                    kind: 'ask_user',
+                    call_id: 'a1',
+                    text: 'Which colour?',
+                    options: ['Red', 'Blue'],
+                },
+            ],
+        },
     ];
 }
 defineModels([SessionStub]);
@@ -99,6 +113,12 @@ test('the field renders the whole transcript of a session log', async () => {
     expect(field.turns[1].role).toBe('assistant');
     expect(queryAllTexts('.mk_bubble_body').join(' ')).toMatch(/no partner/);
     expect(queryAll('.mk_bubble_body strong').length).toBeGreaterThan(0);
+});
+
+test('a question with options renders its options read-only', async () => {
+    await mountField(5);
+    expect(queryAllTexts('.mk_ask_option')).toEqual(['Red', 'Blue']);
+    expect(queryAllProperties('.mk_ask_option', 'disabled')).toEqual([true, true]);
 });
 
 test('an empty or missing log renders no turn at all', async () => {
