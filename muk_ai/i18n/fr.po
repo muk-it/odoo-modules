@@ -1062,6 +1062,7 @@ msgstr "Approbation"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
 msgid "Approval Logs"
 msgstr "Journaux d'approbation"
 
@@ -1077,7 +1078,7 @@ msgstr "Remplacement du mode d'approbation"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
-#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_config_approval
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
 msgid "Approvals"
 msgstr "Approbations"

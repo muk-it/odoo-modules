@@ -106,7 +106,7 @@
 				sequence="40"
 			/>
 			<menuitem
-				id="menu_ai_approval"
+				id="menu_ai_config_approval"
 				name="Approvals"
 				action="action_ir_model_approval"
 				sequence="50"
