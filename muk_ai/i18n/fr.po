@@ -989,6 +989,7 @@ msgstr "Répond immédiatement, réfléchit à peine"
 
 #. module: muk_ai
 #: model:ir.actions.act_window,name:muk_ai.action_ai_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
 msgid "Approval Logs"
 msgstr "Journaux d'approbation"
 
@@ -1006,7 +1007,7 @@ msgstr "Remplacement du mode d'approbation"
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/pills/pills.js:0
 #: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
-#: model:ir.ui.menu,name:muk_ai.menu_ai_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_config_approval
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
 msgid "Approvals"
 msgstr "Approbations"
