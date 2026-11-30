@@ -132,6 +132,13 @@ class TestRun(SubagentCase):
         self.assertIn('<loop_notice>', warned[2])
         self.assertNotIn('<loop_notice>', warned[1])
 
+    def test_a_chat_shows_its_cost_with_its_subagents_but_stores_only_its_own(self):
+        chat = self._park(2)
+        chat.sudo().total_cost = 1.0
+        chat.child_session_ids.sudo().total_cost = 0.25
+        self.assertEqual(chat.get_snapshot()['total_cost'], 1.5)
+        self.assertEqual(chat.total_cost, 1.0)
+
     def test_a_subagent_has_no_more_time_than_its_parent_has_left(self):
         chat = self._lead_chat()
         child = self._session(agent_id=self.worker.id, parent_session_id=chat.id)

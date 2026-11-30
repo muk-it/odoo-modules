@@ -538,6 +538,12 @@ class AISession(models.Model):
         """Keep the name a subagent was spawned under."""
         return not self._is_child() and super()._should_autoname()
 
+    def _state_metrics(self) -> dict:
+        """Show the cost of a chat together with what its subagents spent."""
+        metrics = super()._state_metrics()
+        metrics['total_cost'] += sum(self.child_session_ids.mapped('total_cost'))
+        return metrics
+
     def _enforce_tool_scope(self) -> str | None:
         """Keep a subagent read-only whenever its parent is."""
         if self._is_child() and self.parent_session_id._enforce_tool_scope() == 'read':
