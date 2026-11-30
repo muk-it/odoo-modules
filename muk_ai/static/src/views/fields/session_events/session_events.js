@@ -39,7 +39,7 @@ export class SessionEventsField extends Component {
             askOpen: {},
         });
         this.session = {
-            state: { pendingAsk: null, readonly: true },
+            state: { pendingAsk: null, readonly: true, picks: {} },
             canWrite: () => false,
             canRegenerate: () => false,
             copyText: (text) => this.copyText(text),
