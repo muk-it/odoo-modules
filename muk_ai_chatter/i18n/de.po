@@ -106,7 +106,7 @@ msgstr "KI-Sitzungen"
 #. module: muk_ai_chatter
 #: model:ir.model,name:muk_ai_chatter.model_muk_ai_skill
 msgid "AI Skill"
-msgstr "KI-Fähigkeit"
+msgstr "KI-Skill"
 
 #. module: muk_ai_chatter
 #. odoo-javascript
@@ -145,7 +145,9 @@ msgstr "Antwort"
 msgid ""
 "Answer cut off at the output limit: ask for a shorter text, or raise Max "
 "Tokens on the AI provider."
-msgstr "Antwort an der Ausgabegrenze abgeschnitten: Bitten Sie um einen kürzeren Text oder erhöhen Sie \"Max. Tokens\" beim KI-Anbieter."
+msgstr ""
+"Antwort an der Ausgabegrenze abgeschnitten: Bitten Sie um einen kürzeren "
+"Text oder erhöhen Sie \"Max. Tokens\" beim KI-Anbieter."
 
 #. module: muk_ai_chatter
 #: model:ir.model.fields,field_description:muk_ai_chatter.field_muk_ai_agent__mention_enabled
@@ -384,9 +386,9 @@ msgid ""
 "transform act on what is already written; generate writes something new. "
 "Left empty for every other kind of skill."
 msgstr ""
-"Wie die Schreibhilfe die Fähigkeit im Editor einordnet. Korrigieren, "
-"Umschreiben und Umformen wirken auf das, was bereits dasteht; Schreiben "
-"erzeugt neuen Text aus dem Datensatz."
+"Wie die Schreibhilfe den Skill im Editor einordnet. Korrigieren, Umschreiben"
+" und Umformen wirken auf das, was bereits dasteht; Schreiben erzeugt neuen "
+"Text aus dem Datensatz."
 
 #. module: muk_ai_chatter
 #: model:ir.model.fields,help:muk_ai_chatter.field_muk_ai_session__res_id
@@ -726,15 +728,14 @@ msgstr "Kürzer"
 #, python-format
 msgid "Skill %(name)r needs a category to be offered in a composer."
 msgstr ""
-"Die Fähigkeit %(name)r braucht eine Kategorie, um im Editor angeboten zu "
-"werden."
+"Der Skill %(name)r braucht eine Kategorie, um im Editor angeboten zu werden."
 
 #. module: muk_ai_chatter
 #. odoo-javascript
 #: code:addons/muk_ai_chatter/static/src/composer/compose_panel/compose_panel.js:0
 #, python-format
 msgid "Skills"
-msgstr "KI-Fähigkeiten"
+msgstr "Skills"
 
 #. module: muk_ai_chatter
 #: model:ir.model.fields,field_description:muk_ai_chatter.field_muk_ai_session__is_mention
@@ -894,9 +895,9 @@ msgid ""
 "model and invoked by name; every other surface adds its own type and offers "
 "them for the user to pick."
 msgstr ""
-"Wo die Fähigkeit angeboten wird. Nur Chat-Fähigkeiten werden dem "
-"Sprachmodell aufgelistet und über ihren Namen aufgerufen; jede andere "
-"Oberfläche ergänzt ihren eigenen Typ und bietet sie zur Auswahl an."
+"Wo der Skill angeboten wird. Nur Chat-Skills werden dem Sprachmodell "
+"aufgelistet und über ihren Namen aufgerufen; jede andere Oberfläche ergänzt "
+"ihren eigenen Typ und bietet sie zur Auswahl an."
 
 #. module: muk_ai_chatter
 #. odoo-python
