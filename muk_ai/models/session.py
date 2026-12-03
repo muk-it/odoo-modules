@@ -1690,17 +1690,27 @@ class AISession(models.Model):
         commit_safe(self.env)
 
     @contextmanager
-    def _read_committed(self) -> Iterator[models.BaseModel]:
-        """Yield the session in a transaction of its own that reads committed rows.
+    def _locking_transaction(self) -> Iterator[models.BaseModel]:
+        """Yield the session in a transaction that may lock its row.
 
-        A row lock taken there waits for a busy worker's commit instead of
-        failing on it. A test runs in its own transaction instead.
+        That is this transaction when it gets the lock at once, as it always does
+        when it holds the row itself; otherwise one of its own, reading committed
+        rows, waits up to 30 seconds for the holder to commit.
         """
-        if modules.module.current_test:
+        try:
+            with mute_logger('odoo.sql_db'), self.env.cr.savepoint(flush=False):
+                self.env.cr.execute(
+                    'SELECT 1 FROM muk_ai_session WHERE id = %s FOR UPDATE NOWAIT',
+                    [self.id],
+                )
+        except (psycopg2.errors.LockNotAvailable, psycopg2.errors.SerializationFailure):
+            pass
+        else:
             yield self
             return
         with self.env.registry.cursor() as cr:
             cr.execute('SET TRANSACTION ISOLATION LEVEL READ COMMITTED')
+            cr.execute("SET LOCAL lock_timeout = '30s'")
             yield self.with_env(self.env(cr=cr))
 
     def _transition_state(self, state: str, error: str | None = None) -> None:
@@ -3528,7 +3538,7 @@ class AISession(models.Model):
         self.ensure_one()
         check_access(self, 'write')
         self.flush_recordset()
-        with self._read_committed() as session:
+        with self._locking_transaction() as session:
             session.env.cr.execute(
                 'SELECT state FROM muk_ai_session WHERE id = %s FOR UPDATE',
                 [session.id],
