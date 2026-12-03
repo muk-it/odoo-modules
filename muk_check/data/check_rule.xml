@@ -324,7 +324,7 @@
         <field name="category">modules</field>
         <field name="severity">low</field>
         <field name="model_id" ref="base.model_ir_actions_server"/>
-        <field name="domain">[('state', '=', 'code'), ('create_uid', '!=', 1)]</field>
+        <field name="domain">[('state', '=', 'code'), ('create_uid', '!=', 1), ('id', 'not in', env['ir.model.data'].search([('model', '=', 'ir.actions.server'), ('module', 'not in', ['__export__', '__custom__'])]).mapped('res_id'))]</field>
         <field name="action_id" ref="base.action_server_action"/>
     </record>
 
