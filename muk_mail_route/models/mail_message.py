@@ -57,7 +57,7 @@ class MailMessage(models.Model):
                             'string': configuration.name,
                             'name': 'action_route_message',
                             'type': 'object',
-                            'groups': 'base.group_erp_manager',
+                            'groups': 'muk_mail_route.group_mail_route_user',
                             'context': json.dumps(
                                 {
                                     'default_configuration_id': configuration.id,

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 09:23+0000\n"
-"PO-Revision-Date: 2026-11-19 09:23+0000\n"
+"POT-Creation-Date: 2026-12-03 23:11+0000\n"
+"PO-Revision-Date: 2026-12-03 23:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -230,6 +230,11 @@ msgid "Lost Emails"
 msgstr "E-mails perdus"
 
 #. module: muk_mail_route
+#: model:res.groups.privilege,name:muk_mail_route.res_groups_privilege_mail_route
+msgid "Mail Routing"
+msgstr "Acheminement des e-mails"
+
+#. module: muk_mail_route
 #: model:ir.ui.menu,name:muk_mail_route.menu_mail_templates
 msgid "Mail Templates"
 msgstr "Modèles de courriel"
@@ -314,6 +319,11 @@ msgid "New Record"
 msgstr "Nouvel enregistrement"
 
 #. module: muk_mail_route
+#: model:res.groups.privilege,placeholder:muk_mail_route.res_groups_privilege_mail_route
+msgid "No"
+msgstr "Non"
+
+#. module: muk_mail_route
 #: model:ir.model.fields,field_description:muk_mail_route.field_muk_mail_route_configuration__notify
 #: model:ir.model.fields,field_description:muk_mail_route.field_muk_mail_route_router__notify
 msgid "Notify Followers"
@@ -368,14 +378,14 @@ msgid "Route Type"
 msgstr "Type de route"
 
 #. module: muk_mail_route
-#: model:muk_mail_route.configuration,name:muk_mail_route.demo_route_contacts
-msgid "Route to Contacts"
-msgstr "Acheminer vers les contacts"
-
-#. module: muk_mail_route
 #: model:muk_mail_route.configuration,name:muk_mail_route.demo_route_contacts_search
 msgid "Route to Existing Contact"
 msgstr "Acheminer vers un contact existant"
+
+#. module: muk_mail_route
+#: model:muk_mail_route.configuration,name:muk_mail_route.demo_route_contacts
+msgid "Route to New Contacts"
+msgstr "Acheminer vers de nouveaux contacts"
 
 #. module: muk_mail_route
 #: model:ir.model,name:muk_mail_route.model_muk_mail_route_router
@@ -403,6 +413,11 @@ msgstr "Séquence"
 #: model:ir.model.fields,field_description:muk_mail_route.field_muk_mail_route_router__set_is_internal
 msgid "Set Internal"
 msgstr "Définir comme interne"
+
+#. module: muk_mail_route
+#: model:res.groups,name:muk_mail_route.group_mail_route_user
+msgid "User"
+msgstr "Utilisateur"
 
 #. module: muk_mail_route
 #: model_terms:ir.ui.view,arch_db:muk_mail_route.view_configuration_form

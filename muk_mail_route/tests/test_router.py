@@ -3,6 +3,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from odoo import fields, models
+from odoo.exceptions import AccessError
 from odoo.tests import new_test_user
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -314,3 +315,43 @@ class TestRouter(MailCommon):
         self.assertIn('res.partner', plain_models)
         self.assertNotIn('muk_mail_route.container', plain_models)
         self.assertIn('muk_mail_route.container', manager_models)
+
+    def test_lost_email_access_follows_the_routing_group(self):
+        menu = self.env.ref('muk_mail_route.menu_failed_route')
+        for login, groups, allowed in [
+            (
+                'route_router',
+                'base.group_user,base.group_partner_manager,'
+                'muk_mail_route.group_mail_route_user',
+                True,
+            ),
+            ('route_manager', 'base.group_erp_manager', True),
+            ('route_plain', 'base.group_user,base.group_partner_manager', False),
+        ]:
+            with self.subTest(login=login):
+                user = new_test_user(self.env, login, groups=groups)
+                messages = self.env['mail.message'].with_user(user)
+                routed = self._post_message(subject=f'Routed by {login}')
+                deleted = self._post_message(subject=f'Deleted by {login}')
+                self.assertEqual(
+                    menu in menu.with_user(user)._filter_visible_menus(), allowed
+                )
+                if not allowed:
+                    with self.assertRaises(AccessError):
+                        messages.browse(routed.id).read(['subject'])
+                    continue
+                self.assertEqual(
+                    messages.browse(routed.id).read(['subject'])[0]['subject'],
+                    f'Routed by {login}',
+                )
+                self.env['muk_mail_route.router'].with_user(user).create(
+                    {
+                        'model': 'res.partner',
+                        'res_id': self.partner_target.id,
+                        'message_ids': [fields.Command.set(routed.ids)],
+                    }
+                ).action_route()
+                self.assertEqual(routed.model, 'res.partner')
+                self.assertEqual(routed.res_id, self.partner_target.id)
+                messages.browse(deleted.id).unlink()
+                self.assertFalse(deleted.exists())

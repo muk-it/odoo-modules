@@ -5,7 +5,7 @@
         This module collects mails that could not be routed
         and allows them to be assigned subsequently.
     """,
-    'version': '20.0.1.2.1',
+    'version': '20.0.1.2.2',
     'category': 'Productivity/Mail',
     'license': 'LGPL-3',
     'author': 'MuK IT',
@@ -19,6 +19,7 @@
         'muk_mail_utils',
     ],
     'data': [
+        'security/security.xml',
         'security/ir.access.csv',
         'views/mail_mail.xml',
         'views/mail_message.xml',
