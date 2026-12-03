@@ -642,7 +642,7 @@ class AISession(models.Model):
         self.ensure_one()
         self.check_access('write')
         self.flush_recordset()
-        with self._read_committed() as session:
+        with self._locking_transaction() as session:
             session.env.cr.execute(
                 SQL(
                     'SELECT state FROM muk_ai_session WHERE id = %s FOR UPDATE',

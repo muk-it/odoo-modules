@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from odoo import Command, models
+from odoo import Command, models, modules
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user
 from odoo.tools import mute_logger
@@ -69,6 +69,19 @@ class TestSessionQueue(AITestCommon):
                 self.assertEqual(
                     (self._queued(snapshot), self._broadcasts(sent)), ([], [])
                 )
+
+    def test_a_busy_session_queues_in_the_transaction_holding_it(self):
+        session = self._session(state='running')
+        with (
+            patch.object(modules.module, 'current_test', False),
+            patch.object(
+                type(self.env.registry),
+                'cursor',
+                side_effect=AssertionError('a second transaction waits on this one'),
+            ),
+        ):
+            snapshot = session.enqueue_message('queued')
+        self.assertEqual(self._queued(snapshot), ['queued'])
 
     def test_cancel_queued_drops_one_message(self):
         for index, left, broadcasts in (
