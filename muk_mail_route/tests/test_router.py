@@ -3,6 +3,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from odoo import fields, models
+from odoo.exceptions import AccessError
 from odoo.tests.common import new_test_user, tagged
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -274,6 +275,49 @@ class TestRouter(MailCommon):
         wizard.write({'configuration_id': False})
         self.assertFalse(wizard.notify)
         self.assertFalse(wizard.set_is_internal)
+
+    def test_router_and_manager_route_and_delete_lost_messages(self):
+        config = self.env['muk_mail_route.configuration'].create(
+            {
+                'name': 'Attach as User',
+                'model_id': self.model_res_partner.id,
+                'route_type': 'search',
+            }
+        )
+        for group in (
+            'muk_mail_route.group_mail_route_user',
+            'base.group_erp_manager',
+        ):
+            with self.subTest(group=group):
+                user = new_test_user(
+                    self.env,
+                    group,
+                    groups=f'base.group_user,base.group_partner_manager,{group}',
+                )
+                routed, deleted = (
+                    self._post_message(subject=subject).with_user(user)
+                    for subject in ('Routed', 'Deleted')
+                )
+                self.assertEqual(routed.read(['subject'])[0]['subject'], 'Routed')
+                self.env['muk_mail_route.router'].with_user(user).create(
+                    {
+                        'configuration_id': config.id,
+                        'res_id': self.partner_target.id,
+                        'message_ids': [fields.Command.set(routed.ids)],
+                    }
+                ).action_route()
+                self.assertEqual(
+                    (routed.sudo().model, routed.sudo().res_id),
+                    ('res.partner', self.partner_target.id),
+                )
+                deleted.unlink()
+                self.assertFalse(deleted.exists())
+
+    def test_plain_user_cannot_read_lost_messages(self):
+        user = new_test_user(self.env, 'route_plain_reader', groups='base.group_user')
+        msg = self._post_message(subject='Hidden')
+        with self.assertRaises(AccessError):
+            msg.with_user(user).read(['subject'])
 
     def test_model_selection_follows_model_access(self):
         plain_user = new_test_user(
