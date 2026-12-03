@@ -218,6 +218,11 @@ msgid "Lost Emails"
 msgstr "Correos perdidos"
 
 #. module: muk_mail_route
+#: model:ir.module.category,name:muk_mail_route.module_category_mail_route
+msgid "Mail Routing"
+msgstr "Enrutamiento de correos"
+
+#. module: muk_mail_route
 #: model:ir.ui.menu,name:muk_mail_route.menu_mail_templates
 msgid "Mail Templates"
 msgstr "Plantillas de correo"
@@ -430,6 +435,11 @@ msgstr ""
 msgid "The text-only beginning of the body used as email preview."
 msgstr ""
 "El comienzo en texto plano del cuerpo usado como vista previa del correo."
+
+#. module: muk_mail_route
+#: model:res.groups,name:muk_mail_route.group_mail_route_user
+msgid "User"
+msgstr "Usuario"
 
 #. module: muk_mail_route
 #: model:ir.model.fields,field_description:muk_mail_route.field_muk_mail_route_container__website_message_ids

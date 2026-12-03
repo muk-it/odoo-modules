@@ -218,6 +218,11 @@ msgid "Lost Emails"
 msgstr "E-mail perse"
 
 #. module: muk_mail_route
+#: model:ir.module.category,name:muk_mail_route.module_category_mail_route
+msgid "Mail Routing"
+msgstr "Instradamento e-mail"
+
+#. module: muk_mail_route
 #: model:ir.ui.menu,name:muk_mail_route.menu_mail_templates
 msgid "Mail Templates"
 msgstr "Modelli e-mail"
@@ -429,6 +434,11 @@ msgstr ""
 #: model:ir.model.fields,help:muk_mail_route.field_mail_message__preview
 msgid "The text-only beginning of the body used as email preview."
 msgstr "L'inizio in solo testo del corpo usato come anteprima dell'e-mail."
+
+#. module: muk_mail_route
+#: model:res.groups,name:muk_mail_route.group_mail_route_user
+msgid "User"
+msgstr "Utente"
 
 #. module: muk_mail_route
 #: model:ir.model.fields,field_description:muk_mail_route.field_muk_mail_route_container__website_message_ids

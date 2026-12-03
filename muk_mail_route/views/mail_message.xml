@@ -8,34 +8,34 @@
         <field name="arch" type="xml">
             <tree default_order="date DESC" js_class="muk_mail_route.message_list">
                 <header>
-                    <button 
+                    <button
                         class="btn-primary"
                         string="Route"
                         name="action_route_message"
                         type="object"
-                        groups="base.group_erp_manager"
+                        groups="muk_mail_route.group_mail_route_user"
                     />
                 </header>
                 <field name="date"/>
                 <field name="email_from" optional="show"/>
                 <field name="author_id" optional="hide"/>
-                <field 
-                    name="display_content" 
+                <field
+                    name="display_content"
                     string="Content"
                     optional="show"
                 />
                 <field name="message_id" optional="hide"/>
-                    <button 
+                    <button
                         class="btn-primary"
                         string="Route"
                         name="action_route_message"
                         type="object"
-                        groups="base.group_erp_manager"
+                        groups="muk_mail_route.group_mail_route_user"
                     />
             </tree>
         </field>
     </record>
-    
+
     <record id="action_failed_route" model="ir.actions.act_window">
         <field name="name">Lost Emails</field>
         <field name="res_model">mail.message</field>

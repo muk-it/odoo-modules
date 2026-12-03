@@ -219,6 +219,11 @@ msgid "Lost Emails"
 msgstr "Verlorene E-Mails"
 
 #. module: muk_mail_route
+#: model:ir.module.category,name:muk_mail_route.module_category_mail_route
+msgid "Mail Routing"
+msgstr "E-Mail-Routing"
+
+#. module: muk_mail_route
 #: model:ir.ui.menu,name:muk_mail_route.menu_mail_templates
 msgid "Mail Templates"
 msgstr "E-Mail-Vorlagen"
@@ -429,6 +434,11 @@ msgstr "Technisches Feld zur Unterstützung der Volltextsuche in Nachrichten."
 #: model:ir.model.fields,help:muk_mail_route.field_mail_message__preview
 msgid "The text-only beginning of the body used as email preview."
 msgstr "Der reine Textanfang des Inhalts, der als E-Mail-Vorschau dient."
+
+#. module: muk_mail_route
+#: model:res.groups,name:muk_mail_route.group_mail_route_user
+msgid "User"
+msgstr "Benutzer"
 
 #. module: muk_mail_route
 #: model:ir.model.fields,field_description:muk_mail_route.field_muk_mail_route_container__website_message_ids
