@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from unittest.mock import patch
 
-from odoo import models
+from odoo import models, modules
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
@@ -211,6 +211,19 @@ class TestAiSessionQueue(AITestCommon):
     # ----------------------------------------------------------
     # Tests: enqueue_message
     # ----------------------------------------------------------
+
+    def test_enqueue_message_queues_in_the_transaction_holding_the_session(self):
+        session = self._busy_session('own-lock')
+        with (
+            patch.object(modules.module, 'current_test', False),
+            patch.object(
+                type(self.env.registry),
+                'cursor',
+                side_effect=AssertionError('a second transaction waits on this one'),
+            ),
+        ):
+            session.enqueue_message('queued')
+        self.assertEqual(session.pending_ids.mapped('content'), ['queued'])
 
     def test_enqueue_message_queues_while_waiting_or_compacting(self):
         for state in ('waiting', 'compacting'):
