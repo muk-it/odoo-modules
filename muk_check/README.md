@@ -28,6 +28,8 @@ It reports what it finds and changes nothing on its own.
   simply shows no version.
 - **Accepted risks**: accept a finding with a reason and an end date.
 - **One channel message**: the Administrators channel hears about each new finding once.
+- **Security events**: who switched to superuser mode, and who got or lost administrator
+  rights, with the person behind it, the address and the browser.
 
 ![Installed apps with their store, upgrade and translation state](static/description/screenshot_updates.png)
 

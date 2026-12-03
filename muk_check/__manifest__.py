@@ -7,7 +7,7 @@
         a database upgrade. It reports what it finds and changes nothing on its
         own. Rules can be changed in the browser and added by other modules.
     """,
-    'version': '16.0.1.0.4',
+    'version': '16.0.1.1.0',
     'category': 'Tools/Utils',
     'license': 'LGPL-3',
     'author': 'MuK IT',
@@ -32,6 +32,7 @@
         'views/check_finding.xml',
         'views/check_rule.xml',
         'views/check_run.xml',
+        'views/check_event.xml',
         'views/res_config_settings.xml',
         'views/menu.xml',
         'data/check_rule.xml',

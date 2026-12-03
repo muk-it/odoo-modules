@@ -66,6 +66,13 @@ comparison with the Odoo image show Not Applicable.
   database.
 * **Missing**: the app is installed but its code is no longer on disk.
 
+*Settings > Security Check > Security Events* logs who switched to superuser mode,
+and who got or lost administrator rights (*Administration: Settings* or *Access
+Rights*), with the address and the browser. A change made in superuser mode names
+the person who switched, not the system. The log is kept, and nobody can change
+or delete it in Odoo; someone with direct access to the database still can. Two
+rules report superuser mode and new administrators of the last 30 days.
+
 What the check cannot see
 =========================
 

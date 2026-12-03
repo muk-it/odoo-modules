@@ -128,6 +128,13 @@ msgstr ""
 "au-delà de cette base de données."
 
 #. module: muk_check
+#: model:muk_check.rule,name:muk_check.rule_accounts_admin_granted
+msgid "A user got administrator rights in the last 30 days"
+msgstr ""
+"Un utilisateur a obtenu des droits d'administrateur au cours des 30 derniers"
+" jours"
+
+#. module: muk_check
 #: model:muk_check.rule,name:muk_check.rule_accounts_admin_login
 msgid "A user signs in with the login \"admin\""
 msgstr "Un utilisateur se connecte avec l'identifiant « admin »"
@@ -168,6 +175,11 @@ msgid "Accepted By"
 msgstr "Accepté par"
 
 #. module: muk_check
+#: model:ir.model,name:muk_check.model_res_groups
+msgid "Access Groups"
+msgstr "Groupes d'accès"
+
+#. module: muk_check
 #: model:ir.model.fields.selection,name:muk_check.selection__muk_check_rule__category__accounts
 msgid "Accounts"
 msgstr "Comptes"
@@ -184,9 +196,31 @@ msgid "Active"
 msgstr "Actif"
 
 #. module: muk_check
+#: model:ir.actions.act_window,name:muk_check.action_check_event_admin_granted
+#: model:ir.model.fields.selection,name:muk_check.selection__muk_check_event__type__admin_granted
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
+msgid "Administrator Granted"
+msgstr "Administrateur accordé"
+
+#. module: muk_check
+#: model:ir.model.fields.selection,name:muk_check.selection__muk_check_event__type__admin_removed
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
+msgid "Administrator Removed"
+msgstr "Administrateur retiré"
+
+#. module: muk_check
 #: model_terms:ir.actions.act_window,help:muk_check.action_update_check
 msgid "All your apps are up to date"
 msgstr "Toutes vos apps sont à jour"
+
+#. module: muk_check
+#: model:muk_check.rule,description:muk_check.rule_accounts_admin_granted
+msgid ""
+"An administrator can read and change everything. A right given by mistake, "
+"or by a stolen account, is easy to miss."
+msgstr ""
+"Un administrateur peut tout lire et tout modifier. Un droit accordé par "
+"erreur, ou depuis un compte volé, passe facilement inaperçu."
 
 #. module: muk_check
 #: model:muk_check.rule,name:muk_check.rule_accounts_inactive_admins
@@ -260,6 +294,20 @@ msgstr ""
 "facteurs dans son profil."
 
 #. module: muk_check
+#: model:muk_check.rule,recommendation:muk_check.rule_accounts_superuser_mode
+msgid ""
+"Ask who used it and why. Use superuser mode only for a fix that needs it, "
+"and log out right after."
+msgstr ""
+"Demandez qui l'a utilisé et pourquoi. N'utilisez le mode superutilisateur "
+"que pour une correction qui l'exige, et déconnectez-vous juste après."
+
+#. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__user_agent
+msgid "Browser"
+msgstr "Navigateur"
+
+#. module: muk_check
 #: model_terms:ir.ui.view,arch_db:muk_check.view_check_run_form
 msgid "Build"
 msgstr ""
@@ -331,6 +379,15 @@ msgstr ""
 "Vérifiez que chaque action est toujours nécessaire et qui peut la modifier."
 
 #. module: muk_check
+#: model:muk_check.rule,recommendation:muk_check.rule_accounts_admin_granted
+msgid ""
+"Check that the user needs the right, and that the person who gave it was "
+"allowed to."
+msgstr ""
+"Vérifiez que l'utilisateur a besoin de ce droit et que la personne qui l'a "
+"accordé en avait le droit."
+
+#. module: muk_check
 #: model:muk_check.rule,recommendation:muk_check.rule_accounts_public_access
 msgid ""
 "Check that this access right is needed, and limit it to signed-in users or "
@@ -361,6 +418,7 @@ msgstr ""
 "superutilisateur."
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__create_uid
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_finding__create_uid
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__create_uid
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__create_uid
@@ -368,6 +426,7 @@ msgid "Created by"
 msgstr "Créé par"
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__create_date
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_finding__create_date
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__create_date
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__create_date
@@ -400,6 +459,9 @@ msgid "Custom Rule"
 msgstr "Règle personnalisée"
 
 #. module: muk_check
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_form
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_list
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
 #: model_terms:ir.ui.view,arch_db:muk_check.view_check_run_list
 msgid "Date"
 msgstr "Date"
@@ -454,6 +516,7 @@ msgid "Dismiss"
 msgstr "Ignorer"
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__display_name
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_finding__display_name
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__display_name
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__display_name
@@ -465,6 +528,12 @@ msgstr "Nom d'affichage"
 #: model_terms:ir.ui.view,arch_db:muk_check.view_check_rule_form
 msgid "Domain"
 msgstr "Domaine"
+
+#. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__user_id
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
+msgid "Done By"
+msgstr "Effectué par"
 
 #. module: muk_check
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__duration
@@ -497,6 +566,12 @@ msgstr "Erreur"
 #: model_terms:ir.ui.view,arch_db:muk_check.view_check_run_form
 msgid "Errors"
 msgstr "Erreurs"
+
+#. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__type
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
+msgid "Event"
+msgstr "Événement"
 
 #. module: muk_check
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__expression
@@ -579,6 +654,11 @@ msgid "Grade"
 msgstr "Note"
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__group_id
+msgid "Group"
+msgstr "Groupe"
+
+#. module: muk_check
 #. odoo-python
 #: code:addons/muk_check/models/check_rule.py:0
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__high_count
@@ -607,6 +687,7 @@ msgid "How to fix"
 msgstr "Comment corriger"
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__id
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_finding__id
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__id
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__id
@@ -614,9 +695,24 @@ msgid "ID"
 msgstr ""
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__ip_address
+msgid "IP Address"
+msgstr "Adresse IP"
+
+#. module: muk_check
 #: model_terms:ir.ui.view,arch_db:muk_check.view_ir_module_module_update_list
 msgid "In Database"
 msgstr "Dans la base de données"
+
+#. module: muk_check
+#: model:muk_check.rule,description:muk_check.rule_accounts_superuser_mode
+msgid ""
+"In superuser mode, access rights and record rules do not apply, and Odoo "
+"shows every change as made by the system instead of the person."
+msgstr ""
+"En mode superutilisateur, les droits d'accès et les règles d'enregistrement "
+"ne s'appliquent pas, et Odoo attribue chaque modification au système au lieu"
+" de la personne."
 
 #. module: muk_check
 #: model:muk_check.rule,description:muk_check.rule_accounts_admin_login
@@ -651,11 +747,17 @@ msgid "Kind"
 msgstr "Type"
 
 #. module: muk_check
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
+msgid "Last 30 Days"
+msgstr "30 derniers jours"
+
+#. module: muk_check
 #: model:ir.model.fields,field_description:muk_check.field_ir_module_module__store_checked_at
 msgid "Last Checked"
 msgstr "Dernier contrôle"
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event____last_update
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_finding____last_update
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule____last_update
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run____last_update
@@ -673,6 +775,7 @@ msgid "Last Seen"
 msgstr "Dernière fois vu"
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__write_uid
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_finding__write_uid
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__write_uid
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__write_uid
@@ -680,6 +783,7 @@ msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
 #. module: muk_check
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__write_date
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_finding__write_date
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__write_date
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__write_date
@@ -877,6 +981,11 @@ msgstr "Pas de date de fin"
 #: model_terms:ir.ui.view,arch_db:muk_check.view_check_rule_form
 msgid "No fix screen"
 msgstr "Aucun écran de correction"
+
+#. module: muk_check
+#: model_terms:ir.actions.act_window,help:muk_check.action_check_event
+msgid "No security events yet"
+msgstr "Aucun événement de sécurité pour le moment"
 
 #. module: muk_check
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_run__not_applicable_count
@@ -1212,6 +1321,31 @@ msgid "Security Check: 1 new finding"
 msgstr "Contrôle de sécurité : 1 nouveau constat"
 
 #. module: muk_check
+#: model:ir.model,name:muk_check.model_muk_check_event
+msgid "Security Event"
+msgstr "Événement de sécurité"
+
+#. module: muk_check
+#: model:ir.actions.act_window,name:muk_check.action_check_event
+#: model:ir.ui.menu,name:muk_check.menu_check_events
+msgid "Security Events"
+msgstr "Événements de sécurité"
+
+#. module: muk_check
+#. odoo-python
+#: code:addons/muk_check/models/check_event.py:0
+#, python-format
+msgid "Security events cannot be changed."
+msgstr "Les événements de sécurité ne peuvent pas être modifiés."
+
+#. module: muk_check
+#. odoo-python
+#: code:addons/muk_check/models/check_event.py:0
+#, python-format
+msgid "Security events cannot be deleted."
+msgstr "Les événements de sécurité ne peuvent pas être supprimés."
+
+#. module: muk_check
 #: model:ir.model.fields.selection,name:muk_check.selection__muk_check_rule__category__server
 msgid "Server"
 msgstr "Serveur"
@@ -1348,6 +1482,27 @@ msgid "Store Update"
 msgstr "Mise à jour de la boutique"
 
 #. module: muk_check
+#: model:ir.actions.act_window,name:muk_check.action_check_event_superuser
+#: model:ir.model.fields.selection,name:muk_check.selection__muk_check_event__type__superuser
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
+msgid "Superuser Mode"
+msgstr "Mode superutilisateur"
+
+#. module: muk_check
+#: model:muk_check.rule,name:muk_check.rule_accounts_superuser_mode
+msgid "Superuser mode was used in the last 30 days"
+msgstr "Le mode superutilisateur a été utilisé au cours des 30 derniers jours"
+
+#. module: muk_check
+#: model_terms:ir.actions.act_window,help:muk_check.action_check_event
+msgid ""
+"Switching to superuser mode and granting or removing administrator\n"
+"                rights show up here."
+msgstr ""
+"Les passages en mode superutilisateur et les droits d'administrateur\n"
+"                accordés ou retirés apparaissent ici."
+
+#. module: muk_check
 #: model:muk_check.rule,recommendation:muk_check.rule_accounts_many_admins
 msgid ""
 "Take away the right from everyone who does not need it. Copy this rule to "
@@ -1448,6 +1603,13 @@ msgid "The model the rule searches, or of the records its expression returns."
 msgstr ""
 "Le modèle dans lequel la règle cherche, ou celui des enregistrements "
 "renvoyés par son expression."
+
+#. module: muk_check
+#: model:ir.model.fields,help:muk_check.field_muk_check_event__user_id
+msgid "The person behind the change, also while in superuser mode."
+msgstr ""
+"La personne à l'origine de la modification, y compris en mode "
+"superutilisateur."
 
 #. module: muk_check
 #: model:muk_check.rule,name:muk_check.rule_accounts_public_access
@@ -1646,6 +1808,13 @@ msgstr "Utilisez TLS ou SSL pour ce serveur de messagerie."
 msgid "Use https, and set the parameter web.base.url.freeze to True."
 msgstr ""
 "Utilisez https, et définissez le paramètre web.base.url.freeze sur True."
+
+#. module: muk_check
+#: model:ir.model,name:muk_check.model_res_users
+#: model:ir.model.fields,field_description:muk_check.field_muk_check_event__target_user_id
+#: model_terms:ir.ui.view,arch_db:muk_check.view_check_event_search
+msgid "User"
+msgstr "Utilisateur"
 
 #. module: muk_check
 #: model:muk_check.rule,description:muk_check.rule_accounts_public_access
