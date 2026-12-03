@@ -262,6 +262,30 @@
         <field name="expression">env['muk_check.rule']._check_inactive_admins()</field>
     </record>
 
+    <record id="rule_accounts_superuser_mode" model="muk_check.rule">
+        <field name="name">Superuser mode was used in the last 30 days</field>
+        <field name="description">In superuser mode, access rights and record rules do not apply, and Odoo shows every change as made by the system instead of the person.</field>
+        <field name="recommendation">Ask who used it and why. Use superuser mode only for a fix that needs it, and log out right after.</field>
+        <field name="category">accounts</field>
+        <field name="severity">medium</field>
+        <field name="model_id" ref="model_muk_check_event"/>
+        <field name="domain">[('type', '=', 'superuser'), ('create_date', '&gt;=', datetime.datetime.now() - datetime.timedelta(days=30))]</field>
+        <field name="detail_field_id" ref="field_muk_check_event__user_id"/>
+        <field name="action_id" ref="action_check_event_superuser"/>
+    </record>
+
+    <record id="rule_accounts_admin_granted" model="muk_check.rule">
+        <field name="name">A user got administrator rights in the last 30 days</field>
+        <field name="description">An administrator can read and change everything. A right given by mistake, or by a stolen account, is easy to miss.</field>
+        <field name="recommendation">Check that the user needs the right, and that the person who gave it was allowed to.</field>
+        <field name="category">accounts</field>
+        <field name="severity">medium</field>
+        <field name="model_id" ref="model_muk_check_event"/>
+        <field name="domain">[('type', '=', 'admin_granted'), ('create_date', '&gt;=', datetime.datetime.now() - datetime.timedelta(days=30))]</field>
+        <field name="detail_field_id" ref="field_muk_check_event__target_user_id"/>
+        <field name="action_id" ref="action_check_event_admin_granted"/>
+    </record>
+
     <record id="rule_accounts_api_key_expiry" model="muk_check.rule">
         <field name="name">An API key never expires</field>
         <field name="description">A key without an end date works forever if it leaks, and it bypasses two-factor authentication.</field>
