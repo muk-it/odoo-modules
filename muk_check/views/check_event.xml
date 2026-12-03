@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_check_event_search" model="ir.ui.view">
+        <field name="name">muk_check.event.search</field>
+        <field name="model">muk_check.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="target_user_id"/>
+                <field name="ip_address"/>
+                <filter
+                    name="superuser"
+                    string="Superuser Mode"
+                    domain="[('type', '=', 'superuser')]"
+                />
+                <filter
+                    name="admin_granted"
+                    string="Administrator Granted"
+                    domain="[('type', '=', 'admin_granted')]"
+                />
+                <filter
+                    name="admin_removed"
+                    string="Administrator Removed"
+                    domain="[('type', '=', 'admin_removed')]"
+                />
+                <separator/>
+                <filter
+                    name="last_30_days"
+                    string="Last 30 Days"
+                    domain="[('create_date', '&gt;=', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"
+                />
+                <filter name="create_date" string="Date" date="create_date"/>
+                <separator/>
+                <filter
+                    name="group_type"
+                    string="Event"
+                    context="{'group_by': 'type'}"
+                />
+                <filter
+                    name="group_user"
+                    string="Done By"
+                    context="{'group_by': 'user_id'}"
+                />
+                <filter
+                    name="group_target_user"
+                    string="User"
+                    context="{'group_by': 'target_user_id'}"
+                />
+                <filter
+                    name="group_date"
+                    string="Date"
+                    context="{'group_by': 'create_date:day'}"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="view_check_event_tree" model="ir.ui.view">
+        <field name="name">muk_check.event.tree</field>
+        <field name="model">muk_check.event</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="create_date" string="Date"/>
+                <field
+                    name="type"
+                    widget="badge"
+                    decoration-warning="type == 'superuser'"
+                    decoration-danger="type == 'admin_granted'"
+                    decoration-muted="type == 'admin_removed'"
+                />
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="target_user_id" widget="many2one_avatar_user"/>
+                <field name="group_id"/>
+                <field name="ip_address"/>
+                <field name="user_agent" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_check_event_form" model="ir.ui.view">
+        <field name="name">muk_check.event.form</field>
+        <field name="model">muk_check.event</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="type"/>
+                            <field name="create_date" string="Date"/>
+                            <field name="user_id"/>
+                            <field name="target_user_id"/>
+                            <field name="group_id"/>
+                        </group>
+                        <group>
+                            <field name="ip_address"/>
+                            <field name="user_agent"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_check_event" model="ir.actions.act_window">
+        <field name="name">Security Events</field>
+        <field name="res_model">muk_check.event</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_check_event_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No security events yet</p>
+            <p>
+                Switching to superuser mode and granting or removing administrator
+                rights show up here.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_check_event_superuser" model="ir.actions.act_window">
+        <field name="name">Superuser Mode</field>
+        <field name="res_model">muk_check.event</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_check_event_search"/>
+        <field name="context">{'search_default_superuser': 1, 'search_default_last_30_days': 1}</field>
+    </record>
+
+    <record id="action_check_event_admin_granted" model="ir.actions.act_window">
+        <field name="name">Administrator Granted</field>
+        <field name="res_model">muk_check.event</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_check_event_search"/>
+        <field name="context">{'search_default_admin_granted': 1, 'search_default_last_30_days': 1}</field>
+    </record>
+
+</odoo>
