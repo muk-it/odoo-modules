@@ -349,10 +349,18 @@ class TestRuleCatalogue(TransactionCase):
                         }
                     )
                 ),
-                lambda: (
-                    self.env['ir.actions.server']
-                    .search([('state', '=', 'code'), ('create_uid', '!=', 1)])
-                    .unlink()
+                lambda: self.env['ir.model.data'].create(
+                    [
+                        {
+                            'module': 'base',
+                            'name': f'muk_check_shipped_{action.id}',
+                            'model': 'ir.actions.server',
+                            'res_id': action.id,
+                        }
+                        for action in self.env['ir.actions.server'].search(
+                            [('state', '=', 'code'), ('create_uid', '!=', 1)]
+                        )
+                    ]
                 ),
             ),
             (
