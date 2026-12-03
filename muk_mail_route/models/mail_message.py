@@ -37,7 +37,7 @@ class MailMessage(models.Model):
         )
         if failed_view and view_id == failed_view.id:
             key += (
-                self.env.user.has_group('base.group_erp_manager'),
+                self.env.user.has_group('muk_mail_route.group_mail_route_user'),
                 self.env['ir.model.access']._get_allowed_models(),
             )
         return key
@@ -46,9 +46,9 @@ class MailMessage(models.Model):
     def _get_view(self, view_id=None, view_type: str = 'form', **options) -> tuple:
         """Inject a routing button per configuration into the failed list."""
         arch, view = super()._get_view(view_id, view_type, **options)
-        if self.env.user.has_group('base.group_erp_manager') and view == self.env.ref(
-            'muk_mail_route.view_mail_message_failed_list'
-        ):
+        if self.env.user.has_group(
+            'muk_mail_route.group_mail_route_user'
+        ) and view == self.env.ref('muk_mail_route.view_mail_message_failed_list'):
             configurations = self._get_route_configurations()
             for node in arch.xpath(".//button[@name='action_route_message']"):
                 for configuration in configurations:
@@ -59,7 +59,7 @@ class MailMessage(models.Model):
                             'string': configuration.name,
                             'name': 'action_route_message',
                             'type': 'object',
-                            'groups': 'base.group_erp_manager',
+                            'groups': 'muk_mail_route.group_mail_route_user',
                             'context': json.dumps(
                                 {
                                     'default_configuration_id': configuration.id,

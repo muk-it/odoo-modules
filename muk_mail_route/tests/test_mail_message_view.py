@@ -17,7 +17,7 @@ class TestFailedListViewCache(TransactionCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        """Create a routing rule, a plain user and a manager."""
+        """Create a routing rule, a plain user, a router and a manager."""
         super().setUpClass()
 
         cls.model_res_partner = cls.env.ref('base.model_res_partner')
@@ -32,6 +32,11 @@ class TestFailedListViewCache(TransactionCase):
         )
 
         cls.user_plain = new_test_user(cls.env, 'plain_user', groups='base.group_user')
+        cls.user_router = new_test_user(
+            cls.env,
+            'router_user',
+            groups='base.group_user,muk_mail_route.group_mail_route_user',
+        )
         cls.user_manager = new_test_user(
             cls.env,
             'mgr_user',
@@ -53,14 +58,21 @@ class TestFailedListViewCache(TransactionCase):
         )
         self.assertIn('default_configuration_id', arch)
 
-    def test_non_manager_gets_no_routing_buttons(self):
-        arch = (
-            self.env['mail.message']
-            .with_user(self.user_plain)
-            .get_view(self.view.id, 'list')['arch']
-        )
-        self.assertNotIn('default_configuration_id', arch)
-        self.assertNotIn('Cache Partner', arch)
+    def test_routing_buttons_follow_the_router_group(self):
+        for user, visible in (
+            (self.user_plain, False),
+            (self.user_router, True),
+            (self.user_manager, True),
+        ):
+            with self.subTest(user=user.login):
+                arch = (
+                    self.env['mail.message']
+                    .with_user(user)
+                    .get_view(self.view.id, 'list')['arch']
+                )
+                self.assertEqual('action_route_message' in arch, visible)
+                self.assertEqual('default_configuration_id' in arch, visible)
+                self.assertEqual('Cache Partner' in arch, visible)
 
     def test_one_button_is_injected_per_configuration(self):
         second = self.env['muk_mail_route.configuration'].create(

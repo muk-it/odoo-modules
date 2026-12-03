@@ -13,7 +13,7 @@
                         string="Route"
                         name="action_route_message"
                         type="object"
-                        groups="base.group_erp_manager"
+                        groups="muk_mail_route.group_mail_route_user"
                     />
                 </header>
                 <field name="date"/>
@@ -30,7 +30,7 @@
                         string="Route"
                         name="action_route_message"
                         type="object"
-                        groups="base.group_erp_manager"
+                        groups="muk_mail_route.group_mail_route_user"
                     />
             </list>
         </field>

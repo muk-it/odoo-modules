@@ -202,6 +202,11 @@ msgid "Lost Emails"
 msgstr "E-mails perdus"
 
 #. module: muk_mail_route
+#: model:res.groups.privilege,name:muk_mail_route.res_groups_privilege_mail_route
+msgid "Mail Routing"
+msgstr "Acheminement des e-mails"
+
+#. module: muk_mail_route
 #: model:ir.ui.menu,name:muk_mail_route.menu_mail_templates
 msgid "Mail Templates"
 msgstr "Modèles de courriel"
@@ -382,6 +387,11 @@ msgid "Technical field to support full text search on messages."
 msgstr ""
 "Champ technique pour prendre en charge la recherche en texte intégral sur "
 "les messages."
+
+#. module: muk_mail_route
+#: model:res.groups,name:muk_mail_route.group_mail_route_user
+msgid "User"
+msgstr "Utilisateur"
 
 #. module: muk_mail_route
 #: model:ir.model.fields,field_description:muk_mail_route.field_muk_mail_route_container__website_message_ids
