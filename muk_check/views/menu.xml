@@ -43,7 +43,7 @@
         />
         <menuitem
             id="menu_check_events"
-            name="Security Events"
+            name="Events"
             action="action_check_event"
             sequence="50"
         />

@@ -587,6 +587,11 @@ msgid "Event"
 msgstr "Ereignis"
 
 #. module: muk_check
+#: model:ir.ui.menu,name:muk_check.menu_check_events
+msgid "Events"
+msgstr "Ereignisse"
+
+#. module: muk_check
 #: model:ir.model.fields,field_description:muk_check.field_muk_check_rule__expression
 #: model:ir.model.fields.selection,name:muk_check.selection__muk_check_rule__kind__expression
 #: model_terms:ir.ui.view,arch_db:muk_check.view_check_rule_form
@@ -1347,7 +1352,6 @@ msgstr "Sicherheitsereignis"
 
 #. module: muk_check
 #: model:ir.actions.act_window,name:muk_check.action_check_event
-#: model:ir.ui.menu,name:muk_check.menu_check_events
 msgid "Security Events"
 msgstr "Sicherheitsereignisse"
 
