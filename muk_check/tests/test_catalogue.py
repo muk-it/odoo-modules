@@ -48,6 +48,19 @@ class TestRuleCatalogue(TransactionCase):
         rule.action_run_rule()
         self.assertEqual(rule.state, state, rule.error)
 
+    def _add_passkeys(self, users: models.BaseModel) -> None:
+        """Register a passkey for each user, skipping without auth_passkey."""
+        if 'auth.passkey.key' not in self.env:
+            self.skipTest('auth_passkey is not installed')
+        for user in users:
+            self.env.cr.execute(
+                'INSERT INTO auth_passkey_key '
+                '(name, credential_identifier, public_key, create_uid) '
+                'VALUES (%s, %s, %s, %s)',
+                ['key', f'credential-{user.id}', 'public-key', user.id],
+            )
+        self.env.invalidate_all()
+
     def _image_builds(self, builds: dict) -> None:
         """Set the last answer from Docker Hub."""
         self.env['ir.config_parameter'].sudo().set_param(
@@ -278,8 +291,22 @@ class TestRuleCatalogue(TransactionCase):
         self.env.invalidate_all()
         self._assert_state('accounts.inactive_admins', 'failed')
 
-    def test_admin_without_two_factor(self):
-        self._assert_state('signin.admin_totp', 'failed')
+    def test_admin_two_factor(self):
+        admins = self.env['muk_check.rule']._check_admins_without_two_factor()
+        cases = [
+            ('neither', lambda: None, 'failed'),
+            (
+                'totp',
+                lambda: admins.sudo().write({'totp_secret': 'secret'}),
+                'passed',
+            ),
+            ('passkey', lambda: self._add_passkeys(admins), 'passed'),
+        ]
+        for name, setup, state in cases:
+            with self.subTest(name):
+                admins.sudo().write({'totp_secret': False})
+                setup()
+                self._assert_state('signin.admin_totp', state)
 
     def test_records_rules(self):
         modules = self.env['ir.module.module']

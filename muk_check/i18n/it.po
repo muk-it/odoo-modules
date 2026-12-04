@@ -296,11 +296,11 @@ msgstr ""
 #. module: muk_check
 #: model:muk_check.rule,recommendation:muk_check.rule_signin_admin_totp
 msgid ""
-"Ask each administrator to turn on two-factor authentication in their "
-"profile."
+"Ask each administrator to turn on two-factor authentication or add a passkey"
+" in their profile."
 msgstr ""
-"Chiedi a ogni amministratore di attivare l'autenticazione a due fattori nel "
-"proprio profilo."
+"Chiedi a ogni amministratore di attivare l'autenticazione a due fattori o di"
+" aggiungere una passkey nel proprio profilo."
 
 #. module: muk_check
 #: model:muk_check.rule,recommendation:muk_check.rule_accounts_superuser_mode
