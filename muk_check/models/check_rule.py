@@ -387,6 +387,20 @@ class CheckRule(models.Model):
         usage = shutil.disk_usage(config['data_dir'])
         return usage.free / usage.total < self.DISK_MIN_FREE_RATIO
 
+    def _check_admins_without_two_factor(self) -> models.BaseModel:
+        """Return the administrators without two-factor authentication or a passkey."""
+        admins = self.env.ref('base.group_system').users.filtered(
+            lambda user: not user.totp_enabled
+        )
+        if 'auth.passkey.key' in self.env:
+            admins -= (
+                self.env['auth.passkey.key']
+                .sudo()
+                .search([('create_uid', 'in', admins.ids)])
+                .create_uid
+            )
+        return admins
+
     def _check_inactive_admins(self) -> models.BaseModel:
         """Return the administrators with neither a recent login nor recent use."""
         limit = fields.Datetime.now() - timedelta(days=self.INACTIVE_ADMIN_DAYS)

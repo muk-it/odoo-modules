@@ -157,12 +157,12 @@
     <record id="rule_signin_admin_totp" model="muk_check.rule">
         <field name="name">An administrator signs in without two-factor authentication</field>
         <field name="description">A stolen administrator password gives full control of the database.</field>
-        <field name="recommendation">Ask each administrator to turn on two-factor authentication in their profile.</field>
+        <field name="recommendation">Ask each administrator to turn on two-factor authentication or add a passkey in their profile.</field>
         <field name="category">signin</field>
         <field name="severity">high</field>
         <field name="module_ids" eval="[Command.set([ref('base.module_auth_totp')])]"/>
         <field name="kind">expression</field>
-        <field name="expression">env.ref('base.group_system').users.filtered(lambda user: not user.totp_enabled)</field>
+        <field name="expression">env['muk_check.rule']._check_admins_without_two_factor()</field>
     </record>
 
     <record id="rule_signin_totp_policy" model="muk_check.rule">
