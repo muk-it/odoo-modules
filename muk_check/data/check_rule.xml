@@ -269,7 +269,7 @@
         <field name="category">accounts</field>
         <field name="severity">medium</field>
         <field name="model_id" ref="model_muk_check_event"/>
-        <field name="domain">[('type', '=', 'superuser'), ('create_date', '&gt;=', datetime.datetime.now() - datetime.timedelta(days=30))]</field>
+        <field name="domain">[('type', '=', 'superuser'), ('create_date', '&gt;=', 'today -30d')]</field>
         <field name="detail_field_id" ref="field_muk_check_event__user_id"/>
         <field name="action_id" ref="action_check_event_superuser"/>
     </record>
@@ -281,7 +281,7 @@
         <field name="category">accounts</field>
         <field name="severity">medium</field>
         <field name="model_id" ref="model_muk_check_event"/>
-        <field name="domain">[('type', '=', 'admin_granted'), ('create_date', '&gt;=', datetime.datetime.now() - datetime.timedelta(days=30))]</field>
+        <field name="domain">[('type', '=', 'admin_granted'), ('create_date', '&gt;=', 'today -30d')]</field>
         <field name="detail_field_id" ref="field_muk_check_event__target_user_id"/>
         <field name="action_id" ref="action_check_event_admin_granted"/>
     </record>
@@ -370,7 +370,8 @@
         <field name="category">modules</field>
         <field name="severity">low</field>
         <field name="model_id" ref="base.model_ir_actions_server"/>
-        <field name="domain">[('state', '=', 'code'), ('create_uid', '!=', 1), ('id', 'not in', env['ir.model.data'].search([('model', '=', 'ir.actions.server'), ('module', 'not in', ['__export__', '__custom__'])]).mapped('res_id'))]</field>
+        <field name="kind">expression</field>
+        <field name="expression">env['ir.actions.server'].search([('state', '=', 'code'), ('create_uid', '!=', 1), ('id', 'not in', env['ir.model.data'].search([('model', '=', 'ir.actions.server'), ('module', 'not in', ['__export__', '__custom__'])]).mapped('res_id'))])</field>
         <field name="action_id" ref="base.action_server_action"/>
     </record>
 
