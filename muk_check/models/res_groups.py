@@ -26,12 +26,12 @@ class ResGroups(models.Model):
         """Create the groups and record the administrators they make."""
         if not any(self.MEMBERSHIP_FIELDS & vals.keys() for vals in vals_list):
             return super().create(vals_list)
-        with self.env['muk_check.event']._track_admin_changes():
-            return super().create(vals_list)
+        return self.env['muk_check.event']._track_admin_changes(
+            super().create, vals_list
+        )
 
     def write(self, vals: dict) -> bool:
         """Write the groups and record the administrator changes of their users."""
         if not self.MEMBERSHIP_FIELDS & vals.keys():
             return super().write(vals)
-        with self.env['muk_check.event']._track_admin_changes():
-            return super().write(vals)
+        return self.env['muk_check.event']._track_admin_changes(super().write, vals)
