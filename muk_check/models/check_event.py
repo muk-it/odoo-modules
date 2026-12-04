@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError
@@ -115,11 +114,12 @@ class CheckEvent(models.Model):
             levels.update(dict.fromkeys(users.ids, level))
         return levels
 
-    @contextmanager
-    def _track_admin_changes(self) -> Iterator[None]:
-        """Record one event per user whose administrator group changed inside."""
+    def _track_admin_changes(
+        self, change: Callable[..., models.BaseModel | bool], *args
+    ) -> models.BaseModel | bool:
+        """Run the change and record each user whose administrator group it changed."""
         before = self._admin_levels()
-        yield
+        result = change(*args)
         after = self._admin_levels()
         vals_list = []
         for user_id in sorted(before.keys() | after.keys()):
@@ -136,6 +136,7 @@ class CheckEvent(models.Model):
                 )
         if vals_list:
             self._record(vals_list)
+        return result
 
     # ----------------------------------------------------------
     # ORM

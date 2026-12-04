@@ -198,6 +198,12 @@ class TestAdminEvents(TransactionCase):
 class TestSuperuserEvents(HttpCase):
     """Record the switch to superuser mode through the real route."""
 
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Let the readonly route open its own read/write cursor on the test cursor."""
+        super().setUpClass()
+        cls.set_registry_readonly_mode(False)
+
     def test_become(self):
         admin = new_test_user(self.env, 'become_admin', 'base.group_system')
         user = new_test_user(self.env, 'become_user', 'base.group_user')

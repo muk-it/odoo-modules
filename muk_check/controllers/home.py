@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from odoo import http
+from odoo import api, http
 from odoo.http import Response, request
 
 from odoo.addons.web.controllers import home
@@ -13,11 +13,13 @@ class Home(home.Home):
     # Routes
     # ----------------------------------------------------------
 
-    @http.route(readonly=False)
+    @http.route()
     def switch_to_admin(self) -> Response:
-        """Record the switch and keep the real user on the session, then switch."""
+        """Record the switch on its own cursor, keep the real user, then switch."""
         user = request.env.user
         if user._is_system() and not user._is_superuser():
-            request.env['muk_check.event']._record([{'type': 'superuser'}])
+            with request.env.registry.cursor() as cr:
+                env = api.Environment(cr, user.id, {})
+                env['muk_check.event']._record([{'type': 'superuser'}])
             request.session[request.env['muk_check.event'].SESSION_KEY] = user.id
         return super().switch_to_admin()
