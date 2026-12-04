@@ -314,6 +314,7 @@ class CheckRule(models.Model):
         result = {'state': 'not_applicable', 'error': False}
         values = []
         if self._is_applicable():
+            self.env.cr.flush()
             try:
                 with closing(self.env.cr.savepoint()):
                     answer = self._ask()
