@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from ast import literal_eval
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -62,6 +63,8 @@ class TestRuleCatalogue(TransactionCase):
             with self.subTest(rule.name):
                 rule.action_run_rule()
                 self.assertNotEqual(rule.state, 'error', rule.error)
+                if rule.kind == 'records':
+                    self.assertIsInstance(literal_eval(rule.domain), list)
 
     def test_server_options(self):
         cases = [
