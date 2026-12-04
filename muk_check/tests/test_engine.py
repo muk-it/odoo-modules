@@ -3,10 +3,12 @@ from __future__ import annotations
 from datetime import date, timedelta
 from unittest.mock import Mock, patch
 
+import psycopg2
+
 from odoo import Command, fields, models
 from odoo.exceptions import AccessDenied, AccessError
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
-from odoo.tools import convert_file
+from odoo.tools import convert_file, mute_logger
 
 FLAG = 'muk_check.test_flag'
 STORE_POST = 'odoo.addons.muk_check.models.ir_module_module.requests.post'
@@ -190,6 +192,15 @@ class TestRuleEngine(TransactionCase):
         healthy = self._rule(expression='True')
         self._run_all()
         self.assertEqual(healthy.state, 'failed')
+
+    def test_a_change_that_cannot_be_saved_is_not_booked_on_a_rule(self):
+        rule = self._rule(expression='True')
+        with (
+            mute_logger('odoo.sql_db'),
+            self.assertRaises(psycopg2.errors.NotNullViolation),
+        ):
+            self.env['res.partner.category'].create({'name': 'Tag'}).name = False
+            rule.action_run_rule()
 
     def test_a_failing_run_keeps_the_findings(self):
         rule = self._rule(expression='True')
