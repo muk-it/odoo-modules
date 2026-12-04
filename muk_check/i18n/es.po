@@ -310,11 +310,11 @@ msgstr ""
 #. module: muk_check
 #: model:muk_check.rule,recommendation:muk_check.rule_signin_admin_totp
 msgid ""
-"Ask each administrator to turn on two-factor authentication in their "
-"profile."
+"Ask each administrator to turn on two-factor authentication or add a passkey"
+" in their profile."
 msgstr ""
-"Pida a cada administrador que active la autenticación de dos factores en su "
-"perfil."
+"Pida a cada administrador que active la autenticación de dos factores o "
+"añada una clave de acceso en su perfil."
 
 #. module: muk_check
 #: model:muk_check.rule,recommendation:muk_check.rule_accounts_superuser_mode
