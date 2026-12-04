@@ -71,6 +71,11 @@ msgid "minutes"
 msgstr "minuti"
 
 #. module: muk_web_utils
+#: model_terms:ir.ui.view,arch_db:muk_web_utils.view_ir_model_form
+msgid "Open List View"
+msgstr "Apri vista elenco"
+
+#. module: muk_web_utils
 #. odoo-javascript
 #: code:addons/muk_web_utils/static/src/core/block_progress/block_progress_ui.xml:0
 msgid "out of"

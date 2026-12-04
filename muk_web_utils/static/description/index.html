@@ -5,14 +5,14 @@
 		<img src="logo.png" style="width: 150px;" class="mx-auto center-block">
 		<h4 class="oe_slogan mt-0" style="font-size: 23px">MuK IT GmbH - www.mukit.at</h4>
 		<div class="mb-4" style="text-align: center;">
-			<span 
-				class="btn btn-sm mb-2" 
+			<span
+				class="btn btn-sm mb-2"
 				style="font-size:14px; font-weight:500; background-color:#243742; color:#fff; cursor:default;"
 			>
 				<i class="fa fa-check"></i> Community
 			</span>
-			<span 
-				class="btn btn-sm mb-2" 
+			<span
+				class="btn btn-sm mb-2"
 				style="font-size:14px; font-weight:500; background-color:#5D8DA8; color:#fff; cursor:default;"
 			>
 				<i class="fa fa-check me-1"></i> Enterprise
@@ -26,9 +26,9 @@
 		<div class="text-justify" style="max-width: 84%; margin: 16px 8%;">
 			<h3 class="oe_slogan">Overview</h3>
 			<p class="oe_mt32">
-				Technical module for providing some utilities and libraries that can be used 
-				in other applications can be used in other applications. This module has no 
-				direct influence on the running system, but can be used as a dependency in 
+				Technical module for providing some utilities and libraries that can be used
+				in other applications can be used in other applications. This module has no
+				direct influence on the running system, but can be used as a dependency in
 				other modules in order to utilise the corresponding functions.
 			</p>
 		</div>
@@ -40,16 +40,16 @@
 		<div class="text-justify" style="max-width:84%; margin:16px 8%">
 			<h3 class="oe_slogan">Icon Selection Field</h3>
             <p>
-				A selection field which offers the option of assigning a corresponding 
-				icon to the various options. If the field is used in the list view with the 
+				A selection field which offers the option of assigning a corresponding
+				icon to the various options. If the field is used in the list view with the
 				<code style="background-color:transparent; padding:0">noLabel</code>
-				attribute, only one icon is displayed, otherwise the icon is displayed to 
+				attribute, only one icon is displayed, otherwise the icon is displayed to
 				the left of the selected text
 			</p>
 			<pre style="line-height:1; background-color:#fdfdfd; padding:8px">
-&lt;field 
-	name="company_type" 
-	widget="selection_icons" 
+&lt;field
+	name="company_type"
+	widget="selection_icons"
 	options="{'icons': {'person': 'user', 'company': 'building'}}"
 /&gt;
 			</pre>
@@ -65,15 +65,15 @@
 		<div class="text-justify" style="max-width:84%; margin:16px 8%">
 			<h3 class="oe_slogan">Icon Text Field</h3>
             <p>
-				A text widget which can be used for char, text and html fields. Instead of 
-				displaying the content of the field, an icon is displayed which shows a popover 
-				with the content when clicked. This widget has only a readonly mode and is ideal 
+				A text widget which can be used for char, text and html fields. Instead of
+				displaying the content of the field, an icon is displayed which shows a popover
+				with the content when clicked. This widget has only a readonly mode and is ideal
 				for displaying text fields as information in the list view.
 			</p>
 			<pre style="line-height:1; background-color:#fdfdfd; padding:8px">
-&lt;field 
-	name="comment" 
-	widget="text_icon" 
+&lt;field
+	name="comment"
+	widget="text_icon"
 /&gt;
 			</pre>
 			<div class="oe_demo oe_screenshot mt16">
@@ -88,18 +88,18 @@
 		<div class="text-justify" style="max-width:84%; margin:16px 8%">
 			<h3 class="oe_slogan">Quick Create</h3>
             <p>
-				If the quick create feature for many2one and many2many tags is to be 
-				deactivated by default, the system parameter 
-				<code style="background-color:transparent; padding:0">muk_web_utils.disable_quick_create</code> 
-				can be set. It is then still possible to activate the quick create 
-				feature for certain fields by explicitly passing 
-				<code style="background-color:transparent; padding:0">option="{'no_quick_create': False}"</code> 
+				If the quick create feature for many2one and many2many tags is to be
+				deactivated by default, the system parameter
+				<code style="background-color:transparent; padding:0">muk_web_utils.disable_quick_create</code>
+				can be set. It is then still possible to activate the quick create
+				feature for certain fields by explicitly passing
+				<code style="background-color:transparent; padding:0">option="{'no_quick_create': False}"</code>
 				to the field.
 			</p>
 			<pre style="line-height:1; background-color:#fdfdfd; padding:8px">
-&lt;field 
-	name="tag_ids" 
-	widget="many2many_tags" 
+&lt;field
+	name="tag_ids"
+	widget="many2many_tags"
 	option="{'no_quick_create': False}"
 /&gt;
 			</pre>
@@ -112,15 +112,15 @@
 		<div class="text-justify" style="max-width:84%; margin:16px 8%">
 			<h3 class="oe_slogan">X2Many Fields</h3>
             <p>
-				For one2many and many2many there is now a new option 
-				<code style="background-color:transparent; padding:0">no_open</code> 
-				which prevents the form view from opening even if it is a kanban view 
+				For one2many and many2many there is now a new option
+				<code style="background-color:transparent; padding:0">no_open</code>
+				which prevents the form view from opening even if it is a kanban view
 				or a non-editable list view.
 			</p>
 			<pre style="line-height:1; background-color:#fdfdfd; padding:8px">
-&lt;field 
-	name="child_ids" 
-	widget="one2many" 
+&lt;field
+	name="child_ids"
+	widget="one2many"
 	option="{'no_open': True}"
 /&gt;
 			</pre>
@@ -220,8 +220,8 @@
 					<div style="width: 75px; height: 75px; border-radius: 100%; margin: auto">
 						<img src="/service_development.png" style="width: 100%; border-radius: 100%">
 					</div>
-					<h3 
-						class="oe_slogan" 
+					<h3
+						class="oe_slogan"
 						style="text-align: center; font-size: 14px; width: 100%; margin: 0; margin-top: 5px; color: #000 !important; opacity: 1 !important; line-height: 17px"
 					>
 						Odoo <br>Development
@@ -233,8 +233,8 @@
 					<div style="width: 75px; height: 75px; border-radius: 100%; margin: auto">
 						<img src="/service_integration.png" style="width: 100%; border-radius: 100%">
 					</div>
-					<h3 
-						class="oe_slogan" 
+					<h3
+						class="oe_slogan"
 						style="text-align: center; font-size: 14px; width: 100%; margin: 0; margin-top: 5px; color: #000 !important; opacity: 1 !important; line-height: 17px"
 					>
 						Odoo <br>Integration
@@ -246,8 +246,8 @@
 					<div style="width: 75px; height: 75px; border-radius: 100%; margin: auto">
 						<img src="/service_infrastructure.png" style="width: 100%; border-radius: 100%">
 					</div>
-					<h3 
-						class="oe_slogan" 
+					<h3
+						class="oe_slogan"
 						style="text-align: center; font-size: 14px; width: 100%; margin: 0; margin-top: 5px; color: #000 !important; opacity: 1 !important; line-height: 17px"
 					>
 						Odoo <br>Infrastructure
@@ -259,8 +259,8 @@
 					<div style="width: 75px; height: 75px; border-radius: 100%; margin: auto">
 						<img src="/service_training.png" style="width: 100%; border-radius: 100%">
 					</div>
-					<h3 
-						class="oe_slogan" 
+					<h3
+						class="oe_slogan"
 						style="text-align: center; font-size: 14px; width: 100%; margin: 0; margin-top: 5px; color: #000 !important; opacity: 1 !important; line-height: 17px"
 					>
 						Odoo <br>Training
@@ -272,8 +272,8 @@
 					<div style="width: 75px; height: 75px; border-radius: 100%; margin: auto">
 						<img src="/service_support.png" style="width: 100%; border-radius: 100%">
 					</div>
-					<h3 
-						class="oe_slogan" 
+					<h3
+						class="oe_slogan"
 						style="text-align: center; font-size: 14px; width: 100%; margin: 0; margin-top: 5px; color: #000 !important; opacity: 1 !important; line-height: 17px"
 					>
 						Odoo <br>Support

@@ -5,7 +5,7 @@
         Technical module to provide some utility features and libraries that
         can be used in other applications.
     """,
-    'version': '19.0.1.2.7',
+    'version': '19.0.1.2.8',
     'category': 'Tools/Utils',
     'license': 'LGPL-3',
     'author': 'MuK IT',
@@ -19,6 +19,7 @@
         'base_setup',
     ],
     'data': [
+        'views/ir_model.xml',
         'views/res_config_settings.xml',
     ],
     'assets': {

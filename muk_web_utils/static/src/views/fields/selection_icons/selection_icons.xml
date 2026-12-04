@@ -5,10 +5,10 @@
         <xpath expr="//span[@t-att-raw-value='value']/.." position="replace">
             <t t-if="props.readonly or props.noLabel">
                 <div class="text-center">
-                    <span 
+                    <span
                         t-attf-class="fa fa-{{ valueIcon(value) }}"
                         t-att-data-tooltip="string"
-                        t-att-raw-value="value" 
+                        t-att-raw-value="value"
                     />
                 </div>
             </t>

@@ -16,11 +16,11 @@
                     </div>
                 </div>
                 <div class="progress rounded-pill">
-                    <div 
-                        class="progress-bar progress-bar-striped progress-bar-animated" 
+                    <div
+                        class="progress-bar progress-bar-striped progress-bar-animated"
                         role="progressbar"
-                        aria-valuenow="props.progressData.value" 
-                        aria-valuemin="0" 
+                        aria-valuenow="props.progressData.value"
+                        aria-valuemin="0"
                         aria-valuemax="100"
                         t-att-style="'width: ' + props.progressData.value + '%'"
                     >
