@@ -90,6 +90,11 @@ msgid "Module Link"
 msgstr "Enlace de módulo"
 
 #. module: muk_web_utils
+#: model_terms:ir.ui.view,arch_db:muk_web_utils.view_ir_model_form
+msgid "Open List View"
+msgstr "Abrir vista de lista"
+
+#. module: muk_web_utils
 #. odoo-javascript
 #: code:addons/muk_web_utils/static/src/webclient/actions/debug_items.js:0
 msgid "Reports"

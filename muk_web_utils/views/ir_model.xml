@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_ir_model_form" model="ir.ui.view">
+        <field name="model">ir.model</field>
+        <field name="inherit_id" ref="base.view_model_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    name="action_open_list_view"
+                    type="object"
+                    string="Open List View"
+                    invisible="abstract or transient"
+                />
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
