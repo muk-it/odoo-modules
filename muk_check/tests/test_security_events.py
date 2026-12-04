@@ -212,6 +212,8 @@ class TestAdminEvents(TransactionCase):
 class TestSuperuserEvents(HttpCase):
     """Record the switch to superuser mode through the real route."""
 
+    readonly_enabled = False
+
     def test_become(self):
         admin = new_test_user(self.env, 'become_admin', 'base.group_system')
         user = new_test_user(self.env, 'become_user', 'base.group_user')

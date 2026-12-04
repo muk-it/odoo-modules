@@ -16,5 +16,4 @@ class ResGroups(models.Model):
         """Write the groups and record the administrator changes of their users."""
         if not {'users', 'implied_ids'} & vals.keys():
             return super().write(vals)
-        with self.env['muk_check.event']._track_admin_changes():
-            return super().write(vals)
+        return self.env['muk_check.event']._track_admin_changes(super().write, vals)
