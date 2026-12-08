@@ -8,6 +8,7 @@ from odoo.tests import common
 
 from odoo.addons.muk_website_cookies_consent.models import consent as consent_model
 from odoo.addons.muk_website_cookies_consent.models import website as website_model
+from odoo.addons.muk_website_cookies_consent.tools import consent as consent_tools
 from odoo.addons.muk_website_cookies_consent.tools.consent import (
     build_state,
     serialise_state,
@@ -133,6 +134,6 @@ class CookieConsentCommon(common.TransactionCase):
         off the request, so the tests need a request to read from.
         """
         fake = FakeRequest(self.website.env, cookie_value, headers)
-        for module in (consent_model, website_model):
+        for module in (consent_model, website_model, consent_tools):
             self.patch(module, 'request', fake)
         return fake

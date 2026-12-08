@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import functools
 import json
 import time
+from collections.abc import Callable
 from urllib.parse import unquote
 
+from odoo.http import request
 from odoo.tools.json import scriptsafe as json_scriptsafe
 
 from odoo.addons.muk_website_cookies_consent.tools.constants import (
@@ -109,3 +112,26 @@ def granted_services(state: dict | None) -> set[str]:
     if not state:
         return set()
     return {str(name) for name in state.get('svcs') or []}
+
+
+def memoise_per_request[T](method: Callable[..., T]) -> Callable[..., T]:
+    """Compute a visitor-dependent answer of a website once per request.
+
+    Keyed on the method, the website and the user, since the editor exemption
+    depends on who renders. Without a request it is computed every time.
+    """
+
+    @functools.wraps(method)
+    def wrapper(website) -> T:
+        """Return the answer kept on the request, computing it on first use."""
+        if not request:
+            return method(website)
+        memo = getattr(request, '_muk_cookie_consent_memo', None)
+        if memo is None:
+            memo = request._muk_cookie_consent_memo = {}
+        key = (method.__name__, website.id, website.env.uid)
+        if key not in memo:
+            memo[key] = method(website)
+        return memo[key]
+
+    return wrapper

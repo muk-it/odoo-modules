@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import functools
 import hashlib
 import json
 import logging
@@ -18,6 +17,7 @@ from odoo.addons.muk_website_cookies_consent.tools.consent import (
     granted_categories,
     granted_services,
     is_current,
+    memoise_per_request,
     parse_state,
     serialise_state,
 )
@@ -42,32 +42,6 @@ from odoo.addons.muk_website_cookies_consent.tools.scanner import (
 )
 
 _logger = logging.getLogger(__name__)
-
-
-def memoise_per_request(method):
-    """Compute a visitor-dependent answer once per request.
-
-    The gating is asked once per element core post-processes, thousands of
-    times on a long shop page, while everything it reads off the visitor (the
-    consent cookie, the GPC header, the country, the user) is fixed for the
-    length of a request. Keyed on the website and the user, because the
-    editor exemption depends on who renders. Without a request there is
-    nothing to keep the answer on, so it is computed every time.
-    """
-
-    @functools.wraps(method)
-    def wrapper(self):
-        if not request:
-            return method(self)
-        memo = getattr(request, '_muk_cookie_consent_memo', None)
-        if memo is None:
-            memo = request._muk_cookie_consent_memo = {}
-        key = (method.__name__, self.id, self.env.uid)
-        if key not in memo:
-            memo[key] = method(self)
-        return memo[key]
-
-    return wrapper
 
 
 class Website(models.Model):
@@ -791,7 +765,6 @@ class Website(models.Model):
         visitor is a page the scan looks at, and a controller that publishes
         itself (a shop, a blog) is covered without knowing about it here.
         """
-        self.ensure_one()
         limit = SCAN_PAGE_LIMIT
         urls = ['/']
         policy = self._get_cookie_policy_url()
@@ -812,7 +785,6 @@ class Website(models.Model):
         the disclosure the registry has to match. Fetched as a refusing visitor
         it would only ever see its own blocking at work.
         """
-        self.ensure_one()
         return serialise_state(
             build_state(
                 categories=self._get_cookie_categories().mapped('code'),
@@ -825,7 +797,6 @@ class Website(models.Model):
 
     def _get_cookie_scan_hosts(self) -> set[str]:
         """Return the hosts that are the site itself rather than a third party."""
-        self.ensure_one()
         hosts = {normalise_host(urlsplit(self.get_base_url()).hostname or '')}
         if self.domain:
             hosts.add(normalise_host(urlsplit(self.domain).hostname or self.domain))
@@ -837,7 +808,6 @@ class Website(models.Model):
         The cron and a Scan Now click can race to the same rows. An advisory lock
         keeps the second scan out without a row lock held for the whole crawl.
         """
-        self.ensure_one()
         self.env.cr.execute(
             'SELECT pg_try_advisory_xact_lock(%s, %s)',
             (SCAN_LOCK_NAMESPACE, self.id),
@@ -861,7 +831,6 @@ class Website(models.Model):
         :return: counts of pages answered, keys on record and failed pages, and
             whether a scan was already running
         """
-        self.ensure_one()
         idle = {'pages': 0, 'keys': 0, 'failures': 0, 'running': 0}
         if not self._lock_cookie_scan():
             _logger.info('A scan of %s is already running.', self.display_name)

@@ -1,6 +1,20 @@
 import { BuilderAction } from '@html_builder/core/builder_action';
 import { Plugin } from '@html_editor/plugin';
+import { PopupOptionPlugin } from '@website/builder/plugins/options/popup_option_plugin';
 import { registry } from '@web/core/registry';
+import { patch } from '@web/core/utils/patch';
+
+/**
+ * Keep the popup drop placeholder off the banner, which has no drop structure:
+ * its markup is rendered from the registry on every request and never saved.
+ */
+patch(PopupOptionPlugin.prototype, {
+    updatePopupEmptyState(popupEl, showEmptyMessage) {
+        if (!popupEl.matches('#website_cookies_bar')) {
+            super.updatePopupEmptyState(popupEl, showEmptyMessage);
+        }
+    },
+});
 
 /**
  * Store one banner setting on the website and render the result from it.
