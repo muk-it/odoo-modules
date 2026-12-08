@@ -2,8 +2,21 @@ import { BuilderAction } from '@html_builder/core/builder_action';
 import { Plugin } from '@html_editor/plugin';
 import { CookiesBarOption } from '@website/builder/plugins/options/cookies_bar_option';
 import { registry } from '@web/core/registry';
+import { patch } from '@web/core/utils/patch';
 
 CookiesBarOption.editableOnly = false;
+
+/**
+ * Keep the popup drop placeholder off the banner, which has no drop structure:
+ * its markup is rendered from the registry on every request and never saved.
+ */
+patch(registry.category('website-plugins').get('PopupOption').prototype, {
+    updatePopupEmptyState(popupEl, showEmptyMessage) {
+        if (!popupEl.matches('#website_cookies_bar')) {
+            super.updatePopupEmptyState(popupEl, showEmptyMessage);
+        }
+    },
+});
 
 /**
  * Store one banner setting on the website and render the result from it.
