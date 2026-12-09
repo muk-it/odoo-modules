@@ -150,3 +150,19 @@ class TestResPartner(TransactionCase):
         wizard._merge([src.id, dst.id], dst)
         self.assertFalse(src.exists())
         self.assertEqual(dst.contact_number, number)
+
+    def test_merging_companies_syncs_the_moved_contacts(self):
+        dst, src = self.env['res.partner'].create(
+            [
+                {'name': 'Target', 'is_company': True, 'email': 'co@example.com'},
+                {'name': 'Source', 'is_company': True, 'email': 'co@example.com'},
+            ]
+        )
+        dst.vat = 'ATU12345675'
+        contact = self.env['res.partner'].create({'name': 'Moved', 'parent_id': src.id})
+        self.assertEqual(contact.contact_number, src.contact_number)
+        wizard = self.env['base.partner.merge.automatic.wizard'].create({})
+        wizard._merge([src.id, dst.id], dst)
+        self.assertEqual(contact.parent_id, dst)
+        self.assertEqual(contact.contact_number, dst.contact_number)
+        self.assertEqual(contact.vat, dst.vat)

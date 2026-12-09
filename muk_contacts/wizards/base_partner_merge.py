@@ -16,7 +16,10 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
     def _update_values(
         self, src_partners: models.Model, dst_partner: models.Model
     ) -> None:
-        """Release the source contact number before the destination claims it."""
+        """Release the source contact number before the destination claims it.
+
+        The moved contacts take the commercial fields of their new parent.
+        """
         contact_number = False
         if not dst_partner.contact_number:
             numbered = src_partners.filtered('contact_number')
@@ -26,3 +29,4 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
         super()._update_values(src_partners, dst_partner)
         if contact_number and not dst_partner.contact_number:
             dst_partner.write({'contact_number': contact_number})
+        dst_partner._commercial_sync_to_descendants()
