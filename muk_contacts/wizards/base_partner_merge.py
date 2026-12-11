@@ -29,4 +29,4 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
         super()._update_values(src_partners, dst_partner)
         if contact_number and not dst_partner.contact_number:
             dst_partner.write({'contact_number': contact_number})
-        dst_partner._commercial_sync_to_descendants()
+        dst_partner.sudo()._commercial_sync_to_descendants()
