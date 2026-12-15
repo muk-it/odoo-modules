@@ -63,6 +63,11 @@ export class AppsMenu extends Dropdown {
         const menu = this.menuRef();
         if (menu) {
             menu.style.backgroundImage = `url('${this.imageUrl}')`;
+            const navbar = this.target?.closest('.o_main_navbar');
+            if (navbar) {
+                const top = navbar.getBoundingClientRect().bottom;
+                menu.style.setProperty('--mk-app-menu-top', `${top}px`);
+            }
         }
     }
 }

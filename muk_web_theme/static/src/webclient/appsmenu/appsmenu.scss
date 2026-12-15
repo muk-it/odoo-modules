@@ -6,7 +6,7 @@
     flex-direction: row !important;
     flex-wrap: wrap !important;
     align-content: flex-start;
-    top: $o-navbar-height !important;
+    top: var(--mk-app-menu-top, #{$o-navbar-height}) !important;
     right: 0 !important;
     left: 0 !important;
     bottom: 0 !important;
