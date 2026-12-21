@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 
 import psycopg2
 
-from odoo import fields, models
-from odoo.exceptions import AccessDenied, AccessError
+from odoo import fields, models, sql_db
+from odoo.exceptions import AccessDenied, AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import convert_file, mute_logger
 
@@ -201,6 +201,29 @@ class TestRuleEngine(TransactionCase):
         ):
             self.env['res.partner.category'].create({'name': 'Tag'}).name = False
             rule.action_run_rule()
+
+    def test_a_concurrent_update_is_raised_and_runs_do_not_overlap(self):
+        rule = self._rule(expression='True')
+
+        def ask_during_a_concurrent_update(*args) -> None:
+            """Fail the way safe_eval wraps a concurrent update."""
+            try:
+                raise psycopg2.errors.SerializationFailure()
+            except psycopg2.Error:
+                raise ValueError('wrapped') from None
+
+        with (
+            patch.object(type(rule), '_ask', ask_during_a_concurrent_update),
+            self.assertRaises(psycopg2.errors.SerializationFailure),
+        ):
+            rule.action_run_rule()
+        self.assertNotEqual(rule.state, 'error')
+        lock = "SELECT pg_advisory_lock('muk_check_run'::regclass::int, 0)"
+        with sql_db.db_connect(self.env.cr.dbname).cursor() as other:
+            other.execute(lock)
+            with self.assertRaises(UserError):
+                self._run_all()
+            other.execute(lock.replace('pg_advisory_lock', 'pg_advisory_unlock'))
 
     def test_a_failing_run_keeps_the_findings(self):
         rule = self._rule(expression='True')
