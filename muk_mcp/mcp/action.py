@@ -79,9 +79,9 @@ class MCPMixin(models.AbstractModel):
     ) -> Any:
         """Resolve the model, browse the target ids and invoke a public method.
 
-        Private methods are rejected. Record methods run on ``ids``, or on the
-        first positional argument; a ``context`` key in ``kwargs`` is applied
-        to the recordset.
+        Private methods are rejected. Record methods run on ``ids`` or the first
+        positional argument, with any ``context`` in ``kwargs``; a cron is handed
+        to the cron worker instead of running inside the request.
         """
         target = self._resolve_model(model)
         try:
@@ -108,4 +108,8 @@ class MCPMixin(models.AbstractModel):
                 positional,
                 keyword,
             )
+        if target._name == 'ir.cron' and method == 'method_direct_trigger':
+            target.check_access('write')
+            target._trigger()
+            return True
         return unbound(target, *positional, **keyword)

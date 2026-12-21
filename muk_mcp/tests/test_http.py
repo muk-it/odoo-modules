@@ -70,10 +70,15 @@ class TestMcpHttp(MCPHttpCase):
             ('empty bearer', {'headers': {'Authorization': 'Bearer   '}}),
             ('unknown token', {'token': 'no-such-token'}),
         ):
-            with self.subTest(label):
+            with (
+                self.subTest(label),
+                self.assertLogs('odoo.addons.muk_mcp.models.ir_http', 'INFO') as logs,
+            ):
                 response = self.mcp_post(**kwargs)
                 self.assertEqual(response.status_code, 401)
                 self.assertRegex(response.headers['WWW-Authenticate'], '(?i)^bearer')
+            self.assertNotIn('no-such-token', logs.output[0])
+        self.assertIn('key no-such- from 127.0.0.1', logs.output[0])
 
     def test_revoked_keys_are_rejected(self):
         for revoke in ('key', 'user'):

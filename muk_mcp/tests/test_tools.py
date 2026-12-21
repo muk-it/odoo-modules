@@ -648,6 +648,19 @@ class TestMcpTools(MCPToolCase):
         )
         self.assertFalse(category.exists())
 
+    def test_call_method_hands_a_cron_to_the_worker(self):
+        cron = self.env.ref('base.autovacuum_job')
+        lastcall = cron.lastcall
+        result = self.call_tool(
+            'call_method',
+            {'model': 'ir.cron', 'method': 'method_direct_trigger', 'ids': [cron.id]},
+        )
+        self.assertIs(result, True)
+        self.assertEqual(cron.lastcall, lastcall)
+        self.assertTrue(
+            self.env['ir.cron.trigger'].search_count([('cron_id', '=', cron.id)])
+        )
+
     def test_context_overrides_reach_every_tool_kind(self):
         self.env['muk_mcp.tool'].create(
             {
