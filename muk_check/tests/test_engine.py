@@ -202,43 +202,43 @@ class TestRuleEngine(TransactionCase):
             self.env['res.partner.category'].create({'name': 'Tag'}).name = False
             rule.action_run_rule()
 
-    def test_a_concurrent_update_is_raised_and_runs_do_not_overlap(self):
-        rule = self._rule(expression='True')
-        errors = psycopg2.errors
-        cases = [
-            ('wrapped serialization', errors.SerializationFailure, False, True),
-            ('twice wrapped lock', errors.LockNotAvailable, True, True),
-            ('wrapped unique violation', errors.UniqueViolation, False, False),
-        ]
-        for label, database_error, twice, raised in cases:
+    def test_a_result_that_cannot_be_saved_is_an_error_and_the_run_goes_on(self):
+        first, second = self._rule(expression='True'), self._rule(expression='True')
+        sync = type(first)._sync_findings
 
-            def ask(*args, database_error=database_error, twice=twice) -> None:
-                """Fail the way a wrapped database error reaches the rule."""
-                try:
-                    try:
-                        raise database_error()
-                    except psycopg2.Error as error:
-                        if not twice:
-                            raise ValueError('wrapped') from None
-                        raise ValueError('inner') from error
-                except ValueError as error:
-                    if not twice:
-                        raise
-                    raise RuntimeError('outer') from error
+        def sync_or_conflict(rule, values: list[dict]) -> None:
+            """Fail the first rule's findings with a real serialization failure."""
+            if rule == first:
+                rule.env.cr.execute(
+                    "DO $$ BEGIN RAISE EXCEPTION 'conflict' "
+                    "USING ERRCODE = 'serialization_failure'; END $$"
+                )
+            sync(rule, values)
 
-            with self.subTest(label), patch.object(type(rule), '_ask', ask):
-                if raised:
-                    with self.assertRaises(database_error):
-                        rule.action_run_rule()
-                else:
-                    rule.action_run_rule()
-                    self.assertEqual(rule.state, 'error')
+        runs = self.env['muk_check.run'].search_count([])
+        with (
+            patch.object(type(first), '_sync_findings', sync_or_conflict),
+            mute_logger('odoo.sql_db'),
+        ):
+            self._run_all()
+        self.assertEqual(first.state, 'error')
+        self.assertIn('conflict', first.error)
+        self.assertFalse(first.finding_ids)
+        self.assertEqual(second.state, 'failed')
+        self.assertTrue(second.finding_ids)
+        self.assertEqual(self.env['muk_check.run'].search_count([]), runs + 1)
+
+    def test_a_check_while_another_runs_is_refused_or_skipped(self):
+        runs = self.env['muk_check.run'].search_count([])
         lock = "SELECT pg_advisory_lock('muk_check_run'::regclass::int, 0)"
         with sql_db.db_connect(self.env.cr.dbname).cursor() as other:
             other.execute(lock)
-            with self.assertRaises(UserError):
-                self._run_all()
+            with self.assertRaisesRegex(UserError, 'already running'):
+                self.env['muk_check.run'].action_run()
+            with self.assertLogs('odoo.addons.muk_check.models.check_run', 'INFO'):
+                self.env.ref('muk_check.ir_cron_check').ir_actions_server_id.run()
             other.execute(lock.replace('pg_advisory_lock', 'pg_advisory_unlock'))
+        self.assertEqual(self.env['muk_check.run'].search_count([]), runs)
 
     def test_a_failing_run_keeps_the_findings(self):
         rule = self._rule(expression='True')

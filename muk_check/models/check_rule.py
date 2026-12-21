@@ -9,7 +9,6 @@ from datetime import date, timedelta
 import requests
 
 from odoo import api, fields, models, release
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import config
 from odoo.tools.parse_version import parse_version
 from odoo.tools.safe_eval import datetime, safe_eval
@@ -307,7 +306,8 @@ class CheckRule(models.Model):
     def _run_rule(self) -> None:
         """Ask the rule in a savepoint that is always rolled back, then record it.
 
-        A concurrent update is raised for a retry instead of booked on the rule.
+        The result is written in a savepoint of its own: a write that fails, even on
+        a concurrent update, books the rule as an error and the run goes on.
         """
         started = time.monotonic()
         result = {'state': 'not_applicable', 'error': False}
@@ -321,17 +321,21 @@ class CheckRule(models.Model):
                         values = self._finding_values(answer)
                         result['state'] = 'failed' if values else 'passed'
             except Exception as error:
-                conflict = error
-                while conflict and not isinstance(
-                    conflict, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
-                ):
-                    conflict = conflict.__cause__ or conflict.__context__
-                if conflict:
-                    raise conflict from None
                 result = {'state': 'error', 'error': str(error)}
-        self.write({**result, 'duration': time.monotonic() - started})
-        if result['state'] != 'error':
-            self._sync_findings(values)
+        try:
+            with self.env.cr.savepoint():
+                self.write({**result, 'duration': time.monotonic() - started})
+                if result['state'] != 'error':
+                    self._sync_findings(values)
+        except Exception as error:
+            with self.env.cr.savepoint():
+                self.write(
+                    {
+                        'state': 'error',
+                        'error': str(error),
+                        'duration': time.monotonic() - started,
+                    }
+                )
 
     def _image_builds(self) -> dict[str, str]:
         """Return the last known build date of each series, if online checks run."""
