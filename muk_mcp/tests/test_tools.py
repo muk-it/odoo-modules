@@ -660,6 +660,16 @@ class TestMcpTools(MCPToolCase):
         self.assertTrue(
             self.env['ir.cron.trigger'].search_count([('cron_id', '=', cron.id)])
         )
+        cron.active = False
+        with self.assertRaisesRegex(UserError, 'inactive'):
+            self.call_tool(
+                'call_method',
+                {
+                    'model': 'ir.cron',
+                    'method': 'method_direct_trigger',
+                    'ids': [cron.id],
+                },
+            )
 
     def test_context_overrides_reach_every_tool_kind(self):
         self.env['muk_mcp.tool'].create(

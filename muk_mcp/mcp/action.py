@@ -110,6 +110,13 @@ class MCPMixin(models.AbstractModel):
             )
         if target._name == 'ir.cron' and method == 'method_direct_trigger':
             target.check_access('write')
+            if inactive := target.filtered(lambda cron: not cron.active):
+                raise UserError(
+                    self.env._(
+                        'The scheduled action %s is inactive. Activate it first.',
+                        ', '.join(inactive.mapped('name')),
+                    )
+                )
             target._trigger()
             return True
         return unbound(target, *positional, **keyword)

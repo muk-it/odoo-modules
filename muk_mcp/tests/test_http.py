@@ -63,22 +63,25 @@ class TestMcpHttp(MCPHttpCase):
     # ----------------------------------------------------------
 
     def test_rejected_credentials(self):
-        for label, kwargs in (
-            ('no header', {'token': False}),
-            ('basic scheme', {'headers': {'Authorization': 'Basic abc'}}),
-            ('bare token', {'headers': {'Authorization': self.mcp_token}}),
-            ('empty bearer', {'headers': {'Authorization': 'Bearer   '}}),
-            ('unknown token', {'token': 'no-such-token'}),
+        logger = 'odoo.addons.muk_mcp.models.ir_http'
+        for label, kwargs, logged in (
+            ('no header', {'token': False}, None),
+            ('basic scheme', {'headers': {'Authorization': 'Basic abc'}}, None),
+            ('bare token', {'headers': {'Authorization': self.mcp_token}}, None),
+            ('empty bearer', {'headers': {'Authorization': 'Bearer   '}}, None),
+            ('unknown token', {'token': 'no-such-token'}, 'key no-such- from'),
         ):
-            with (
-                self.subTest(label),
-                self.assertLogs('odoo.addons.muk_mcp.models.ir_http', 'INFO') as logs,
-            ):
-                response = self.mcp_post(**kwargs)
+            with self.subTest(label):
+                if logged:
+                    with self.assertLogs(logger, 'INFO') as logs:
+                        response = self.mcp_post(**kwargs)
+                    self.assertIn(logged, logs.output[0])
+                    self.assertNotIn('no-such-token', logs.output[0])
+                else:
+                    with self.assertNoLogs(logger, 'INFO'):
+                        response = self.mcp_post(**kwargs)
                 self.assertEqual(response.status_code, 401)
                 self.assertRegex(response.headers['WWW-Authenticate'], '(?i)^bearer')
-            self.assertNotIn('no-such-token', logs.output[0])
-        self.assertIn('key no-such- from 127.0.0.1', logs.output[0])
 
     def test_revoked_keys_are_rejected(self):
         for revoke in ('key', 'user'):

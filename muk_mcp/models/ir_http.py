@@ -53,11 +53,12 @@ class IrHttp(models.AbstractModel):
         match = re.match(r'^bearer\s+(.+)$', header, re.IGNORECASE)
         token = match and match.group(1).strip()
         if not (name := token and cls._authenticate_mcp_token(token)):
-            _logger.info(
-                'MCP authentication failed for key %s from %s',
-                token[:8] if token else '-',
-                request.httprequest.remote_addr,
-            )
+            if token:
+                _logger.info(
+                    'MCP authentication failed for key %s from %s',
+                    token[:8],
+                    request.httprequest.remote_addr,
+                )
             raise Unauthorized(www_authenticate=cls._get_mcp_challenge(token))
         if (
             request.env['ir.config_parameter']
