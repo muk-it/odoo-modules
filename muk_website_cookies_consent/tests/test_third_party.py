@@ -1,3 +1,4 @@
+from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.muk_website_cookies_consent.tests.common import CookieConsentCommon
 from odoo.addons.muk_website_cookies_consent.tools.constants import (
     CONSENT_MODE_HOSTS,
@@ -350,3 +351,7 @@ class TestThirdParty(CookieConsentCommon):
                 website._is_tag_domains_watchlisted(
                     'iframe', {'src': 'https://www.youtube.com/embed/x'}
                 )
+
+    def test_a_mock_request_is_answered_like_a_real_one(self):
+        with MockRequest(self.env, website=self.website):
+            self.assertTrue(self.as_visitor()._should_remove_third_party_trackers())

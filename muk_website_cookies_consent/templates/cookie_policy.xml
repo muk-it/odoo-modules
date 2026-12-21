@@ -6,12 +6,22 @@
 		inherit_id="website.cookie_policy"
 		name="Cookie Policy Declaration"
 	>
-		<xpath expr="//div[hasclass('table-responsive')]/following-sibling::p[last()]" position="replace">
+		<xpath expr="//div[@id='wrap']" position="after">
+			<t id="mk_cookie_policy_declaration"/>
+			<t id="mk_cookie_policy_signal"/>
+		</xpath>
+		<xpath
+			expr="(//div[@id='wrap']//div[hasclass('table-responsive')]/following-sibling::p[last()] | //t[@id='mk_cookie_policy_signal'])[1]"
+			position="replace"
+		>
 			<p>
 				We honour the Global Privacy Control signal. If your browser or an extension sends it, we treat that as a refusal of every optional purpose and load nothing that is not strictly necessary, whatever you may have chosen here before.
 			</p>
 		</xpath>
-		<xpath expr="//div[hasclass('table-responsive')]" position="replace">
+		<xpath
+			expr="(//div[@id='wrap']//div[hasclass('table-responsive')] | //t[@id='mk_cookie_policy_declaration'])[1]"
+			position="replace"
+		>
 			<t t-foreach="website._get_cookie_categories()" t-as="category">
 				<h2 class="h4 mt-4">
 					<t t-out="category.name"/>

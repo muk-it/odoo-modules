@@ -127,7 +127,7 @@ def memoise_per_request[T](method: Callable[..., T]) -> Callable[..., T]:
         if not request:
             return method(website)
         memo = getattr(request, '_muk_cookie_consent_memo', None)
-        if memo is None:
+        if not isinstance(memo, dict):
             memo = request._muk_cookie_consent_memo = {}
         key = (method.__name__, website.id, website.env.uid)
         if key not in memo:
