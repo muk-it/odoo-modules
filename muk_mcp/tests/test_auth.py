@@ -72,9 +72,10 @@ class TestMcpAuth(MCPHttpCase):
     # ----------------------------------------------------------
 
     def test_missing_authorization_header_is_unauthorized(self):
-        response = self.mcp_post(
-            {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}, token=False
-        )
+        with self.assertNoLogs('odoo.addons.muk_mcp.models.ir_http', 'INFO'):
+            response = self.mcp_post(
+                {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}, token=False
+            )
         self.assertEqual(response.status_code, 401)
         self.assertRegex(response.headers['WWW-Authenticate'], '(?i)^bearer')
 
@@ -86,10 +87,11 @@ class TestMcpAuth(MCPHttpCase):
         self.assertEqual(response.status_code, 401)
 
     def test_bare_token_without_scheme_is_unauthorized(self):
-        response = self.mcp_post(
-            {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'},
-            headers={'Authorization': self.mcp_token},
-        )
+        with self.assertNoLogs('odoo.addons.muk_mcp.models.ir_http', 'INFO'):
+            response = self.mcp_post(
+                {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'},
+                headers={'Authorization': self.mcp_token},
+            )
         self.assertEqual(response.status_code, 401)
 
     def test_empty_bearer_token_is_unauthorized(self):

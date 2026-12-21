@@ -372,6 +372,16 @@ class TestMcpTool(common.TransactionCase):
         self.assertTrue(
             self.env['ir.cron.trigger'].search_count([('cron_id', '=', cron.id)])
         )
+        cron.active = False
+        with self.assertRaisesRegex(UserError, 'inactive'):
+            self._call(
+                'call_method',
+                {
+                    'model': 'ir.cron',
+                    'method': 'method_direct_trigger',
+                    'ids': [cron.id],
+                },
+            )
 
     def test_method_not_found(self):
         with self.assertRaisesRegex(UserError, 'does not exist'):
