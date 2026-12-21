@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import date
 
 from odoo import SUPERUSER_ID, api, fields, models, release
@@ -9,6 +10,8 @@ from odoo.tools import format_datetime
 from odoo.addons.base.models.ir_module import assert_log_admin_access
 from odoo.addons.muk_check.tools.odoo_release import installed_build
 from odoo.addons.muk_check.tools.server import is_odoo_sh
+
+_logger = logging.getLogger(__name__)
 
 
 class CheckRun(models.Model):
@@ -208,18 +211,15 @@ class CheckRun(models.Model):
             'target': 'main',
         }
 
-    # ----------------------------------------------------------
-    # Actions
-    # ----------------------------------------------------------
-
-    @assert_log_admin_access
-    def action_run(self) -> dict:
-        """Refresh the online information, run every rule and report the result."""
+    def _lock_run(self) -> bool:
+        """Take the transaction lock of a check run, false when another holds it."""
         self.env.cr.execute(
             "SELECT pg_try_advisory_xact_lock('muk_check_run'::regclass::int, 0)"
         )
-        if not self.env.cr.fetchone()[0]:
-            raise UserError(self.env._('A check is already running.'))
+        return self.env.cr.fetchone()[0]
+
+    def _run_check(self) -> CheckRun:
+        """Refresh the online information, run every rule and record the run."""
         self.env['ir.module.module'].action_check_updates()
         for rule in self.env['muk_check.rule'].sudo().search([]):
             rule._run_rule()
@@ -228,7 +228,18 @@ class CheckRun(models.Model):
         ).state = 'resolved'
         run = self._record_run()
         self.sudo()._notify_findings()
-        return run._action_open()
+        return run
+
+    # ----------------------------------------------------------
+    # Actions
+    # ----------------------------------------------------------
+
+    @assert_log_admin_access
+    def action_run(self) -> dict:
+        """Run the check and open its result, unless another check is running."""
+        if not self._lock_run():
+            raise UserError(self.env._('A check is already running.'))
+        return self._run_check()._action_open()
 
     def action_open_overview(self) -> dict:
         """Open the latest run, running the rules when there is none yet."""
@@ -307,6 +318,13 @@ class CheckRun(models.Model):
     # ----------------------------------------------------------
     # Cron
     # ----------------------------------------------------------
+
+    def _cron_run(self) -> None:
+        """Run the check, or skip it while another check is running."""
+        if not self._lock_run():
+            _logger.info('Skipped the check, another check is running.')
+            return
+        self._run_check()
 
     @api.autovacuum
     def _autovacuum_history(self) -> None:

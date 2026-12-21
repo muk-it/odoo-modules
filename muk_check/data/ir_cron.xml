@@ -5,7 +5,7 @@
         <field name="name">MuK Check</field>
         <field name="model_id" ref="model_muk_check_run"/>
         <field name="state">code</field>
-        <field name="code">model.action_run()</field>
+        <field name="code">model._cron_run()</field>
         <field name="user_id" ref="base.user_root"/>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
