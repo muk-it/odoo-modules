@@ -204,20 +204,35 @@ class TestRuleEngine(TransactionCase):
 
     def test_a_concurrent_update_is_raised_and_runs_do_not_overlap(self):
         rule = self._rule(expression='True')
+        errors = psycopg2.errors
+        cases = [
+            ('wrapped serialization', errors.SerializationFailure, False, True),
+            ('twice wrapped lock', errors.LockNotAvailable, True, True),
+            ('wrapped unique violation', errors.UniqueViolation, False, False),
+        ]
+        for label, database_error, twice, raised in cases:
 
-        def ask_during_a_concurrent_update(*args) -> None:
-            """Fail the way safe_eval wraps a concurrent update."""
-            try:
-                raise psycopg2.errors.SerializationFailure()
-            except psycopg2.Error:
-                raise ValueError('wrapped') from None
+            def ask(*args, database_error=database_error, twice=twice) -> None:
+                """Fail the way a wrapped database error reaches the rule."""
+                try:
+                    try:
+                        raise database_error()
+                    except psycopg2.Error as error:
+                        if not twice:
+                            raise ValueError('wrapped') from None
+                        raise ValueError('inner') from error
+                except ValueError as error:
+                    if not twice:
+                        raise
+                    raise RuntimeError('outer') from error
 
-        with (
-            patch.object(type(rule), '_ask', ask_during_a_concurrent_update),
-            self.assertRaises(psycopg2.errors.SerializationFailure),
-        ):
-            rule.action_run_rule()
-        self.assertNotEqual(rule.state, 'error')
+            with self.subTest(label), patch.object(type(rule), '_ask', ask):
+                if raised:
+                    with self.assertRaises(database_error):
+                        rule.action_run_rule()
+                else:
+                    rule.action_run_rule()
+                    self.assertEqual(rule.state, 'error')
         lock = "SELECT pg_advisory_lock('muk_check_run'::regclass::int, 0)"
         with sql_db.db_connect(self.env.cr.dbname).cursor() as other:
             other.execute(lock)

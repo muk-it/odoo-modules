@@ -6,10 +6,10 @@ import time
 from contextlib import closing
 from datetime import date, timedelta
 
-import psycopg2
 import requests
 
 from odoo import api, fields, models, release
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import config
 from odoo.tools.parse_version import parse_version
 from odoo.tools.safe_eval import datetime, safe_eval
@@ -321,10 +321,12 @@ class CheckRule(models.Model):
                         values = self._finding_values(answer)
                         result['state'] = 'failed' if values else 'passed'
             except Exception as error:
-                conflict = (
-                    error if isinstance(error, psycopg2.Error) else error.__context__
-                )
-                if isinstance(conflict, psycopg2.extensions.TransactionRollbackError):
+                conflict = error
+                while conflict and not isinstance(
+                    conflict, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+                ):
+                    conflict = conflict.__cause__ or conflict.__context__
+                if conflict:
                     raise conflict from None
                 result = {'state': 'error', 'error': str(error)}
         self.write({**result, 'duration': time.monotonic() - started})
