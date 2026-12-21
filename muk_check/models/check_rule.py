@@ -6,6 +6,7 @@ import time
 from contextlib import closing
 from datetime import date, timedelta
 
+import psycopg2
 import requests
 
 from odoo import api, fields, models, release
@@ -309,7 +310,10 @@ class CheckRule(models.Model):
                 finding.state = 'resolved'
 
     def _run_rule(self) -> None:
-        """Ask the rule in a savepoint that is always rolled back, then record it."""
+        """Ask the rule in a savepoint that is always rolled back, then record it.
+
+        A concurrent update is raised for a retry instead of booked on the rule.
+        """
         started = time.monotonic()
         result = {'state': 'not_applicable', 'error': False}
         values = []
@@ -322,6 +326,11 @@ class CheckRule(models.Model):
                         values = self._finding_values(answer)
                         result['state'] = 'failed' if values else 'passed'
             except (Exception, UnsafeError) as error:
+                conflict = (
+                    error if isinstance(error, psycopg2.Error) else error.__context__
+                )
+                if isinstance(conflict, psycopg2.extensions.TransactionRollbackError):
+                    raise conflict from None
                 result = {'state': 'error', 'error': str(error)}
         self.write({**result, 'duration': time.monotonic() - started})
         if result['state'] != 'error':

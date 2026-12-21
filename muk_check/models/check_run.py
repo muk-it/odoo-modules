@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 
 from odoo import SUPERUSER_ID, api, fields, models, release
+from odoo.exceptions import UserError
 from odoo.tools import format_datetime
 
 from odoo.addons.base.models.ir_module import assert_log_admin_access
@@ -214,6 +215,11 @@ class CheckRun(models.Model):
     @assert_log_admin_access
     def action_run(self) -> dict:
         """Refresh the online information, run every rule and report the result."""
+        self.env.cr.execute(
+            "SELECT pg_try_advisory_xact_lock('muk_check_run'::regclass::int, 0)"
+        )
+        if not self.env.cr.fetchone()[0]:
+            raise UserError(self.env._('A check is already running.'))
         self.env['ir.module.module'].action_check_updates()
         for rule in self.env['muk_check.rule'].sudo().search([]):
             rule._run_rule()
