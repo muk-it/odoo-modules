@@ -360,6 +360,19 @@ class TestMcpTool(common.TransactionCase):
                 },
             )
 
+    def test_a_cron_is_handed_to_the_worker(self):
+        cron = self.env.ref('base.autovacuum_job')
+        lastcall = cron.lastcall
+        result = self._call(
+            'call_method',
+            {'model': 'ir.cron', 'method': 'method_direct_trigger', 'ids': [cron.id]},
+        )
+        self.assertIs(result, True)
+        self.assertEqual(cron.lastcall, lastcall)
+        self.assertTrue(
+            self.env['ir.cron.trigger'].search_count([('cron_id', '=', cron.id)])
+        )
+
     def test_method_not_found(self):
         with self.assertRaisesRegex(UserError, 'does not exist'):
             self._call(

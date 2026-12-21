@@ -100,12 +100,15 @@ class TestMcpAuth(MCPHttpCase):
             )
             self.assertEqual(response.status_code, 401, header)
 
-    def test_unknown_token_is_unauthorized(self):
-        response = self.mcp_post(
-            {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'},
-            token='this-token-does-not-exist',
-        )
+    def test_unknown_token_is_unauthorized_and_logged_by_its_prefix(self):
+        with self.assertLogs('odoo.addons.muk_mcp.models.ir_http', 'INFO') as logs:
+            response = self.mcp_post(
+                {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'},
+                token='this-token-does-not-exist',
+            )
         self.assertEqual(response.status_code, 401)
+        self.assertIn('key this-tok from 127.0.0.1', logs.output[0])
+        self.assertNotIn('does-not-exist', logs.output[0])
 
     def test_archived_key_is_unauthorized(self):
         token, key = self.make_mcp_key(self.mcp_user, name='Archived Key')
