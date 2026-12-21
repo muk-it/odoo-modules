@@ -11,20 +11,20 @@ Consent management follows Odoo's own switch: turn on **Cookies Bar** under
 Website > Configuration > Settings > Privacy, and this module takes over the
 banner. The **Cookie Consent** section of the same page then offers:
 
--   **Block Before Consent**: strip scripts and embeds of a service until its
-    purpose is granted, replacing embeds with a notice.
--   **Google Consent Mode**: _Basic_ withholds Google tags until a purpose they
-    serve is granted, so a refusal keeps them unloaded. _Advanced_ loads them
-    immediately and allows cookieless pings, which recovers conversion modelling
-    but sends data before any consent. Basic is the default.
--   **Global Privacy Control**: treat a `Sec-GPC` request header as a refusal of
-    everything optional, and optionally publish `/.well-known/gpc.json`.
--   **Consent Proof**: record every decision, optionally with a salted hash of the
-    truncated visitor IP. No readable address is stored.
--   **Policy Link**: where the banner sends visitors for the full policy. Empty
-    uses the page Odoo publishes at `/cookie-policy`, which lists your
-    declarations on its own.
--   **Policy Version**: raising it asks every visitor again.
+- **Block Before Consent**: strip scripts and embeds of a service until its
+  purpose is granted, replacing embeds with a notice.
+- **Google Consent Mode**: _Basic_ withholds Google tags until a purpose they
+  serve is granted, so a refusal keeps them unloaded. _Advanced_ loads them
+  immediately and allows cookieless pings, which recovers conversion modelling
+  but sends data before any consent. Basic is the default.
+- **Global Privacy Control**: treat a `Sec-GPC` request header as a refusal of
+  everything optional, and optionally publish `/.well-known/gpc.json`.
+- **Consent Proof**: record every decision, optionally with a salted hash of the
+  truncated visitor IP. No readable address is stored.
+- **Policy Link**: where the banner sends visitors for the full policy. Empty
+  uses the page Odoo publishes at `/cookie-policy`, which lists your
+  declarations on its own.
+- **Policy Version**: raising it asks every visitor again.
 
 How the banner looks is set where you can see it, in the website editor: select
 the Cookies Bar block in the sidebar for its **Layout**, its **Density**, the
@@ -45,20 +45,20 @@ every purpose with the cookies it covers, taken from your own declarations.
 
 Nothing optional runs until the visitor agrees:
 
--   Cookies are gated per purpose. Odoo's own `optional` cookies, such as UTM
-    attribution, follow the marketing purpose.
--   Scripts and embeds belonging to a service whose purpose is refused are removed
-    from the page server-side, before the browser sees them. A refused embed shows
-    a notice in its place; clicking it allows that one embed without changing any
-    other choice.
--   A service marked **Ask In Place Only** is never released by a purpose, not
-    even by _Accept all_. It stays blocked until the visitor allows it where it
-    stands, which is how the seeded video and map services are set up: consent to
-    a purpose is not consent to load a named third party into the page.
--   Google Consent Mode v2 is emitted with all seven signals, `wait_for_update`,
-    `ads_data_redaction` and `url_passthrough`, for whichever Google tag your
-    site already loads. Deploying that tag stays Odoo's job, not this module's.
--   Plausible is consent-gated, which the built-in bar does not do.
+- Cookies are gated per purpose. Odoo's own `optional` cookies, such as UTM
+  attribution, follow the marketing purpose.
+- Scripts and embeds belonging to a service whose purpose is refused are removed
+  from the page server-side, before the browser sees them. A refused embed shows
+  a notice in its place; clicking it allows that one embed without changing any
+  other choice.
+- A service marked **Ask In Place Only** is never released by a purpose, not
+  even by _Accept all_. It stays blocked until the visitor allows it where it
+  stands, which is how the seeded video and map services are set up: consent to
+  a purpose is not consent to load a named third party into the page.
+- Google Consent Mode v2 is emitted with all seven signals, `wait_for_update`,
+  `ads_data_redaction` and `url_passthrough`, for whichever Google tag your
+  site already loads. Deploying that tag stays Odoo's job, not this module's.
+- Plausible is consent-gated, which the built-in bar does not do.
 
 Every decision reloads the page. Scripts that already ran cannot be unloaded, so
 a reload is the only way a withdrawal actually takes effect.
@@ -79,15 +79,15 @@ the app that sets it is installed, so archive the rows you do not need.
 
 Two things it deliberately does not ship:
 
--   **Your own third parties.** A payment provider's SDK, an advertising pixel
-    or anything you paste into the page tracking code is yours to add as a
-    service, since only you know which you use. A weekly scan walks your own
-    pages and lists what they set and load under Captured, so anything no
-    declaration covers is put up for review.
--   **Stylesheets and fonts.** Blocking works on `script` and `iframe` sources,
-    which is what Odoo's own gating covers. A `link` to Google Fonts is neither,
-    so it cannot be held back: serve fonts from your own server if you need them
-    gone before consent.
+- **Your own third parties.** A payment provider's SDK, an advertising pixel
+  or anything you paste into the page tracking code is yours to add as a
+  service, since only you know which you use. A weekly scan walks your own
+  pages and lists what they set and load under Captured, so anything no
+  declaration covers is put up for review.
+- **Stylesheets and fonts.** Blocking works on `script` and `iframe` sources,
+  which is what Odoo's own gating covers. A `link` to Google Fonts is neither,
+  so it cannot be held back: serve fonts from your own server if you need them
+  gone before consent.
 
 ### Regions
 
