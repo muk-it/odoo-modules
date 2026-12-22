@@ -1,6 +1,8 @@
 import secrets
 
-from odoo.tests import common
+from odoo import Command
+from odoo.exceptions import AccessError
+from odoo.tests import common, new_test_user
 
 
 class TestMcpKey(common.TransactionCase):
@@ -47,3 +49,23 @@ class TestMcpKey(common.TransactionCase):
         for _i in range(10):
             self.assertTrue(self.key._check_rate_limit())
         self.assertFalse(self.key._check_rate_limit())
+
+    def test_users_cannot_change_whom_a_key_authenticates(self):
+        user = new_test_user(self.env, login='mcp_key_user', groups='base.group_user')
+        own_key = self.key_model.create({
+            'name': 'Own Key',
+            'user_id': user.id,
+            'key_hash': self.key_model._hash_key('own-token'),
+        })
+        self.uid = user.id
+        attempts = [
+            (own_key, {'user_id': self.key.user_id.id}),
+            (self.key, {'user_id': user.id}),
+            (self.key, {'key_hash': own_key.key_hash}),
+        ]
+        for key, values in attempts:
+            with self.subTest(values=values), self.assertRaises(AccessError):
+                self.env.user.write({'mcp_key_ids': [Command.update(key.id, values)]})
+        with self.assertRaises(AccessError):
+            own_key.with_user(user).write({'user_id': self.key.user_id.id})
+        self.assertEqual(own_key.sudo().user_id, user)
