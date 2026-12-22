@@ -101,3 +101,7 @@ class TestMcpKey(common.TransactionCase):
                 },
             )
         self.assertEqual(self.key.sudo().user_id, self.key_user)
+        self.key.user_id = attacker
+        with self.assertRaises(AccessError):
+            self.key.with_user(attacker).user_id = self.key_user
+        self.assertEqual(self.key.user_id, attacker)
