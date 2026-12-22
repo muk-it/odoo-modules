@@ -12,6 +12,7 @@ class MCPKey(models.Model):
 
     _name = 'muk_mcp.key'
     _description = "MCP API Key"
+    _allow_sudo_commands = False
     _auto = False
 
     # ----------------------------------------------------------
@@ -182,3 +183,13 @@ class MCPKey(models.Model):
         except Exception:
             pass
         return self.sudo().browse(row[0])
+
+    # ----------------------------------------------------------
+    # ORM
+    # ----------------------------------------------------------
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'user_id' in vals:
+            self.check_access_rule('write')
+        return result
