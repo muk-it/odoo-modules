@@ -110,4 +110,6 @@ class TestMcpKey(TransactionCase):
             intruder.with_user(intruder).write(
                 {'mcp_key_ids': [Command.update(key.id, {'user_id': intruder.id})]},
             )
+        with self.assertRaises(AccessError):
+            key.with_user(self.owner).user_id = intruder
         self.assertEqual((key.user_id, key.rate_limit), (self.owner, 50))

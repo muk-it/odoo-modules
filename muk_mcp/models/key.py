@@ -200,3 +200,14 @@ class MCPKey(models.Model):
             except psycopg2.Error:
                 pass
         return key
+
+    # ----------------------------------------------------------
+    # ORM
+    # ----------------------------------------------------------
+
+    def write(self, vals: dict[str, Any]) -> bool:
+        """Refuse an owner under whom the writing user loses access to the key."""
+        result = super().write(vals)
+        if 'user_id' in vals:
+            self.check_access('write')
+        return result
