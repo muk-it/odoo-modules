@@ -13,6 +13,7 @@ from odoo.tools import config
 
 from odoo.addons.muk_mcp.core.tool import get_tool_index
 
+from odoo.addons.muk_mcp.tools.common import TOOL_RUNNING
 from odoo.addons.muk_mcp.tools.encoder import encode_log, RecordEncoder
 from odoo.addons.muk_mcp.tools.exception import (
     MCPCapabilityRequired,
@@ -156,6 +157,7 @@ class MCPTool(models.Model):
         arguments = dict(arguments or {})
         model_name = arguments.get('model')
         start = time.monotonic()
+        running = TOOL_RUNNING.set(True)
         try:
             with env.cr.savepoint():
                 text, info, model_name = self._execute(
@@ -168,6 +170,7 @@ class MCPTool(models.Model):
             error = str(exc)
             raise
         finally:
+            TOOL_RUNNING.reset(running)
             if config.get('mcp_logging', True):
                 self.env['muk_mcp.log'].log(**self._tool_log_values(
                     name=name,
