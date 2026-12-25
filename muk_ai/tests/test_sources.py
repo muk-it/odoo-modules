@@ -10,12 +10,12 @@ import requests
 
 from odoo import models
 from odoo.tests import HttpCase, new_test_user
+from odoo.tools import BinaryBytes
 
 from odoo.addons.muk_ai.tests.common import (
     HTML_PAGE,
     PNG_BYTES,
     AITestCommon,
-    PNG_1x1,
     json_response,
     serve_web,
     text_payload,
@@ -361,7 +361,7 @@ class TestSources(WebMixin, AITestCommon):
                     'res_model': 'res.partner',
                     'res_id': self.env.user.partner_id.id,
                 },
-                {'name': 'Plain file', 'datas': PNG_1x1},
+                {'name': 'Plain file', 'raw': BinaryBytes(PNG_BYTES)},
             ]
         )
         self._backdate(

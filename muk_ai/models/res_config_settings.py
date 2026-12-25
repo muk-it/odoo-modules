@@ -174,7 +174,7 @@ class ResConfigSettings(models.TransientModel):
 
     module_muk_ai_mistral = fields.Boolean(
         string='MuK AI Mistral',
-        help='Mistral Large, Medium, Small, Ministral and Codestral.',
+        help='Mistral Large, Flash, Nano, Small and Ministral.',
     )
 
     module_muk_ai_skills = fields.Boolean(

@@ -32,6 +32,7 @@ VOLATILE = {
 ANSWER = {'type': 'output_text', 'text': 'answer'}
 
 ADAPTIVE = {'type': 'adaptive', 'display': 'summarized'}
+BOUND = {**ADAPTIVE, 'block_binding': {'prefix_mismatch_behavior': 'drop_block'}}
 
 
 class TestAnthropicProvider(ProviderTestCase):
@@ -375,11 +376,15 @@ class TestAnthropicProvider(ProviderTestCase):
     def test_effort_and_a_response_schema_reach_the_models_that_take_them(self):
         schema = {'name': 'plan', 'schema': {'type': 'object'}}
         constrained = {'type': 'json_schema', 'schema': {'type': 'object'}}
-        for model, output in (
-            ('claude-opus-5', {'effort': 'low', 'format': constrained}),
-            ('claude-haiku-5-5', {'effort': 'low', 'format': constrained}),
-            ('claude-haiku-4-5', {'format': constrained}),
-            ('open-model', None),
+        effort = {'effort': 'low', 'format': constrained}
+        for model, thinking, output in (
+            ('claude-opus-5', ADAPTIVE, effort),
+            ('claude-fable-5-2', BOUND, effort),
+            ('claude-opus-5-6', BOUND, effort),
+            ('claude-sonnet-5-6', BOUND, effort),
+            ('claude-haiku-5-5', BOUND, effort),
+            ('claude-haiku-4-5', None, {'format': constrained}),
+            ('open-model', None, None),
         ):
             with self.subTest(model=model):
                 _result, _deltas, sent = self._stream(
@@ -389,6 +394,7 @@ class TestAnthropicProvider(ProviderTestCase):
                     text_schema=schema,
                     reasoning_effort='low',
                 )
+                self.assertEqual(sent[0]['json'].get('thinking'), thinking)
                 self.assertEqual(sent[0]['json'].get('output_config'), output)
 
     @mute_logger('odoo.addons.muk_ai.providers.base')

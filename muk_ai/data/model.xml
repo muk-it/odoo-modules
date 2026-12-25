@@ -2,6 +2,19 @@
 
 <odoo noupdate="1">
 
+	<record id="model_gpt_6_3_astra" model="muk_ai.model">
+		<field name="name">GPT-6.3 Astra</field>
+		<field name="provider_id" ref="provider_openai"/>
+		<field name="technical_name">gpt-6.3-astra</field>
+		<field name="context_window">1050000</field>
+		<field name="reasoning_efforts" eval="['low', 'medium', 'high', 'xhigh', 'max']"/>
+		<field name="reasoning_effort_default">medium</field>
+		<field name="input_rate">8.0</field>
+		<field name="output_rate">40.0</field>
+		<field name="cache_read_rate">0.4</field>
+		<field name="cache_write_rate">10.0</field>
+	</record>
+
 	<record id="model_gpt_6_2_astra" model="muk_ai.model">
 		<field name="name">GPT-6.2 Astra</field>
 		<field name="provider_id" ref="provider_openai"/>
@@ -72,13 +85,12 @@
 		<field name="provider_id" ref="provider_openai"/>
 		<field name="technical_name">gpt-5.6-sol</field>
 		<field name="context_window">1050000</field>
-		<field name="notes">OpenAI lists these rates as promotional pricing until 2026-11-30.</field>
 		<field name="reasoning_efforts" eval="['low', 'medium', 'high', 'xhigh', 'max']"/>
 		<field name="reasoning_effort_default">medium</field>
-		<field name="input_rate">4.0</field>
-		<field name="output_rate">20.0</field>
-		<field name="cache_read_rate">0.4</field>
-		<field name="cache_write_rate">5.0</field>
+		<field name="input_rate">5.0</field>
+		<field name="output_rate">30.0</field>
+		<field name="cache_read_rate">0.5</field>
+		<field name="cache_write_rate">6.25</field>
 	</record>
 
 	<record id="model_gpt_5_6_terra" model="muk_ai.model">
@@ -241,6 +253,19 @@
 		<field name="cache_write_rate">12.5</field>
 	</record>
 
+	<record id="model_claude_opus_5_6" model="muk_ai.model">
+		<field name="name">Claude Opus 5.6</field>
+		<field name="provider_id" ref="provider_anthropic"/>
+		<field name="technical_name">claude-opus-5-6</field>
+		<field name="context_window">1000000</field>
+		<field name="reasoning_efforts" eval="['low', 'medium', 'high', 'xhigh', 'max']"/>
+		<field name="reasoning_effort_default">medium</field>
+		<field name="input_rate">4.0</field>
+		<field name="output_rate">20.0</field>
+		<field name="cache_read_rate">0.2</field>
+		<field name="cache_write_rate">5.0</field>
+	</record>
+
 	<record id="model_claude_opus_5_5" model="muk_ai.model">
 		<field name="name">Claude Opus 5.5</field>
 		<field name="provider_id" ref="provider_anthropic"/>
@@ -304,6 +329,19 @@
 		<field name="output_rate">25.0</field>
 		<field name="cache_read_rate">0.5</field>
 		<field name="cache_write_rate">6.25</field>
+	</record>
+
+	<record id="model_claude_sonnet_5_6" model="muk_ai.model">
+		<field name="name">Claude Sonnet 5.6</field>
+		<field name="provider_id" ref="provider_anthropic"/>
+		<field name="technical_name">claude-sonnet-5-6</field>
+		<field name="context_window">1000000</field>
+		<field name="reasoning_efforts" eval="['low', 'medium', 'high', 'xhigh', 'max']"/>
+		<field name="reasoning_effort_default">medium</field>
+		<field name="input_rate">2.0</field>
+		<field name="output_rate">10.0</field>
+		<field name="cache_read_rate">0.1</field>
+		<field name="cache_write_rate">2.5</field>
 	</record>
 
 	<record id="model_claude_sonnet_5_5" model="muk_ai.model">
@@ -371,7 +409,18 @@
 	</record>
 
 	<record id="provider_anthropic" model="muk_ai.provider">
-		<field name="default_chat_model_id" ref="model_claude_sonnet_5_5"/>
+		<field name="default_chat_model_id" ref="model_claude_sonnet_5_6"/>
+	</record>
+
+	<record id="model_gemini_helium" model="muk_ai.model">
+		<field name="name">Gemini Helium</field>
+		<field name="provider_id" ref="provider_google"/>
+		<field name="technical_name">gemini-helium</field>
+		<field name="context_window">1048576</field>
+		<field name="reasoning_efforts" eval="['minimal', 'low', 'medium', 'high', 'xhigh']"/>
+		<field name="input_rate">1.5</field>
+		<field name="output_rate">7.5</field>
+		<field name="cache_read_rate">0.075</field>
 	</record>
 
 	<record id="model_gemini_4_hydrogen" model="muk_ai.model">
@@ -401,23 +450,10 @@
 		<field name="provider_id" ref="provider_google"/>
 		<field name="technical_name">gemini-4-carbon</field>
 		<field name="context_window">1048576</field>
-		<field name="notes">Rates apply through 2026-11-30. From 2026-12-01 Google bills $4.00 input, $20.00 output and $0.20 cached input per million tokens.</field>
 		<field name="reasoning_efforts" eval="['low', 'medium', 'high']"/>
-		<field name="input_rate">2.0</field>
-		<field name="output_rate">10.0</field>
-		<field name="cache_read_rate">0.1</field>
-	</record>
-
-	<record id="model_gemini_4_argon" model="muk_ai.model">
-		<field name="name">Gemini 4 Argon</field>
-		<field name="provider_id" ref="provider_google"/>
-		<field name="technical_name">gemini-4-argon</field>
-		<field name="context_window">1048576</field>
-		<field name="notes">Rates apply through 2026-11-30. From 2026-12-01 Google bills $4.00 input, $20.00 output and $0.20 cached input per million tokens.</field>
-		<field name="reasoning_efforts" eval="['low', 'medium', 'high']"/>
-		<field name="input_rate">2.0</field>
-		<field name="output_rate">10.0</field>
-		<field name="cache_read_rate">0.1</field>
+		<field name="input_rate">4.0</field>
+		<field name="output_rate">20.0</field>
+		<field name="cache_read_rate">0.2</field>
 	</record>
 
 	<record id="model_gemini_3_8_flash" model="muk_ai.model">
@@ -425,11 +461,11 @@
 		<field name="provider_id" ref="provider_google"/>
 		<field name="technical_name">gemini-3.8-flash</field>
 		<field name="context_window">1048576</field>
-		<field name="notes">Promotional pricing through 2026-12-31. From 2027-01-01 Google bills $1.50 input, $7.50 output and $0.15 cached input per million tokens.</field>
+		<field name="notes">Google bills half these rates through 2026-12-31.</field>
 		<field name="reasoning_efforts" eval="['low', 'medium', 'high']"/>
-		<field name="input_rate">0.75</field>
-		<field name="output_rate">3.75</field>
-		<field name="cache_read_rate">0.075</field>
+		<field name="input_rate">1.5</field>
+		<field name="output_rate">7.5</field>
+		<field name="cache_read_rate">0.15</field>
 	</record>
 
 	<record id="model_gemini_3_6_flash" model="muk_ai.model">
@@ -437,11 +473,11 @@
 		<field name="provider_id" ref="provider_google"/>
 		<field name="technical_name">gemini-3.6-flash</field>
 		<field name="context_window">1048576</field>
-		<field name="notes">Promotional pricing through 2026-12-31. From 2027-01-01 Google bills $1.50 input, $7.50 output and $0.15 cached input per million tokens.</field>
+		<field name="notes">Google bills half these rates through 2026-12-31.</field>
 		<field name="reasoning_efforts" eval="['minimal', 'low', 'medium', 'high']"/>
-		<field name="input_rate">0.75</field>
-		<field name="output_rate">3.75</field>
-		<field name="cache_read_rate">0.075</field>
+		<field name="input_rate">1.5</field>
+		<field name="output_rate">7.5</field>
+		<field name="cache_read_rate">0.15</field>
 	</record>
 
 	<record id="model_gemini_3_5_flash_lite" model="muk_ai.model">
@@ -467,6 +503,16 @@
 		<field name="cache_read_rate">0.2</field>
 	</record>
 
+	<record id="model_gemini_nano_banana_3" model="muk_ai.model">
+		<field name="name">Nano Banana 3</field>
+		<field name="provider_id" ref="provider_google"/>
+		<field name="technical_name">gemini-nano-banana-3</field>
+		<field name="modality">image</field>
+		<field name="notes">Rate is for a 1K output image. Google bills $0.0504 at 2K, $0.113 at 4K and $0.3402 at 8K.</field>
+		<field name="input_rate">0.0</field>
+		<field name="output_rate">0.0336</field>
+	</record>
+
 	<record id="model_gemini_nano_banana_2_1" model="muk_ai.model">
 		<field name="name">Nano Banana 2.1</field>
 		<field name="provider_id" ref="provider_google"/>
@@ -477,19 +523,9 @@
 		<field name="output_rate">0.0336</field>
 	</record>
 
-	<record id="model_gemini_3_1_flash_image" model="muk_ai.model">
-		<field name="name">Gemini 3.1 Flash Image</field>
-		<field name="provider_id" ref="provider_google"/>
-		<field name="technical_name">gemini-3.1-flash-image</field>
-		<field name="modality">image</field>
-		<field name="notes">Rate is for a 1K output image. Google bills $0.045 at 0.5K, $0.101 at 2K and $0.151 at 4K, plus the text prompt at $0.50 input and $3.00 output per million tokens.</field>
-		<field name="input_rate">0.0</field>
-		<field name="output_rate">0.067</field>
-	</record>
-
 	<record id="provider_google" model="muk_ai.provider">
-		<field name="default_chat_model_id" ref="model_gemini_4_hydrogen"/>
-		<field name="default_image_model_id" ref="model_gemini_nano_banana_2_1"/>
+		<field name="default_chat_model_id" ref="model_gemini_helium"/>
+		<field name="default_image_model_id" ref="model_gemini_nano_banana_3"/>
 	</record>
 
 </odoo>

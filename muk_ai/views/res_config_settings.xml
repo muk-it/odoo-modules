@@ -236,7 +236,7 @@
 						<setting
 							id="muk_ai_addon_mistral"
 							string="Mistral"
-							help="Mistral Large, Medium, Small, Ministral and Codestral."
+							help="Mistral Large, Flash, Nano, Small and Ministral."
 						>
 							<field
 								name="module_muk_ai_mistral"

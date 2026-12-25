@@ -3476,8 +3476,8 @@ msgstr "Mistral"
 #. module: muk_ai
 #: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_mistral
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Mistral Large, Medium, Small, Ministral and Codestral."
-msgstr "Mistral Large, Medium, Small, Ministral et Codestral."
+msgid "Mistral Large, Flash, Nano, Small and Ministral."
+msgstr "Mistral Large, Flash, Nano, Small et Ministral."
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_model__modality

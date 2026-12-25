@@ -235,3 +235,32 @@ class AIModel(models.Model):
                         'Context Window must be a positive integer.',
                     )
                 )
+
+    # ----------------------------------------------------------
+    # ORM
+    # ----------------------------------------------------------
+
+    def _load_records(
+        self, data_list: list[dict], update: bool = False
+    ) -> models.BaseModel:
+        """Bind a shipped model to the record already catalogued under its key."""
+        for data in data_list:
+            values, xml_id = data['values'], data.get('xml_id')
+            if (
+                xml_id
+                and values.get('technical_name')
+                and not self.env.ref(xml_id, raise_if_not_found=False)
+                and (
+                    record := self.with_context(active_test=False).search(
+                        [
+                            ('provider_id', '=', values.get('provider_id')),
+                            ('technical_name', '=', values['technical_name']),
+                            ('modality', '=', values.get('modality', 'chat')),
+                        ]
+                    )
+                )
+            ):
+                self.env['ir.model.data'].sudo()._update_xmlids(
+                    [{'xml_id': xml_id, 'record': record, 'noupdate': True}]
+                )
+        return super()._load_records(data_list, update)

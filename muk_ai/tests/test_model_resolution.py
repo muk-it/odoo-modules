@@ -395,3 +395,25 @@ class TestModelResolution(AITestCommon):
             with self.subTest(domain=domain):
                 found = self.env['muk_ai.model'].search(domain)
                 self.assertEqual(found & (offered | hidden), offered)
+
+    def test_a_shipped_model_adopts_the_one_added_by_hand(self):
+        mine = self._catalog(self.provider, 'by-hand')
+        shipped = self.env['muk_ai.model']._load_records(
+            [
+                {
+                    'xml_id': 'muk_ai.model_by_hand',
+                    'noupdate': True,
+                    'values': {
+                        'name': 'Shipped',
+                        'provider_id': self.provider.id,
+                        'technical_name': 'by-hand',
+                        'context_window': 1000,
+                        'input_rate': 9.0,
+                    },
+                }
+            ],
+            update=True,
+        )
+        self.assertEqual(shipped, mine)
+        self.assertEqual(self.env.ref('muk_ai.model_by_hand'), mine)
+        self.assertNotEqual(mine.name, 'Shipped')
