@@ -3,7 +3,7 @@ from __future__ import annotations
 import secrets
 from typing import Any
 
-from odoo import models
+from odoo import Command, models
 from odoo.exceptions import AccessError
 from odoo.tests import common, tagged
 from odoo.tests.common import new_test_user
@@ -127,23 +127,26 @@ class TestMcpKeyLifecycle(common.TransactionCase):
     # Tests: ownership boundaries
     # ----------------------------------------------------------
 
-    def test_user_can_raise_the_rate_limit_of_their_own_key(self):
-        user = new_test_user(
-            self.env,
-            login='mcp_selfraise',
-            groups='base.group_user',
-        )
-        _raw_key, key = self._make_key(user, rate_limit=5)
-        key.with_user(user).write({'rate_limit': 999999})
-        self.assertEqual(key.rate_limit, 999999)
-
-    def test_user_cannot_write_another_users_key(self):
+    def test_keys_can_be_revoked_by_their_owner_but_never_changed(self):
         owner = new_test_user(self.env, login='mcp_owner', groups='base.group_user')
         other = new_test_user(self.env, login='mcp_other', groups='base.group_user')
         _raw_key, key = self._make_key(owner, rate_limit=5)
+        commands = (
+            Command.create({'name': 'Forged', 'key_hash': 'forged'}),
+            Command.update(key.id, {'rate_limit': 0}),
+        )
+        for writer in (owner, self.env.ref('base.user_admin')):
+            self.uid = writer.id
+            for command in commands:
+                with self.subTest(writer=writer.login, command=command):
+                    with self.assertRaises(AccessError):
+                        owner.with_user(writer).write({'mcp_key_ids': [command]})
+            with self.subTest(writer=writer.login), self.assertRaises(AccessError):
+                key.with_user(writer).write({'rate_limit': 0})
         with self.assertRaises(AccessError):
-            key.with_user(other).write({'rate_limit': 999999})
-        self.assertEqual(key.rate_limit, 5)
+            key.with_user(other).unlink()
+        key.with_user(owner).unlink()
+        self.assertFalse(key.exists())
 
     # ----------------------------------------------------------
     # Tests: session revocation

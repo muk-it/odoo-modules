@@ -28,7 +28,6 @@ class ResUsers(models.Model):
     def SELF_WRITEABLE_FIELDS(self) -> list[str]:
         """Allow users to write their own MCP keys and sessions."""
         return super().SELF_WRITEABLE_FIELDS + [
-            'mcp_key_ids',
             'mcp_session_ids',
         ]
 
