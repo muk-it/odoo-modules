@@ -12,6 +12,7 @@ from odoo.http import request
 
 from odoo.addons.muk_mcp.core.tool import get_tool_index
 
+from odoo.addons.muk_mcp.tools.common import TOOL_RUNNING
 from odoo.addons.muk_mcp.tools.encoder import encode_request, encode_response, RecordEncoder
 from odoo.addons.muk_mcp.tools.exception import MCPScopeDenied
 from odoo.addons.muk_mcp.tools.logger import LoggerProxy
@@ -109,6 +110,7 @@ class MCPTool(models.Model):
         arguments = dict(arguments or {})
         model_name = arguments.get('model')
         start = time.monotonic()
+        running = TOOL_RUNNING.set(True)
         try:
             text, info, model_name = self._execute(
                 name, arguments, env, enforce_scope,
@@ -123,6 +125,7 @@ class MCPTool(models.Model):
             error = str(exc)
             raise
         finally:
+            TOOL_RUNNING.reset(running)
             if config.get('mcp_logging', True):
                 self.env['muk_mcp.log'].log(**self._tool_log_values(
                     name=name,

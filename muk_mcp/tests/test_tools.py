@@ -3,7 +3,7 @@ import json
 from datetime import date, timedelta
 
 from odoo import fields
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import common
 from odoo.tests.common import new_test_user
 
@@ -99,6 +99,21 @@ class TestMcpTool(common.TransactionCase):
         })
         self.assertEqual(created['ignored_fields'], ['display_name'])
         self.assertEqual(created['display_name'], 'MCP Computed')
+
+    def test_tools_revoke_keys_but_never_issue_or_change_them(self):
+        keys = self.env['muk_mcp.key'].with_user(self.user)
+        key = keys.browse(keys.generate_connect_key()['id'])
+        model = {'model': 'muk_mcp.key'}
+        for name, arguments in (
+            ('create_records', {'values': {'name': 'X', 'key_hash': 'x'}}),
+            ('update_records', {'ids': key.ids, 'values': {'rate_limit': 0}}),
+            ('call_method', {'method': 'generate_connect_key'}),
+        ):
+            with self.subTest(name), self.assertRaises(AccessError):
+                self._call(name, {**model, **arguments}, user=self.user)
+        self.assertEqual(keys.search([]), key)
+        self._call('delete_records', {**model, 'ids': key.ids}, user=self.user)
+        self.assertFalse(key.exists())
 
     def test_create_and_delete_handler(self):
         created = self._call('create_records', {

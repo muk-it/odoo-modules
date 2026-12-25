@@ -1,7 +1,10 @@
 import json
+from contextvars import ContextVar
 
 MCP_SERVER_NAME = 'odoo-mcp-server'
 MCP_SERVER_VERSION = '1.0.0'
+
+TOOL_RUNNING = ContextVar('muk_mcp_tool_running', default=False)
 
 JSONRPC_VERSION = '2.0'
 
