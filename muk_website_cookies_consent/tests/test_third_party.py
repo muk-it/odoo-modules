@@ -238,6 +238,13 @@ class TestThirdParty(CookieConsentCommon):
         blocked = self.as_visitor()._get_blocked_third_party_domains_list()
         self.assertIn('googletagmanager.com', blocked)
 
+    def test_ignoring_the_default_list_releases_the_google_tag(self):
+        self.website.custom_blocked_third_party_domains = '#ignore_default\ntudou.com'
+        self.patch_request()
+        blocked = self.as_visitor()._get_blocked_third_party_domains_list()
+        self.assertIn('tudou.com', blocked)
+        self.assertNotIn('googletagmanager.com', blocked)
+
     def test_basic_mode_holds_the_google_tag_until_the_visitor_decides(self):
         self.website.write(
             {'google_analytics_key': 'G-TESTKEY123', 'cookie_consent_mode': 'basic'}

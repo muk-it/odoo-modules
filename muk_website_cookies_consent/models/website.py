@@ -864,6 +864,20 @@ class Website(models.Model):
         return {'pages': pages, 'keys': len(seen), 'failures': failures, 'running': 0}
 
     # ----------------------------------------------------------
+    # Compute
+    # ----------------------------------------------------------
+
+    def _compute_blocked_third_party_domains(self) -> None:
+        """Keep the Consent Mode hosts among the defaults core blocks."""
+        super()._compute_blocked_third_party_domains()
+        for website in self:
+            custom = website.sudo().custom_blocked_third_party_domains or ''
+            if not custom.startswith('#ignore_default'):
+                website.blocked_third_party_domains = '\n'.join(
+                    (website.blocked_third_party_domains, *CONSENT_MODE_HOSTS)
+                )
+
+    # ----------------------------------------------------------
     # Cron
     # ----------------------------------------------------------
 
