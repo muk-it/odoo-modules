@@ -44,22 +44,25 @@ Open *MuK AI > Configuration > Providers > Mistral AI*:
   Model                    Technical name                 Context   Input Output
   ======================== ============================== ========= ===== ======
   Mistral Large 4          ``mistral-large-4``            1,048,576 0.70  2.10
+  Mistral 5 Flash          ``mistral-5-flash``            1,048,576 0.21  0.60
+  Mistral 5 Nano           ``mistral-5-nano``             1,048,576 0.105 0.30
   Mistral Small 4          ``mistral-small-latest``       262,144   0.15  0.60
   Ministral 3 14B          ``ministral-14b-latest``       262,144   0.20  0.20
   Ministral 3 8B           ``ministral-8b-latest``        262,144   0.15  0.15
   Ministral 3 3B           ``ministral-3b-latest``        262,144   0.10  0.10
-  Codestral                ``codestral-latest``           131,072   0.30  0.90
+  Z.ai GLM 5.4             ``zai-glm-5-4``                1,048,576 1.40  4.40
   Z.ai GLM 5.3             ``zai-glm-5-3``                1,048,576 1.40  4.40
   Z.ai GLM 5.3 Flash       ``zai-glm-5-3-flash``          1,048,576 0.15  0.50
   DeepSeek V4.1 Flash      ``deepseek-v4-1-flash-1017``   1,048,576 0.30  1.20
   ======================== ============================== ========= ===== ======
 
-  Mistral Large 4 bills cached input at 0.07. Z.ai GLM 5.3, GLM 5.3 Flash and
-  DeepSeek V4.1 Flash are third-party open models hosted by Mistral, DeepSeek
-  in public preview; GLM 5.3 reads text only and takes none of the Mistral
-  built-in connectors, and their cached input is billed at 0.14, 0.03 and
-  0.007. *Mistral Large 4 Images* is the image model, at
-  USD 0.10 per image.
+  Mistral Large 4 bills cached input at 0.07, Mistral 5 Flash at 0.025 and
+  Mistral 5 Nano at 0.0125; the two Mistral 5 models are in public preview.
+  Z.ai GLM 5.4, GLM 5.3, GLM 5.3 Flash and DeepSeek V4.1 Flash are third-party
+  open models hosted by Mistral, DeepSeek in public preview; GLM 5.4 and 5.3
+  take none of the Mistral built-in connectors, GLM 5.3 reads text only, and
+  their cached input is billed at 0.18, 0.14, 0.03 and 0.007. *Mistral Large 4
+  Images* is the image model, at USD 0.10 per image.
 
 To use Mistral everywhere, set it as the **Default Provider** under *Settings
 > MuK AI*. To use it for one agent, pick it as the agent's **Provider** under

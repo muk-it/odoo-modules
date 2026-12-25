@@ -30,7 +30,7 @@ code interpreter and image generation, on Mistral's own API.
   can pick, priced per image.
 - **Reasoning kept apart**: the model's thinking streams beside the answer; an
   answer cut off at the Max Tokens limit says so.
-- **Priced catalogue**: Mistral Large and Small, Ministral, Codestral
+- **Priced catalogue**: Mistral Large, Mistral 5, Small, Ministral
   and the Z.ai GLM and DeepSeek models it hosts come with context windows and
   prices.
 
