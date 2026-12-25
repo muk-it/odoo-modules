@@ -794,12 +794,6 @@ msgid "MCP URL"
 msgstr "URL MCP"
 
 #. module: muk_mcp
-#. odoo-python
-#: code:addons/muk_mcp/models/key.py:0
-msgid "MCP keys cannot be created or changed by an MCP tool"
-msgstr "Un outil MCP ne peut pas créer ni modifier de clés MCP"
-
-#. module: muk_mcp
 #: model_terms:ir.ui.view,arch_db:muk_mcp.view_res_config_settings_form
 msgid "Mark chatter messages originating from MCP."
 msgstr "Marquer les messages de chatter provenant de MCP."
