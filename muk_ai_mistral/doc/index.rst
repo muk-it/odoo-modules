@@ -13,11 +13,14 @@ Seeded ``muk_ai.model`` records (stable ``-latest`` aliases where Mistral
 publishes one):
 
 - ``mistral-large-4`` — Mistral Large 4 (default)
+- ``mistral-5-flash`` — Mistral 5 Flash (public preview, 1M context)
+- ``mistral-5-nano`` — Mistral 5 Nano (public preview, 1M context)
 - ``mistral-small-latest`` — Mistral Small 4
 - ``ministral-14b-latest`` — Ministral 3 14B
 - ``ministral-8b-latest`` — Ministral 3 8B
 - ``ministral-3b-latest`` — Ministral 3 3B
-- ``codestral-latest`` — Codestral (code)
+- ``zai-glm-5-4`` — Z.ai GLM 5.4 (third-party open model, 1M context, no
+  built-in connectors)
 - ``zai-glm-5-3`` — Z.ai GLM 5.3 (third-party open model, 1M context)
 - ``zai-glm-5-3-flash`` — Z.ai GLM 5.3 Flash (third-party open model, 1M
   context)
