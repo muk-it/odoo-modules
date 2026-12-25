@@ -121,12 +121,12 @@ leaving the page.
 **Models — MuK AI > Configuration > Models**
 
 The model catalog ships prefilled with current API-available SKUs —
-the GPT-6 family (6.2 Astra / Sol, 6.1 Terra, 6 Astra / Luna), the
+the GPT-6 family (6.3 / 6.2 / 6 Astra, 6.2 Sol, 6.1 Terra, 6 Luna), the
 GPT-5.x family (5.2, 5.4 + Pro / Mini, 5.5 + Pro and the 5.6 Sol / Terra
-/ Luna tiers) and GPT Image 2.6; Claude (Opus 4.6 through 5.5, Sonnet
-4.6 through 5.5, Haiku 4.5 and 5.5, Fable 5 through 5.2); and Gemini
-(the 4 Hydrogen / Neon / Carbon / Argon tiers, the 3.x Flash and Pro
-tiers and Nano Banana 2.1).
+/ Luna tiers) and GPT Image 2.6; Claude (Opus 4.6 through 5.6, Sonnet
+4.6 through 5.6, Haiku 4.5 and 5.5, Fable 5 through 5.2); and Gemini
+(Helium, the 4 Hydrogen / Neon / Carbon tiers, the 3.x Flash and Pro
+tiers and Nano Banana 2.1 and 3).
 Retired SKUs are dropped as the vendors shut them down, so the list
 stays callable rather than historical.
 Each record carries:

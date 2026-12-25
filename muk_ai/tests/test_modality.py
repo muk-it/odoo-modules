@@ -223,7 +223,7 @@ class TestModality(AITestCommon):
         selectable = self.env['muk_ai.model'].search(domain)
         self.assertIn(openai_image, selectable)
         self.assertIn(google_image, selectable)
-        self.assertIn(self.env.ref('muk_ai.model_gemini_3_1_flash_image'), selectable)
+        self.assertIn(self.env.ref('muk_ai.model_gemini_nano_banana_3'), selectable)
         self.assertNotIn(chat, selectable)
 
     def test_default_for_leads_with_the_given_provider(self):
