@@ -162,7 +162,7 @@ class TestDecision(AITestCommon):
             ) as rounds,
         ):
             result = self._decide(min_confidence=0.75)
-        self.assertEqual(result['model'], 'claude-haiku-4-5')
+        self.assertEqual(result['model'], 'claude-haiku-5-5')
         self.assertEqual(
             result['answers'],
             {
@@ -184,7 +184,7 @@ class TestDecision(AITestCommon):
         )
         luna, haiku = rounds
         self.assertEqual(
-            (luna['model'], haiku['model']), ('gpt-5.6-luna', 'claude-haiku-4-5')
+            (luna['model'], haiku['model']), ('gpt-6-luna', 'claude-haiku-5-5')
         )
         self.assertEqual(luna['reasoning_effort'], 'low')
         schema = luna['text_schema']['schema']
@@ -213,7 +213,7 @@ class TestDecision(AITestCommon):
                 self.assertRaisesRegex(UserError, message),
             ):
                 self._decide(model=self.jev)
-        luna = self.env.ref('muk_ai_decision.model_gpt_5_6_luna_decision')
+        luna = self.env.ref('muk_ai_decision.model_gpt_6_luna_decision')
         with (
             self._mock_responses(
                 [text_payload(json.dumps(LLM_ANSWER))], repeat_last=True
