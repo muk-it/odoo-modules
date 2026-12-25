@@ -12,7 +12,6 @@ from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import config
 
 from odoo.addons.muk_mcp.core.tool import get_tool_index
-from odoo.addons.muk_mcp.tools.common import TOOL_RUNNING
 from odoo.addons.muk_mcp.tools.encoder import encode_log
 from odoo.addons.muk_mcp.tools.exception import (
     MCPCapabilityRequired,
@@ -181,7 +180,6 @@ class MCPTool(models.Model):
         """
         status, text, info, error, model_name = 'ok', None, {}, None, None
         start = time.monotonic()
-        running = TOOL_RUNNING.set(True)
         try:
             arguments = self._coerce_arguments(arguments)
             model_name = arguments.get('model')
@@ -196,7 +194,6 @@ class MCPTool(models.Model):
             error = str(exc)
             raise
         finally:
-            TOOL_RUNNING.reset(running)
             if config.get('mcp_logging', True):
                 self.env['muk_mcp.log'].log(
                     **self._tool_log_values(

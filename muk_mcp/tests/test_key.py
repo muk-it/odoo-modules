@@ -96,20 +96,22 @@ class TestMcpKey(TransactionCase):
                 self.assertIn(url, wizard[name])
                 self.assertIn(f'Bearer {wizard.bearer_key}', wizard[name])
 
-    def test_users_manage_only_their_own_keys(self):
+    def test_keys_can_be_revoked_by_their_owner_but_never_changed(self):
         _token, key = make_mcp_key(self.owner, rate_limit=5)
-        key.with_user(self.owner).rate_limit = 50
-        self.assertEqual(key.rate_limit, 50)
-        intruder = new_test_user(self.env, login='mcp_key_intruder')
-        self.assertFalse(
-            self.key_model.with_user(intruder).search([('id', '=', key.id)])
+        other = new_test_user(self.env, login='mcp_key_other')
+        commands = (
+            Command.create({'name': 'Forged', 'key_hash': 'forged'}),
+            Command.update(key.id, {'rate_limit': 0}),
         )
+        for writer in (self.owner, self.env.ref('base.user_admin')):
+            self.uid = writer.id
+            for command in commands:
+                with self.subTest(writer=writer.login, command=command):
+                    with self.assertRaises(AccessError):
+                        self.owner.with_user(writer).write({'mcp_key_ids': [command]})
+            with self.subTest(writer=writer.login), self.assertRaises(AccessError):
+                key.with_user(writer).write({'rate_limit': 0})
         with self.assertRaises(AccessError):
-            key.with_user(intruder).rate_limit = 1
-        with self.assertRaises(AccessError):
-            intruder.with_user(intruder).write(
-                {'mcp_key_ids': [Command.update(key.id, {'user_id': intruder.id})]},
-            )
-        with self.assertRaises(AccessError):
-            key.with_user(self.owner).user_id = intruder
-        self.assertEqual((key.user_id, key.rate_limit), (self.owner, 50))
+            key.with_user(other).unlink()
+        key.with_user(self.owner).unlink()
+        self.assertFalse(key.exists())

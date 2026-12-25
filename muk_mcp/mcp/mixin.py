@@ -10,6 +10,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.tools import BinaryBytes
 
+from odoo.addons.muk_mcp.tools.common import CREDENTIAL_MODELS
 from odoo.addons.muk_mcp.tools.content import make_resource_entry, normalize_mimetype
 from odoo.addons.muk_mcp.tools.parser import normalize_ids
 from odoo.addons.muk_mcp.tools.uri import parse_uri
@@ -33,7 +34,7 @@ class MCPMixin(models.AbstractModel):
     @api.model
     def _resolve_model(self, model: str) -> models.BaseModel:
         """Return the recordset for the given model name."""
-        if not model or model not in self.env:
+        if not model or model not in self.env or model in CREDENTIAL_MODELS:
             raise UserError(self.env._('Model %r not found', model))
         return self.env[model]
 

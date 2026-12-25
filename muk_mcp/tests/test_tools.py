@@ -619,20 +619,17 @@ class TestMcpTools(MCPToolCase):
             with self.subTest(name), self.assertRaises(MCPScopeDenied):
                 self.call_tool(name, arguments, scope='read')
 
-    def test_tools_revoke_keys_but_never_issue_or_change_them(self):
-        keys = self.env['muk_mcp.key'].with_user(self.user)
-        key = keys.browse(keys.generate_playground_key()['id'])
-        model = {'model': 'muk_mcp.key'}
-        for name, arguments in (
-            ('create_records', {'values': {'name': 'X', 'key_hash': 'x'}}),
-            ('update_records', {'ids': key.ids, 'values': {'rate_limit': 0}}),
-            ('call_method', {'method': 'generate_playground_key'}),
+    def test_tools_cannot_reach_the_keys(self):
+        for model, method in (
+            ('muk_mcp.key', 'generate_playground_key'),
+            ('muk_mcp.generate_key', 'action_make_key'),
+            ('muk_mcp.connect', 'action_generate_key'),
         ):
-            with self.subTest(name), self.assertRaises(AccessError):
-                self.call_tool(name, {**model, **arguments}, user=self.user)
-        self.assertEqual(keys.search([]), key)
-        self.call_tool('delete_records', {**model, 'ids': key.ids}, user=self.user)
-        self.assertFalse(key.exists())
+            with (
+                self.subTest(model),
+                self.assertRaisesRegex(UserError, 'not found'),
+            ):
+                self.call_tool('call_method', {'model': model, 'method': method})
 
     def test_call_method_targets_records_and_model_methods(self):
         category = self.env['res.partner.category'].create({'name': 'MCP Call'})

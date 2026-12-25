@@ -7,12 +7,10 @@ from typing import Any
 import psycopg2
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
 from odoo.fields import Domain
 from odoo.tools import SQL
 from odoo.tools.misc import mute_logger
 
-from odoo.addons.muk_mcp.tools.common import TOOL_RUNNING
 from odoo.addons.muk_mcp.tools.rate_limit import rate_limiter
 
 
@@ -125,13 +123,6 @@ class MCPKey(models.Model):
         """
         return Domain('user_id.active', '=', True)
 
-    def _check_no_tool_running(self) -> None:
-        """Refuse to let a running tool issue or alter the keys it is bound by."""
-        if TOOL_RUNNING.get():
-            raise AccessError(
-                self.env._('MCP keys cannot be created or changed by an MCP tool')
-            )
-
     # ----------------------------------------------------------
     # Functions
     # ----------------------------------------------------------
@@ -209,21 +200,3 @@ class MCPKey(models.Model):
             except psycopg2.Error:
                 pass
         return key
-
-    # ----------------------------------------------------------
-    # ORM
-    # ----------------------------------------------------------
-
-    @api.model_create_multi
-    def create(self, vals_list: list[dict[str, Any]]) -> MCPKey:
-        """Refuse a key issued from within a running tool."""
-        self._check_no_tool_running()
-        return super().create(vals_list)
-
-    def write(self, vals: dict[str, Any]) -> bool:
-        """Refuse a running tool, and an owner under whom the writer loses access."""
-        self._check_no_tool_running()
-        result = super().write(vals)
-        if 'user_id' in vals:
-            self.check_access('write')
-        return result

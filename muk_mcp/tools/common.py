@@ -1,5 +1,3 @@
-from contextvars import ContextVar
-
 MCP_ENDPOINT = '/api/mcp'
 
 TRANSFER_PATH = '/mcp/transfer'
@@ -8,7 +6,7 @@ TRANSFER_MINUTES = 15
 MCP_SERVER_NAME = 'odoo-mcp-server'
 MCP_SERVER_VERSION = '1.0.0'
 
-TOOL_RUNNING = ContextVar('muk_mcp_tool_running', default=False)
+CREDENTIAL_MODELS = ('muk_mcp.key', 'muk_mcp.generate_key', 'muk_mcp.connect')
 
 JSONRPC_VERSION = '2.0'
 
