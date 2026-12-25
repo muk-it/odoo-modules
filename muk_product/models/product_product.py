@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
 
@@ -68,10 +69,29 @@ class ProductProduct(models.Model):
     # Constraints
     # ----------------------------------------------------------
 
-    _unique_default_code = models.UniqueIndex(
-        '(default_code) WHERE default_code IS NOT NULL',
-        'Another entry with the same default code already exists.',
-    )
+    @api.constrains('default_code')
+    def _check_unique_default_code(self) -> None:
+        """Keep references unique among the active products of a company.
+
+        Data files of a module may repeat a reference.
+        """
+        if self.env.context.get('install_mode'):
+            return
+        for company, products in self.grouped('company_id').items():
+            codes = list(filter(None, products.mapped('default_code')))
+            domain = Domain('default_code', 'in', codes)
+            if company:
+                domain &= Domain('company_id', 'in', (False, company.id))
+            duplicates = self._read_group(
+                domain, ['default_code'], having=[('__count', '>', 1)]
+            )
+            if duplicates:
+                raise ValidationError(
+                    self.env._(
+                        'Another product already uses the internal reference: %s',
+                        ', '.join(code for (code,) in duplicates),
+                    )
+                )
 
     # ----------------------------------------------------------
     # ORM

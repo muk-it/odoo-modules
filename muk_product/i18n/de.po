@@ -79,10 +79,10 @@ msgid "All variants"
 msgstr "Alle Varianten"
 
 #. module: muk_product
-#: model:ir.model.constraint,message:muk_product.constraint_product_product_unique_default_code
-msgid "Another entry with the same default code already exists."
-msgstr ""
-"Ein weiterer Eintrag mit derselben internen Referenz existiert bereits."
+#. odoo-python
+#: code:addons/muk_product/models/product_product.py:0
+msgid "Another product already uses the internal reference: %s"
+msgstr "Ein anderes Produkt verwendet bereits die interne Referenz: %s"
 
 #. module: muk_product
 #: model_terms:ir.ui.view,arch_db:muk_product.view_product_panel_search
