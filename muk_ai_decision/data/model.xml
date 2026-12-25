@@ -30,32 +30,32 @@
 		<field name="default_decision_model_id" ref="model_laya"/>
 	</record>
 
-	<record id="model_gpt_5_6_luna_decision" model="muk_ai.model">
-		<field name="name">GPT-5.6 Luna</field>
+	<record id="model_gpt_6_luna_decision" model="muk_ai.model">
+		<field name="name">GPT-6 Luna</field>
 		<field name="provider_id" ref="muk_ai.provider_openai"/>
-		<field name="technical_name">gpt-5.6-luna</field>
+		<field name="technical_name">gpt-6-luna</field>
 		<field name="modality">decision</field>
-		<field name="input_rate">0.2</field>
-		<field name="output_rate">1.2</field>
+		<field name="input_rate">0.1</field>
+		<field name="output_rate">0.5</field>
 		<field name="currency">USD</field>
 	</record>
 
 	<record id="muk_ai.provider_openai" model="muk_ai.provider">
-		<field name="default_decision_model_id" ref="model_gpt_5_6_luna_decision"/>
+		<field name="default_decision_model_id" ref="model_gpt_6_luna_decision"/>
 	</record>
 
-	<record id="model_claude_haiku_4_5_decision" model="muk_ai.model">
-		<field name="name">Claude Haiku 4.5</field>
+	<record id="model_claude_haiku_5_5_decision" model="muk_ai.model">
+		<field name="name">Claude Haiku 5.5</field>
 		<field name="provider_id" ref="muk_ai.provider_anthropic"/>
-		<field name="technical_name">claude-haiku-4-5</field>
+		<field name="technical_name">claude-haiku-5-5</field>
 		<field name="modality">decision</field>
-		<field name="input_rate">1.0</field>
-		<field name="output_rate">5.0</field>
+		<field name="input_rate">0.1</field>
+		<field name="output_rate">0.5</field>
 		<field name="currency">USD</field>
 	</record>
 
 	<record id="muk_ai.provider_anthropic" model="muk_ai.provider">
-		<field name="default_decision_model_id" ref="model_claude_haiku_4_5_decision"/>
+		<field name="default_decision_model_id" ref="model_claude_haiku_5_5_decision"/>
 	</record>
 
 	<record id="model_gemini_3_5_flash_lite_decision" model="muk_ai.model">
