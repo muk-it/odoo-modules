@@ -21,7 +21,6 @@ class ResUsers(models.Model):
     @property
     def SELF_WRITEABLE_FIELDS(self):
         return super().SELF_WRITEABLE_FIELDS + [
-            'mcp_key_ids',
             'mcp_session_ids',
         ]
 

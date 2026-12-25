@@ -50,22 +50,26 @@ class TestMcpKey(common.TransactionCase):
             self.assertTrue(self.key._check_rate_limit())
         self.assertFalse(self.key._check_rate_limit())
 
-    def test_users_cannot_change_whom_a_key_authenticates(self):
-        user = new_test_user(self.env, login='mcp_key_user', groups='base.group_user')
-        own_key = self.key_model.create({
+    def test_keys_can_be_revoked_by_their_owner_but_never_changed(self):
+        owner = new_test_user(self.env, login='mcp_owner', groups='base.group_user')
+        other = new_test_user(self.env, login='mcp_other', groups='base.group_user')
+        key = self.key_model.create({
             'name': 'Own Key',
-            'user_id': user.id,
+            'user_id': owner.id,
             'key_hash': self.key_model._hash_key('own-token'),
         })
-        self.uid = user.id
-        attempts = [
-            (own_key, {'user_id': self.key.user_id.id}),
-            (self.key, {'user_id': user.id}),
-            (self.key, {'key_hash': own_key.key_hash}),
-        ]
-        for key, values in attempts:
-            with self.subTest(values=values), self.assertRaises(AccessError):
-                self.env.user.write({'mcp_key_ids': [Command.update(key.id, values)]})
+        commands = (
+            Command.create({'name': 'Forged', 'key_hash': 'forged'}),
+            Command.update(key.id, {'rate_limit': 0}),
+        )
+        for writer in (owner, self.env.ref('base.user_admin')):
+            for command in commands:
+                with self.subTest(writer=writer.login, command=command):
+                    with self.assertRaises(AccessError):
+                        owner.with_user(writer).write({'mcp_key_ids': [command]})
+            with self.subTest(writer=writer.login), self.assertRaises(AccessError):
+                key.with_user(writer).write({'rate_limit': 0})
         with self.assertRaises(AccessError):
-            own_key.with_user(user).write({'user_id': self.key.user_id.id})
-        self.assertEqual(own_key.sudo().user_id, user)
+            key.with_user(other).unlink()
+        key.with_user(owner).unlink()
+        self.assertFalse(key.exists())
