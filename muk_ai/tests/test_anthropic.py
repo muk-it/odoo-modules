@@ -14,6 +14,7 @@ from odoo.addons.muk_ai.providers.anthropic import AnthropicProvider
 from odoo.addons.muk_ai.tests.common import AITestCommon
 
 ADAPTIVE = {'type': 'adaptive', 'display': 'summarized'}
+BOUND = {**ADAPTIVE, 'block_binding': {'prefix_mismatch_behavior': 'drop_block'}}
 
 
 class TestAiAnthropicProvider(AITestCommon):
@@ -91,21 +92,24 @@ class TestAiAnthropicProvider(AITestCommon):
     # ----------------------------------------------------------
 
     def test_thinking_models_think_adaptively_at_the_catalogued_effort(self):
-        for model, effort, sent in (
-            ('claude-opus-4-8', 'low', 'low'),
-            ('claude-opus-4-8', None, 'medium'),
-            ('claude-opus-4-8', 'minimal', 'low'),
-            ('claude-opus-4-8', 'xhigh', 'xhigh'),
-            ('claude-sonnet-4-6', 'high', 'high'),
-            ('claude-fable-5', 'low', 'low'),
-            ('claude-sonnet-5', 'low', 'low'),
-            ('claude-haiku-5-5', 'xhigh', 'xhigh'),
+        for model, effort, sent, thinking in (
+            ('claude-opus-4-8', 'low', 'low', ADAPTIVE),
+            ('claude-opus-4-8', None, 'medium', ADAPTIVE),
+            ('claude-opus-4-8', 'minimal', 'low', ADAPTIVE),
+            ('claude-opus-4-8', 'xhigh', 'xhigh', ADAPTIVE),
+            ('claude-sonnet-4-6', 'high', 'high', ADAPTIVE),
+            ('claude-fable-5', 'low', 'low', ADAPTIVE),
+            ('claude-sonnet-5', 'low', 'low', ADAPTIVE),
+            ('claude-fable-5-2', 'low', 'low', BOUND),
+            ('claude-opus-5-6', 'low', 'low', BOUND),
+            ('claude-sonnet-5-6', 'low', 'low', BOUND),
+            ('claude-haiku-5-5', 'xhigh', 'xhigh', BOUND),
         ):
             with self.subTest(model=model, effort=effort):
                 body = self._capture_request_body(model, effort)
                 self.assertEqual(
                     (body['thinking'], body['output_config']),
-                    (ADAPTIVE, {'effort': sent}),
+                    (thinking, {'effort': sent}),
                 )
 
     def test_effort_and_a_response_schema_reach_the_models_that_take_them(self):
