@@ -14,6 +14,7 @@ from odoo.addons.muk_ai.providers.anthropic import AnthropicProvider
 from odoo.addons.muk_ai.tests.common import AITestCommon
 
 ADAPTIVE = {'type': 'adaptive', 'display': 'summarized'}
+BOUND = {**ADAPTIVE, 'block_binding': {'prefix_mismatch_behavior': 'drop_block'}}
 
 
 class TestAiAnthropicProvider(AITestCommon):
@@ -132,10 +133,17 @@ class TestAiAnthropicProvider(AITestCommon):
         body = self._capture_request_body('claude-opus-4-8', 'xhigh')
         self.assertEqual(body['output_config'], {'effort': 'xhigh'})
 
-    def test_fable_sonnet_5_and_haiku_5_use_adaptive_thinking(self):
-        for model in ('claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5-5'):
+    def test_claude_5_thinks_adaptively_and_drops_thinking_bound_to_old_history(self):
+        for model, thinking in (
+            ('claude-fable-5', ADAPTIVE),
+            ('claude-sonnet-5', ADAPTIVE),
+            ('claude-fable-5-2', BOUND),
+            ('claude-opus-5-6', BOUND),
+            ('claude-sonnet-5-6', BOUND),
+            ('claude-haiku-5-5', BOUND),
+        ):
             body = self._capture_request_body(model, 'low')
-            self.assertEqual(body['thinking'], ADAPTIVE)
+            self.assertEqual(body['thinking'], thinking)
             self.assertEqual(body['output_config'], {'effort': 'low'})
 
     @mute_logger('odoo.addons.muk_ai.providers.base')

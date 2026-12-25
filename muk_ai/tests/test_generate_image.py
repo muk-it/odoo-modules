@@ -246,7 +246,7 @@ class TestGenerateImageTool(ImageCase):
         self.assertIn('No image model is available', str(caught.exception))
 
     def test_the_agent_pick_renders_on_its_own_provider(self):
-        gemini_image = self.env.ref('muk_ai.model_gemini_3_1_flash_image')
+        gemini_image = self.env.ref('muk_ai.model_gemini_nano_banana_3')
         agent = self.env['muk_ai.agent'].create(
             {
                 'name': 'Mixed',
@@ -490,7 +490,7 @@ class TestImageModelResolution(ToolCatalogMixin, ImageCase):
     def setUp(self) -> None:
         super().setUp()
         self._clear_default_models('image')
-        self.gemini_image = self.env.ref('muk_ai.model_gemini_3_1_flash_image')
+        self.gemini_image = self.env.ref('muk_ai.model_gemini_nano_banana_3')
         self.provider.default_image_model_id = self.image
         self.provider_google.write(
             {

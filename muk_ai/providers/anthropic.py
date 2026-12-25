@@ -10,6 +10,7 @@ from odoo.exceptions import UserError
 from odoo.addons.muk_ai.providers.base import ProviderBase
 
 ANTHROPIC_VERSION = '2023-06-01'
+ANTHROPIC_BETA = 'thinking-binding-controls-2026-08-01'
 WEB_SEARCH_TOOL_TYPE = 'web_search_20250305'
 CODE_EXECUTION_TOOL_TYPE = 'code_execution_20250825'
 
@@ -21,6 +22,15 @@ THINKING_MODEL_TOKENS = (
     'sonnet-4',
     'haiku-5',
 )
+BOUND_THINKING_MODEL_TOKENS = (
+    'fable-5-1',
+    'fable-5-2',
+    'opus-5-5',
+    'opus-5-6',
+    'sonnet-5-5',
+    'sonnet-5-6',
+    'haiku-5-5',
+)
 THINKING_BLOCK_TYPES = ('thinking', 'redacted_thinking')
 
 CACHE_CONTROL = {'type': 'ephemeral'}
@@ -31,7 +41,7 @@ class AnthropicProvider(ProviderBase):
 
     name = 'anthropic'
     label = 'Anthropic'
-    default_model = 'claude-sonnet-5-5'
+    default_model = 'claude-sonnet-5-6'
     default_url = 'https://api.anthropic.com/v1'
 
     supports_web_search = True
@@ -49,6 +59,7 @@ class AnthropicProvider(ProviderBase):
         return {
             'x-api-key': self.api_key,
             'anthropic-version': ANTHROPIC_VERSION,
+            'anthropic-beta': ANTHROPIC_BETA,
             'Content-Type': 'application/json',
         }
 
@@ -79,6 +90,10 @@ class AnthropicProvider(ProviderBase):
         output = {}
         if self._supports_thinking(model):
             body['thinking'] = {'type': 'adaptive', 'display': 'summarized'}
+            if any(token in model for token in BOUND_THINKING_MODEL_TOKENS):
+                body['thinking']['block_binding'] = {
+                    'prefix_mismatch_behavior': 'drop_block'
+                }
             if effort := (extra or {}).get('reasoning_effort'):
                 output['effort'] = 'low' if effort == 'minimal' else effort
         if text_schema and caching:

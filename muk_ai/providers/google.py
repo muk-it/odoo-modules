@@ -34,7 +34,7 @@ class GoogleProvider(ProviderBase):
 
     name = 'google'
     label = 'Google'
-    default_model = 'gemini-4-hydrogen'
+    default_model = 'gemini-helium'
     default_url = 'https://generativelanguage.googleapis.com/v1beta'
 
     supports_web_search = True

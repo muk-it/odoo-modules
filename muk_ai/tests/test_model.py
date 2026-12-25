@@ -106,3 +106,25 @@ class TestAiModel(AITestCommon):
         with mute_logger('odoo.sql_db'), self.assertRaises(Exception):
             with self.env.cr.savepoint():
                 self._make_model('shared', provider=self.provider)
+
+    def test_a_shipped_model_adopts_the_one_added_by_hand(self):
+        mine = self._make_model('by-hand')
+        shipped = self.env['muk_ai.model']._load_records(
+            [
+                {
+                    'xml_id': 'muk_ai.model_by_hand',
+                    'noupdate': True,
+                    'values': {
+                        'name': 'Shipped',
+                        'provider_id': self.provider.id,
+                        'technical_name': 'by-hand',
+                        'context_window': 1000,
+                        'input_rate': 9.0,
+                    },
+                }
+            ],
+            update=True,
+        )
+        self.assertEqual(shipped, mine)
+        self.assertEqual(self.env.ref('muk_ai.model_by_hand'), mine)
+        self.assertNotEqual(mine.name, 'Shipped')
