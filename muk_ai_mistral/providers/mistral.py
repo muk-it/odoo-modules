@@ -22,6 +22,7 @@ PROTECTED_TOOL_NAMES = frozenset(
 )
 TOOL_NAME_PREFIX = 'muk_ai_'
 CONNECTOR_MODEL_PREFIXES = (
+    'mistral-5',
     'mistral-large',
     'mistral-small',
     'zai-glm-5-3-flash',
@@ -63,8 +64,8 @@ class MistralProvider(ProviderBase):
     def serves_builtin_tools(self, model: str) -> bool:
         """Return whether the model runs the Mistral built-in connectors.
 
-        Mistral serves them on Large, Small, GLM 5.3 Flash and DeepSeek V4.1
-        Flash; every other model rejects a request that declares one.
+        Mistral serves them on Mistral 5, Large, Small, GLM 5.3 Flash and
+        DeepSeek V4.1 Flash; every other model rejects a request that declares one.
         """
         return model.startswith(CONNECTOR_MODEL_PREFIXES)
 

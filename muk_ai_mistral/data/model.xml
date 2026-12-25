@@ -17,6 +17,30 @@
 		<field name="currency">USD</field>
 	</record>
 
+	<record id="model_mistral_5_flash" model="muk_ai.model">
+		<field name="name">Mistral 5 Flash</field>
+		<field name="provider_id" ref="provider_mistral"/>
+		<field name="technical_name">mistral-5-flash</field>
+		<field name="context_window">1048576</field>
+		<field name="notes">Public preview.</field>
+		<field name="input_rate">0.21</field>
+		<field name="output_rate">0.6</field>
+		<field name="cache_read_rate">0.025</field>
+		<field name="currency">USD</field>
+	</record>
+
+	<record id="model_mistral_5_nano" model="muk_ai.model">
+		<field name="name">Mistral 5 Nano</field>
+		<field name="provider_id" ref="provider_mistral"/>
+		<field name="technical_name">mistral-5-nano</field>
+		<field name="context_window">1048576</field>
+		<field name="notes">Public preview.</field>
+		<field name="input_rate">0.105</field>
+		<field name="output_rate">0.3</field>
+		<field name="cache_read_rate">0.0125</field>
+		<field name="currency">USD</field>
+	</record>
+
 	<record id="model_mistral_small" model="muk_ai.model">
 		<field name="name">Mistral Small 4</field>
 		<field name="provider_id" ref="provider_mistral"/>
@@ -57,13 +81,15 @@
 		<field name="currency">USD</field>
 	</record>
 
-	<record id="model_codestral" model="muk_ai.model">
-		<field name="name">Codestral</field>
+	<record id="model_zai_glm_5_4" model="muk_ai.model">
+		<field name="name">Z.ai GLM 5.4</field>
 		<field name="provider_id" ref="provider_mistral"/>
-		<field name="technical_name">codestral-latest</field>
-		<field name="context_window">131072</field>
-		<field name="input_rate">0.3</field>
-		<field name="output_rate">0.9</field>
+		<field name="technical_name">zai-glm-5-4</field>
+		<field name="context_window">1048576</field>
+		<field name="notes">Third-party open model from Z.ai, served by Mistral on the same infrastructure and under the same regional controls as Mistral's own models. The Mistral built-in connectors (web search, code interpreter, image generation) are not available.</field>
+		<field name="input_rate">1.4</field>
+		<field name="output_rate">4.4</field>
+		<field name="cache_read_rate">0.18</field>
 		<field name="currency">USD</field>
 	</record>
 
