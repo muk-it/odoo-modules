@@ -9,6 +9,7 @@ from odoo.http import request
 from odoo.tools.mimetypes import guess_mimetype
 
 from odoo.addons.muk_mcp.core.tool import mcp_tool
+from odoo.addons.muk_mcp.tools.common import CREDENTIAL_MODELS
 from odoo.addons.muk_mcp.tools.content import normalize_mimetype
 from odoo.addons.muk_mcp.tools.uri import attachment_uri, parse_uri
 
@@ -40,7 +41,7 @@ class MCPMixin(models.AbstractModel):
         return value
 
     def _resolve_model(self, model):
-        if not model or model not in self.env:
+        if not model or model not in self.env or model in CREDENTIAL_MODELS:
             raise UserError(_("Model %r not found", model))
         return self.env[model]
 
