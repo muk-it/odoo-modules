@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import runpy
 from contextlib import closing
+from pathlib import Path
 from unittest.mock import patch
 
 from odoo import models
 from odoo.tools.safe_eval import safe_eval
 
+from odoo.addons import muk_ai
 from odoo.addons.muk_ai.tests.common import (
     AITestCommon,
     PNG_1x1,
@@ -396,24 +399,24 @@ class TestModelResolution(AITestCommon):
                 found = self.env['muk_ai.model'].search(domain)
                 self.assertEqual(found & (offered | hidden), offered)
 
-    def test_a_shipped_model_adopts_the_one_added_by_hand(self):
-        mine = self._catalog(self.provider, 'by-hand')
-        shipped = self.env['muk_ai.model']._load_records(
+    def test_the_upgrade_links_a_model_added_by_hand(self):
+        self.env['ir.model.data'].search(
+            [('module', '=', 'muk_ai'), ('name', '=', 'model_claude_sonnet_5_6')]
+        ).unlink()
+        mine = self.env['muk_ai.model'].search(
             [
-                {
-                    'xml_id': 'muk_ai.model_by_hand',
-                    'noupdate': True,
-                    'values': {
-                        'name': 'Shipped',
-                        'provider_id': self.provider.id,
-                        'technical_name': 'by-hand',
-                        'context_window': 1000,
-                        'input_rate': 9.0,
-                    },
-                }
-            ],
-            update=True,
+                ('provider_id', '=', self.env.ref('muk_ai.provider_anthropic').id),
+                ('technical_name', '=', 'claude-sonnet-5-6'),
+                ('modality', '=', 'chat'),
+            ]
         )
-        self.assertEqual(shipped, mine)
-        self.assertEqual(self.env.ref('muk_ai.model_by_hand'), mine)
-        self.assertNotEqual(mine.name, 'Shipped')
+        kept = self.env.ref('muk_ai.model_claude_opus_5_6')
+        path = (
+            Path(muk_ai.__file__).parent
+            / 'migrations'
+            / '20.0.1.29.21'
+            / 'pre-migrate.py'
+        )
+        runpy.run_path(str(path))['migrate'](self.env.cr, '20.0.1.29.21')
+        self.assertEqual(self.env.ref('muk_ai.model_claude_sonnet_5_6'), mine)
+        self.assertEqual(self.env.ref('muk_ai.model_claude_opus_5_6'), kept)

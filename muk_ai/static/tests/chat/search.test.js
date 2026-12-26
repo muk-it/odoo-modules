@@ -47,6 +47,7 @@ async function openSearch() {
     await contains('button[title="Search this chat"]').click();
 }
 
+test.tags('desktop');
 test('the search counts and highlights the matches, Enter and Shift+Enter walk them', async () => {
     await openSearch();
     expect('.mk_search_bar input').toBeFocused();
@@ -72,6 +73,7 @@ test('the search counts and highlights the matches, Enter and Shift+Enter walk t
     );
 });
 
+test.tags('desktop');
 test('a message arriving while searching is counted, closing the search clears the highlights', async () => {
     await openSearch();
     await contains('.mk_search_bar input').edit('report', { confirm: false });
