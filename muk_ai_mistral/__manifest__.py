@@ -12,7 +12,7 @@
         muk_ai providers use, and image generation as a catalogued
         image model any agent can pick.
     """,
-    'version': '17.0.1.2.8',
+    'version': '17.0.1.2.9',
     'category': 'Productivity',
     'license': 'LGPL-3',
     'author': 'MuK IT',
