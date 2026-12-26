@@ -199,7 +199,17 @@ class TestConfirmation(MCPHttpCase):
     def test_nothing_else_asks(self):
         read = {'model': 'res.partner', 'ids': [self.partner.id], 'fields': ['name']}
         tag = {'model': 'res.partner.category', 'values': {'name': 'Plain'}}
-        for name, arguments in (('read_records', read), ('create_records', tag)):
+        method = {
+            'model': 'res.partner',
+            'method': 'read',
+            'ids': [self.partner.id],
+            'args': '[["name"]]',
+        }
+        for name, arguments in (
+            ('read_records', read),
+            ('call_method', method),
+            ('create_records', tag),
+        ):
             with self.subTest(name):
                 result = self.call(name, arguments, capabilities={}).json()['result']
                 self.assertEqual(result['resultType'], 'complete')

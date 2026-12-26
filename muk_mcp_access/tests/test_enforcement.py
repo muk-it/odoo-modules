@@ -350,6 +350,19 @@ class TestMCPAccessEnforcement(common.TransactionCase):
         metadata = self._call_tool('call_method', {**call, 'method': 'get_metadata'})
         self.assertEqual(metadata[0]['id'], partner.id)
 
+    def test_a_read_only_model_runs_only_methods_that_cannot_write(self):
+        partner = self._new_partner('MCP_TARGET')
+        partner.country_id = self.env.ref('base.at')
+        self._allow('res.partner')
+        call = {'model': 'res.partner', 'ids': partner.ids}
+        specification = {'name': {}, 'country_id': {'fields': {'code': {}}}}
+        read = {**call, 'method': 'web_read', 'args': [specification]}
+        row = self._call_tool('call_method', read)[0]
+        self.assertEqual(row['name'], 'MCP_TARGET')
+        self.assertNotIn('code', row['country_id'])
+        with self.assertRaises(AccessError):
+            self._call_tool('call_method', {**call, 'method': 'unlink'})
+
     def test_nested_fields_follow_the_read_permission(self):
         self._allow('res.partner', write=True)
         country = self.env.ref('base.at')

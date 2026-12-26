@@ -84,7 +84,9 @@ grouped by or exported.
 ``call_method`` runs any public method of a model that allows write
 access, with the same checks on its arguments. A few generic methods that
 name records or fields of other models in a format of their own, such as
-``load`` and ``export_data``, are refused.
+``load`` and ``export_data``, are refused. On a model that allows only
+reading, it runs the methods Odoo marks as read-only, in a transaction that
+cannot write.
 
 The check respects the tool's category: read tools check
 ``allow_read``, write tools check ``allow_write``. This layering
