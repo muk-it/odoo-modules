@@ -224,3 +224,209 @@ class TestMCPAccessEnforcement(TransactionCase):
         ):
             with self.subTest(tool=name), self.assertRaises(UserError):
                 self.tool_model._call(name, arguments, self.env)
+
+    def test_a_call_cannot_reach_an_unlisted_model(self):
+        self._allow('res.partner', write=True)
+        closed = [['code', '=', 'AT']]
+        nested = [['country_id.code', '=', 'AT']]
+        defaults = {'default_category_id': [[0, 0, {'name': 'MCP_X'}]]}
+        colors = {'field': 'country_id.code', 'colors': {'AT': 'success'}}
+        calls = (
+            ('search_count', {'domain': [['country_id', 'any', closed]]}),
+            ('search_count', {'domain': [['parent_id', 'not any', nested]]}),
+            ('read_group', {'groupby': ['country_id.code']}),
+            ('create_records', {'values': {'name': 'MCP_X'}, 'context': defaults}),
+            ('call_method', {'method': 'search_count', 'args': [nested]}),
+            ('call_method', {'method': 'search_read', 'kwargs': {'domain': nested}}),
+            ('call_method', {'method': 'name_search', 'kwargs': {'domain': nested}}),
+            (
+                'call_method',
+                {
+                    'method': 'load',
+                    'args': [['name', 'category_id/name'], [['MCP_X', 'MCP_X']]],
+                },
+            ),
+            (
+                'call_method',
+                {
+                    'method': 'create',
+                    'args': '[{"name": "MCP_X", "category_id": [(0, 0, {"name": "X"})]}]',
+                },
+            ),
+            (
+                'call_method',
+                {
+                    'method': 'create',
+                    'args': [{'name': 'MCP_X'}],
+                    'kwargs': {'context': defaults},
+                },
+            ),
+            (
+                'call_method',
+                {
+                    'method': 'search_panel_select_range',
+                    'args': ['parent_id'],
+                    'kwargs': {'comodel_domain': nested},
+                },
+            ),
+            (
+                'call_method',
+                {
+                    'method': 'formatted_read_group',
+                    'args': [[]],
+                    'kwargs': {'groupby': ['country_id.code']},
+                },
+            ),
+            (
+                'call_method',
+                {
+                    'method': 'formatted_read_grouping_sets',
+                    'args': [[]],
+                    'kwargs': {'grouping_sets': [['country_id.code']]},
+                },
+            ),
+            (
+                'call_method',
+                {
+                    'method': 'read_progress_bar',
+                    'args': [[]],
+                    'kwargs': {'group_by': 'name', 'progress_bar': colors},
+                },
+            ),
+        )
+        for name, arguments in calls:
+            with self.subTest(tool=name, **arguments), self.assertRaises(AccessError):
+                self._call_tool(name, {'model': 'res.partner', **arguments})
+
+    def test_a_method_of_all_models_is_limited_only_by_an_allowlist(self):
+        partner = self._new_partner('MCP_TARGET')
+        arguments = {'model': 'res.partner', 'ids': [partner.id]}
+        export = {**arguments, 'method': 'export_data', 'args': [['name']]}
+        post = {**arguments, 'method': 'message_post', 'kwargs': {'body': 'MCP_POST'}}
+        self.assertTrue(self._call_tool('call_method', export))
+        self._allow('res.partner', write=True)
+        with self.assertRaises(AccessError):
+            self._call_tool('call_method', export)
+        self.mixin._mcp_call_method(**post)
+        self.assertIn('MCP_POST', partner.message_ids[0].body)
+
+    def test_nested_fields_follow_the_read_permission(self):
+        self._allow('res.partner', write=True)
+        country = self.env.ref('base.at')
+        partner = self._new_partner('MCP_TARGET')
+        partner.country_id = country
+        name = {'id': country.id, 'display_name': country.display_name}
+        specification = {'country_id': {'fields': {'display_name': {}, 'code': {}}}}
+        arguments = {'model': 'res.partner', 'method': 'web_read', 'ids': [partner.id]}
+        arguments['kwargs'] = {'specification': specification}
+        self.assertEqual(
+            self._call_tool('call_method', arguments)[0]['country_id'], name
+        )
+        self._allow('res.country')
+        self.assertEqual(
+            self._call_tool('call_method', arguments)[0]['country_id'],
+            {**name, 'code': 'AT'},
+        )
+        domain = [['country_id', 'any', [['code', '=', 'AT']]], ['id', '=', partner.id]]
+        self.assertEqual(
+            self._call_tool('search_count', {'model': 'res.partner', 'domain': domain}),
+            {'count': 1},
+        )
+
+    def test_a_command_cannot_change_a_record_outside_the_domain(self):
+        self._allow('res.partner', write=True)
+        self.access_model.search([]).domain = "[('name', '!=', 'MCP_HIDDEN')]"
+        partner = self._new_partner('MCP_TARGET')
+        child = self._new_partner('MCP_HIDDEN')
+        child.parent_id = partner
+        values = {'child_ids': [[1, child.id, {'function': 'changed'}]]}
+        with self.assertRaises(AccessError):
+            self._call_tool(
+                'update_records',
+                {'model': 'res.partner', 'ids': partner.ids, 'values': values},
+            )
+
+    def test_a_related_record_outside_its_domain_stays_hidden(self):
+        self._allow('res.partner', write=True)
+        self._allow('res.country')
+        entry = self.access_model.search([('model_name', '=', 'res.country')])
+        parent = self._new_partner('MCP_PARENT')
+        self.env['res.partner'].create(
+            [
+                {
+                    'name': f'MCP_{code}',
+                    'type': 'other',
+                    'parent_id': parent.id,
+                    'country_id': self.env.ref(f'base.{code.lower()}').id,
+                }
+                for code in ('AT', 'DE')
+            ]
+        )
+        inner = [['name', 'like', 'MCP_']]
+        path = 'country_id.code'
+        conditions = (
+            [path, '=', 'DE'],
+            ['child_ids.country_id.code', '=', 'DE'],
+            ['country_id', 'any', [['code', '=', 'DE']]],
+        )
+        calls = (
+            ('export_records', {'fields': ['country_id/code']}),
+            ('export_records', {'fields': ['child_ids/country_id/code']}),
+            ('read_group', {'groupby': [path]}),
+        )
+        for hidden in (False, True):
+            entry.domain = "[('code', '=', 'AT')]" if hidden else False
+            for condition in conditions:
+                with self.subTest(condition=condition, hidden=hidden):
+                    result = self._call_tool(
+                        'search_count',
+                        {'model': 'res.partner', 'domain': [*inner, condition]},
+                    )
+                    self.assertEqual(bool(result['count']), not hidden)
+            for name, arguments in calls:
+                call = {'model': 'res.partner', 'domain': inner, **arguments}
+                with self.subTest(tool=name, hidden=hidden, **arguments):
+                    if hidden:
+                        with self.assertRaises(AccessError):
+                            self._call_tool(name, call)
+                    else:
+                        self.assertTrue(self._call_tool(name, call))
+        visible = {'model': 'res.partner', 'domain': [['name', '=', 'MCP_AT']]}
+        for name, arguments in (calls[0], *calls[2:]):
+            with self.subTest(tool=name, visible=True, **arguments):
+                self.assertTrue(self._call_tool(name, {**visible, **arguments}))
+
+    def test_nested_fields_of_a_hidden_record_are_reduced_to_its_name(self):
+        self._allow('res.partner', write=True)
+        self._allow('res.country')
+        entry = self.access_model.search([('model_name', '=', 'res.country')])
+        entry.domain = "[('code', '=', 'AT')]"
+        partner = self._new_partner('MCP_TARGET')
+        fields = {'country_id': {'fields': {'display_name': {}, 'code': {}}}}
+        lines = {'child_ids': {'fields': fields}}
+        for xmlid, visible in (('base.at', True), ('base.de', False)):
+            country = self.env.ref(xmlid)
+            name = {'id': country.id, 'display_name': country.display_name}
+            expected = {**name, 'code': country.code} if visible else name
+            values = {'country_id': country.id}
+            child = self._new_partner('MCP_CHILD')
+            child.write({**values, 'parent_id': partner.id})
+            domain = [['id', '=', child.id]]
+            cases = (
+                ('web_save', child, [values, fields], lambda r: r[0]),
+                ('web_read', child, [fields], lambda r: r[0]),
+                ('web_read', partner, [lines], lambda r: r[0]['child_ids'][0]),
+                ('web_search_read', None, [domain, fields], lambda r: r['records'][0]),
+                ('onchange', child, [values, ['country_id'], fields], None),
+            )
+            for method, record, args, row in cases:
+                call = {'model': 'res.partner', 'method': method, 'args': args}
+                if record:
+                    call['ids'] = record.ids
+                with self.subTest(method=method, args=args, visible=visible):
+                    result = self._call_tool('call_method', call)
+                    if row:
+                        self.assertEqual(row(result)['country_id'], expected)
+                    elif not visible:
+                        self.assertNotIn(f'"{country.code}"', json.dumps(result))
+            child.unlink()

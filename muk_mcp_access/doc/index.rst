@@ -70,6 +70,14 @@ Once the allowlist holds an entry, every MCP call is checked against it:
   a tool receives. A model-level ``call_method`` gets the domain merged into
   its ``domain`` argument, and a call that returns a record outside it is
   rolled back.
+- Field paths in domains, groups and exports, and the fields and
+  records a write reaches through a relation, are checked against the related
+  model and its record domain as well. A related record outside that domain
+  matches no search, comes back with its name only, and cannot be grouped by or
+  exported.
+- ``call_method`` runs the methods of a model, such as ``action_confirm``. Of
+  the methods every model has, only the common ones to read and write records
+  are available; ``load`` and ``export_data`` for example are refused.
 - ``odoo://`` resources are checked against the model and the record they
   belong to. Attachments linked to no record stay readable.
 
