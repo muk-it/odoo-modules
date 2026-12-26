@@ -149,8 +149,7 @@ class Router(models.TransientModel):
             if new
             else self.env[self.model].browse(self.res_id)
         )
-        for record in [*records, target]:
-            record.check_access('write')
+        target.check_access('write')
         target._mail_route_receive(
             self.message_ids,
             internal=self.notify and self.set_is_internal,

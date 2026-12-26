@@ -3,7 +3,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from odoo import fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -196,6 +196,48 @@ class TestRouter(MailCommon):
         self.assertEqual(msg.res_id, self.partner_target.id)
         self.assertTrue(msg.is_internal)
         self.assertEqual(msg.notification_ids.res_partner_id, notified | follower)
+
+    def test_moving_needs_write_access_and_leaves_channels_alone(self):
+        config = self.env['muk_mail_route.configuration'].create(
+            {
+                'name': 'Create Channel',
+                'model_id': self.env['ir.model']._get_id('discuss.channel'),
+                'route_type': 'new',
+                'code': "values = {'name': 'Moved'}",
+            }
+        )
+        user = new_test_user(
+            self.env,
+            'route_mover',
+            groups='base.group_user,muk_mail_route.group_mail_route_user',
+        )
+        channel = self.env['discuss.channel'].create({'name': 'Source'})
+        for source, allowed in (
+            (self.container, True),
+            (self.partner_target, False),
+            (channel, False),
+        ):
+            for single in (False, True):
+                with self.subTest(source=source._name, single=single):
+                    msg = source.message_post(body='Test', message_type='comment')
+                    wizard = (
+                        self.env['muk_mail_route.router']
+                        .with_user(user)
+                        .with_context(mail_route_single_record=single)
+                        .create(
+                            {
+                                'configuration_id': config.id,
+                                'message_ids': [fields.Command.set(msg.ids)],
+                            }
+                        )
+                    )
+                    if allowed:
+                        wizard.action_route()
+                        self.assertEqual(msg.model, 'discuss.channel')
+                        continue
+                    with self.assertRaises(UserError):
+                        wizard.action_route()
+                    self.assertEqual((msg.model, msg.res_id), (source._name, source.id))
 
     def test_route_existing_without_notify_keeps_the_message_public(self):
         config = self.env['muk_mail_route.configuration'].create(
