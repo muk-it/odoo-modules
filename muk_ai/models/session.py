@@ -1574,7 +1574,10 @@ class AISession(models.Model):
                     build_tool_call_output(
                         call_id,
                         {
-                            'error': 'interrupted',
+                            'error': (
+                                'interrupted: the call may have taken effect, '
+                                'check before repeating it'
+                            ),
                             'reason': reason,
                         },
                     )
@@ -1726,10 +1729,8 @@ class AISession(models.Model):
 
     def _recover_if_stuck(self, idle_seconds: int = WORKER_STALE_THRESHOLD) -> bool:
         """Mark a stalled running session as errored when idle too long."""
-        if self.state in ('running', 'compacting') and (
-            reference := self.claimed_at or self.write_date
-        ):
-            idle = (fields.Datetime.now() - reference).total_seconds()
+        if self.state in ('running', 'compacting') and self.claimed_at:
+            idle = (fields.Datetime.now() - self.claimed_at).total_seconds()
             if idle >= idle_seconds and self._try_session_xact_lock(self.id):
                 self._close_orphan_tool_calls('previous turn timed out')
                 self.write(
@@ -4621,7 +4622,7 @@ class AISession(models.Model):
         if not self.conversation:
             raise UserError(_('Nothing to compact yet — the conversation is empty.'))
         self._begin_compact_progress(auto=False)
-        self.write({'state': 'compacting', 'error_message': False})
+        self.write({'state': 'compacting', 'error_message': False, 'claimed_at': False})
         self._publish_event('state', {'state': 'compacting'})
         self._trigger_worker()
         return self.get_snapshot()
@@ -5376,8 +5377,6 @@ class AISession(models.Model):
                 ('id', 'not in', skip_ids or []),
                 ('state', 'in', ('running', 'compacting')),
                 ('write_date', '<', threshold),
-                '|',
-                ('claimed_at', '=', False),
                 ('claimed_at', '<', threshold),
             ]
         )
