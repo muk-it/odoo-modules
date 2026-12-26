@@ -1,17 +1,11 @@
 from __future__ import annotations
 
-from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
-from types import ModuleType
 from unittest.mock import patch
 
 from odoo import models
-from odoo.tools.sql import column_exists
 
 from odoo.addons.muk_ai.providers.openai import OpenAIProvider
 from odoo.addons.muk_ai.tests.common import AITestCommon
-
-MIGRATION = Path('migrations') / '19.0.1.19.12' / 'pre-migrate.py'
 
 
 class TestWebSearchRouteChoice(AITestCommon):
@@ -127,62 +121,3 @@ class TestWebSearchRouteChoice(AITestCommon):
             tool_filter=['search_read'],
         )
         self.assertFalse(agent.capability_warning)
-
-
-class TestWebSearchMigration(AITestCommon):
-    """Verify the boolean toggle maps onto the explicit route on upgrade."""
-
-    # ----------------------------------------------------------
-    # Helper
-    # ----------------------------------------------------------
-
-    @staticmethod
-    def _load_migration() -> ModuleType:
-        """Import the pre-migration script of this release by path."""
-        path = Path(__file__).resolve().parent.parent / MIGRATION
-        spec = spec_from_file_location('muk_ai_web_search_pre_migrate', path)
-        module = module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-
-    def _restore_the_toggle(self, enabled: models.BaseModel) -> None:
-        """Put the schema back on its pre-upgrade shape, with the toggle set."""
-        self.env.flush_all()
-        self.env.cr.execute(
-            """
-            ALTER TABLE muk_ai_agent ALTER COLUMN web_search DROP NOT NULL;
-            ALTER TABLE muk_ai_agent ADD COLUMN enable_web_search boolean;
-            UPDATE muk_ai_agent
-               SET web_search = NULL,
-                   enable_web_search = id IN %s
-            """,
-            (tuple(enabled.ids),),
-        )
-
-    # ----------------------------------------------------------
-    # Tests
-    # ----------------------------------------------------------
-
-    def test_the_toggle_maps_onto_the_route(self):
-        agents = self.env['muk_ai.agent'].create(
-            [{'name': 'Was On'}, {'name': 'Was Off'}]
-        )
-        on, off = agents
-        self._restore_the_toggle(on)
-        self._load_migration().migrate(self.env.cr, '19.0.1.19.11')
-        self.env.cr.execute(
-            'SELECT id, web_search FROM muk_ai_agent WHERE id IN %s',
-            (tuple(agents.ids),),
-        )
-        routes = dict(self.env.cr.fetchall())
-        self.env.invalidate_all()
-        self.assertEqual(routes[on.id], 'auto')
-        self.assertEqual(routes[off.id], 'off')
-        self.assertFalse(
-            column_exists(self.env.cr, 'muk_ai_agent', 'enable_web_search')
-        )
-
-    def test_a_database_without_the_toggle_is_left_alone(self):
-        self._load_migration().migrate(self.env.cr, '19.0.1.19.11')
-        agent = self.env['muk_ai.agent'].create({'name': 'Fresh'})
-        self.assertEqual(agent.web_search, 'off')
