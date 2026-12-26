@@ -1,3 +1,8 @@
+`1.3.0`
+-------
+
+- Read-Only Methods for Read-Only Models
+
 `1.2.0`
 -------
 
