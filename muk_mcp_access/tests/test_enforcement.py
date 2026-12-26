@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from unittest.mock import patch
 
 from odoo import models
 from odoo.exceptions import AccessError, UserError
@@ -352,6 +353,25 @@ class TestMCPAccessEnforcement(TransactionCase):
             self._call_tool('search_count', {'model': 'res.partner', 'domain': domain}),
             {'count': 1},
         )
+
+    def test_a_method_cannot_name_a_record_outside_the_domain(self):
+        self._allow('res.partner', write=True)
+        self.access_model.search([]).domain = "[('name', '!=', 'MCP_HIDDEN')]"
+        partner = self._new_partner('MCP_TARGET')
+        hidden = self._new_partner('MCP_HIDDEN')
+        call = {'model': 'res.partner', 'method': 'move', 'ids': partner.ids}
+        change = {'child_ids': [[1, hidden.id, {'function': 'changed'}]]}
+        with patch.object(
+            self.registry['res.partner'],
+            'move',
+            lambda records, record_id=None, values=None: True,
+            create=True,
+        ):
+            for kwargs in ({'record_id': hidden.id}, {'values': {'1': change}}):
+                with self.subTest(**kwargs), self.assertRaises(AccessError):
+                    self._call_tool('call_method', {**call, 'kwargs': kwargs})
+            allowed = {**call, 'kwargs': {'record_id': partner.id}}
+            self.assertTrue(self._call_tool('call_method', allowed))
 
     def test_a_command_cannot_change_a_record_outside_the_domain(self):
         self._allow('res.partner', write=True)
