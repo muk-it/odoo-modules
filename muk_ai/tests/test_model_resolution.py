@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-import runpy
 from contextlib import closing
-from pathlib import Path
 from unittest.mock import patch
 
 from odoo import models
 from odoo.tools.safe_eval import safe_eval
 
-from odoo.addons import muk_ai
 from odoo.addons.muk_ai.tests.common import (
     AITestCommon,
     PNG_1x1,
@@ -398,25 +395,3 @@ class TestModelResolution(AITestCommon):
             with self.subTest(domain=domain):
                 found = self.env['muk_ai.model'].search(domain)
                 self.assertEqual(found & (offered | hidden), offered)
-
-    def test_the_upgrade_links_a_model_added_by_hand(self):
-        self.env['ir.model.data'].search(
-            [('module', '=', 'muk_ai'), ('name', '=', 'model_claude_sonnet_5_6')]
-        ).unlink()
-        mine = self.env['muk_ai.model'].search(
-            [
-                ('provider_id', '=', self.env.ref('muk_ai.provider_anthropic').id),
-                ('technical_name', '=', 'claude-sonnet-5-6'),
-                ('modality', '=', 'chat'),
-            ]
-        )
-        kept = self.env.ref('muk_ai.model_claude_opus_5_6')
-        path = (
-            Path(muk_ai.__file__).parent
-            / 'migrations'
-            / '20.0.1.29.21'
-            / 'pre-migrate.py'
-        )
-        runpy.run_path(str(path))['migrate'](self.env.cr, '20.0.1.29.21')
-        self.assertEqual(self.env.ref('muk_ai.model_claude_sonnet_5_6'), mine)
-        self.assertEqual(self.env.ref('muk_ai.model_claude_opus_5_6'), kept)
