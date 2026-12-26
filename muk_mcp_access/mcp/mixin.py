@@ -26,18 +26,16 @@ class MCPMixin(models.AbstractModel):
     def MCP_BLOCKED_METHODS(self) -> frozenset[str]:
         """Return the methods an allowlist closes on every model.
 
-        They name records or fields of other models in a format of their own,
-        which the checks of the arguments do not cover.
+        They import, export, copy or read data across models in a format of
+        their own, which the checks of the arguments do not cover.
         """
         return frozenset(
             {
-                'action_rollback_scheduling',
                 'ai_find_default_records',
                 'copy_data',
                 'export_data',
                 'load',
                 'rest_extract_data',
-                'web_gantt_reschedule',
             }
         )
 
@@ -284,8 +282,11 @@ class MCPMixin(models.AbstractModel):
     def _mcp_restrict_argument(self, model: str, name: str, value: Any) -> Any:
         """Return a method argument without the fields of unexposed models.
 
-        :raise AccessError: when the argument searches by such a field.
+        :raise AccessError: when the argument searches by such a field, or names
+            a record outside the record domain.
         """
+        if name.endswith('record_id'):
+            self._mcp_assert_records_allowed(model, value)
         if name.endswith('domain') and name != 'comodel_domain':
             return self._mcp_restrict_domain(model, value)
         if not isinstance(value, dict):
@@ -547,7 +548,9 @@ class MCPMixin(models.AbstractModel):
         for value in [*positional, *keyword.values()]:
             for values in value if isinstance(value, (list, tuple)) else [value]:
                 if isinstance(values, dict) and not virtual:
-                    self._mcp_assert_commands_allowed(model, values)
+                    for nested in (values, *values.values()):
+                        if isinstance(nested, dict):
+                            self._mcp_assert_commands_allowed(model, nested)
         unbound = getattr(type(target), method, None)
         names = list(inspect.signature(unbound).parameters) if unbound else []
         if normalize_ids(ids) or getattr(unbound, '_api_model', False):
