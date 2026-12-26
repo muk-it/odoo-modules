@@ -2013,6 +2013,16 @@ class TestAiSession(AITestCommon):
         self.assertEqual(session.state, 'error')
         self.assertEqual(len(session.pending_ids), 1)
 
+    def test_a_session_waiting_for_a_worker_is_not_abandoned(self):
+        session = self._force_stale_session('queued')
+        self.env.cr.execute(
+            'UPDATE muk_ai_session SET claimed_at = NULL WHERE id = %s', [session.id]
+        )
+        session.invalidate_recordset()
+        self.env['muk_ai.session']._sweep_orphan_sessions()
+        self.assertFalse(session._recover_if_stuck())
+        self.assertEqual(session.state, 'running')
+
     def test_sweep_orphan_skips_session_with_held_lock(self):
         session = self._force_stale_session('busy-worker')
         with self._hold_session_lock(session.id):
