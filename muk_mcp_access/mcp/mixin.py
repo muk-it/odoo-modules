@@ -23,35 +23,20 @@ class MCPMixin(models.AbstractModel):
     # ----------------------------------------------------------
 
     @property
-    def MCP_GENERIC_METHODS(self) -> frozenset[str]:
-        """Return the methods shared by all models that stay callable with an allowlist."""
+    def MCP_BLOCKED_METHODS(self) -> frozenset[str]:
+        """Return the methods an allowlist closes on every model.
+
+        They name records or fields of other models in a format of their own,
+        which the checks of the arguments do not cover.
+        """
         return frozenset(
             {
-                'action_archive',
-                'action_unarchive',
-                'check_access_rights',
-                'copy',
-                'create',
-                'default_get',
-                'fields_get',
-                'get_formview_action',
-                'get_formview_id',
-                'name_create',
-                'name_search',
-                'onchange',
-                'read',
-                'read_group',
-                'read_progress_bar',
-                'search',
-                'search_count',
-                'search_panel_select_multi_range',
-                'search_panel_select_range',
-                'search_read',
-                'toggle_active',
-                'unlink',
-                'web_read_group',
-                'web_search_read',
-                'write',
+                'copy_data',
+                'export_data',
+                'load',
+                'qweb_render_view',
+                'rest_extract_data',
+                'web_gantt_reschedule',
             }
         )
 
@@ -473,15 +458,15 @@ class MCPMixin(models.AbstractModel):
     ) -> Any:
         """Refuse a call that reads or changes records of an unexposed model.
 
-        With an allowlist, a method shared by all models has to be known, since
-        some of them reach other models through their arguments.
+        The arguments of any method are checked by their name: domains and the
+        commands in the values to write.
         """
         target = self._resolve_model(model)
         if not self.env['muk_mcp_access.model']._is_active():
             return super()._mcp_call_method(
                 model, method, ids=ids, args=args, kwargs=kwargs
             )
-        if hasattr(self.env['base'], method) and method not in self.MCP_GENERIC_METHODS:
+        if method in self.MCP_BLOCKED_METHODS:
             raise AccessError(
                 _('Method %s is not available via MCP with an allowlist.', method)
             )
@@ -516,6 +501,7 @@ class MCPMixin(models.AbstractModel):
         result = super()._mcp_call_method(
             model, method, ids=ids, args=positional, kwargs=keyword
         )
-        if method == 'onchange' or method.startswith('web_'):
+        arguments = (*names[: len(positional)], *keyword)
+        if any(name.endswith('field_onchange') for name in arguments):
             self._mcp_restrict_rows(model, self._mcp_result_rows(result))
         return result

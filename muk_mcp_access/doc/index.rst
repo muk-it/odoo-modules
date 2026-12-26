@@ -79,10 +79,12 @@ Field paths in domains, groups and exports, and the fields
 and records a write reaches through a relation, are checked against the
 related model and its record domain as well. A related record outside that
 domain matches no search, comes back with its name only, and cannot be
-grouped by or exported. ``call_method`` runs the methods of a model, such
-as ``action_confirm``. Of the methods every model has, only the common
-ones to read and write records are available; ``load`` and
-``export_data`` for example are refused.
+grouped by or exported.
+
+``call_method`` runs any public method of a model that allows write
+access, with the same checks on its arguments. A few generic methods that
+name records or fields of other models in a format of their own, such as
+``load`` and ``export_data``, are refused.
 
 The check respects the tool's category: read tools check
 ``allow_read``, write tools check ``allow_write``. This layering

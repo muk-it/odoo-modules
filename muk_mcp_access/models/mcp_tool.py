@@ -70,18 +70,15 @@ class MCPTool(models.Model):
         it also applies when no request is bound (cron jobs, direct ORM calls)
         and so nested tool calls cannot downgrade their caller. A caller
         supplied ``mcp_tool_category`` in the tool ``context`` argument is
-        dropped, since :meth:`_execute` merges that override on top. A payload
-        that is not a JSON object is passed through untouched so the base
-        implementation can reject and audit it.
+        dropped, since :meth:`_execute` merges that override on top.
         """
         if entry := get_tool_index(env).get(name):
-            if isinstance(arguments, dict):
-                arguments = dict(arguments)
-                if isinstance(context := arguments.get('context'), dict):
-                    arguments['context'] = {
-                        key: value
-                        for key, value in context.items()
-                        if key not in ('mcp_tool_category', 'mcp_elicitation')
-                    }
+            arguments = dict(arguments or {})
+            if isinstance(context := arguments.get('context'), dict):
+                arguments['context'] = {
+                    key: value
+                    for key, value in context.items()
+                    if key not in ('mcp_tool_category', 'mcp_elicitation')
+                }
             env = env(context={**env.context, 'mcp_tool_category': entry['category']})
         return super()._call(name, arguments, env, enforce_scope)
