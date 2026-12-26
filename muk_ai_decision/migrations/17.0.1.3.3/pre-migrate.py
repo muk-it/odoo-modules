@@ -17,13 +17,24 @@ SUCCESSORS = [
     },
 ]
 
+ADDED_MODELS = [
+    ('provider_openai', 'decision', 'model_gpt_6_luna_decision', 'gpt-6-luna'),
+    (
+        'provider_anthropic',
+        'decision',
+        'model_claude_haiku_5_5_decision',
+        'claude-haiku-5-5',
+    ),
+]
+
 
 def migrate(cr: Cursor, version: str | None) -> None:
     """Carry the shipped decision models over to the current small models.
 
     Defaults and decisions on a record follow it to the successor, which the
     noupdate catalogue would otherwise ship as a second record. A successor
-    the provider already has is left alone, and so is the retired model.
+    the provider already has takes the shipped external id instead, and the
+    retired model stays.
     """
     for successor in SUCCESSORS:
         cr.execute(
@@ -60,4 +71,25 @@ def migrate(cr: Cursor, version: str | None) -> None:
                    )
             """,
             successor,
+        )
+    for provider, modality, xml_id, technical_name in ADDED_MODELS:
+        cr.execute(
+            """
+            INSERT INTO ir_model_data (module, name, model, res_id, noupdate)
+            SELECT 'muk_ai_decision', %(xml_id)s, 'muk_ai.model', model.id, TRUE
+              FROM muk_ai_model AS model
+              JOIN ir_model_data AS provider
+                ON provider.module = 'muk_ai'
+               AND provider.name = %(provider)s
+               AND provider.res_id = model.provider_id
+             WHERE model.technical_name = %(technical_name)s
+               AND model.modality = %(modality)s
+                ON CONFLICT (module, name) DO NOTHING
+            """,
+            {
+                'provider': provider,
+                'modality': modality,
+                'xml_id': xml_id,
+                'technical_name': technical_name,
+            },
         )
