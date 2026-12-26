@@ -9,6 +9,7 @@ from odoo.fields import Field
 from odoo.tools import SQL, formatLang, html2plaintext
 
 from odoo.addons.muk_ai.tools import coerce_ids
+from odoo.addons.muk_mcp.tools.parser import coerce_json_value
 
 
 class AIApproval(models.Model):
@@ -17,6 +18,15 @@ class AIApproval(models.Model):
     _name = 'muk_ai.approval'
     _description = 'AI Approval Audit'
     _order = 'create_date desc'
+
+    # ----------------------------------------------------------
+    # Properties
+    # ----------------------------------------------------------
+
+    @property
+    def GUARD_MODELS(self) -> frozenset[str]:
+        """Return the models that decide what an agent may do without asking."""
+        return frozenset({'ir.model', 'muk_ai.agent', 'muk_ai.session', 'res.groups'})
 
     # ----------------------------------------------------------
     # Fields
@@ -120,8 +130,37 @@ class AIApproval(models.Model):
 
     @api.model
     def _is_sensitive_model(self, model_name: str) -> bool:
-        """Return whether the named model is flagged sensitive for AI."""
-        return self.env['ir.model']._get(model_name).ai_sensitive
+        """Return whether the named model is a guard or flagged sensitive for AI."""
+        return (
+            model_name in self.GUARD_MODELS
+            or self.env['ir.model']._get(model_name).ai_sensitive
+        )
+
+    @api.model
+    def _nested_models(self, model_name: str, values) -> set[str]:
+        """Return the models whose records the x2many commands in ``values`` change."""
+        values = coerce_json_value(values)
+        if isinstance(values, (list, tuple)):
+            return {m for item in values for m in self._nested_models(model_name, item)}
+        if not isinstance(values, dict) or model_name not in self.env:
+            return set()
+        models_changed = set()
+        for name, value in values.items():
+            field = self.env[model_name]._fields.get(str(name).removeprefix('default_'))
+            if field is None or field.type not in ('one2many', 'many2many'):
+                models_changed |= self._nested_models(model_name, value)
+                continue
+            for command in value if isinstance(value, (list, tuple)) else []:
+                if (
+                    isinstance(command, (list, tuple))
+                    and command
+                    and command[0] in (0, 1, 2)
+                ):
+                    models_changed.add(field.comodel_name)
+                    models_changed |= self._nested_models(
+                        field.comodel_name, command[2:]
+                    )
+        return models_changed
 
     @api.model
     def _signature(
@@ -137,7 +176,11 @@ class AIApproval(models.Model):
     def _assess_risk(self, tool_name: str, arguments: dict) -> dict | None:
         """Return a risk descriptor when a tool call needs approval, else ``None``."""
         model_name = arguments.get('model') or ''
-        if not self._is_sensitive_model(model_name):
+        nested = self._nested_models(model_name, list(arguments.values()))
+        sensitive = next(
+            filter(self._is_sensitive_model, [model_name, *sorted(nested)]), None
+        )
+        if not sensitive:
             return None
         ids = coerce_ids(arguments.get('ids'))
         method = (
@@ -145,7 +188,7 @@ class AIApproval(models.Model):
             if tool_name == 'call_method'
             else ''
         )
-        label = self._model_label(model_name)
+        label = self._model_label(sensitive)
         reasons = {
             'delete_records': _(
                 '%s records need your approval before the assistant deletes them.',
@@ -173,7 +216,7 @@ class AIApproval(models.Model):
             'ids': ids,
             'method': method,
             'reason': reasons[tool_name],
-            'signature': self._signature(tool_name, model_name, method=method or None),
+            'signature': self._signature(tool_name, sensitive, method=method or None),
         }
 
     # ----------------------------------------------------------
