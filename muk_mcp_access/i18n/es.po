@@ -203,6 +203,18 @@ msgstr "Modelo"
 #. module: muk_mcp_access
 #. odoo-python
 #: code:addons/muk_mcp_access/mcp/mixin.py:0
+msgid "Default values cannot change related records via MCP."
+msgstr "Los valores predeterminados no pueden modificar registros relacionados a través de MCP."
+
+#. module: muk_mcp_access
+#. odoo-python
+#: code:addons/muk_mcp_access/mcp/mixin.py:0
+msgid "Method %s is not available via MCP with an allowlist."
+msgstr "El método %s no está disponible a través de MCP con una lista de permitidos."
+
+#. module: muk_mcp_access
+#. odoo-python
+#: code:addons/muk_mcp_access/mcp/mixin.py:0
 msgid "Model %(model)r is not accessible via MCP."
 msgstr "El modelo %(model)r no es accesible a través de MCP."
 
