@@ -19,13 +19,15 @@ class IrAccess(models.Model):
         """Add whether the MCP allowlist applies."""
         yield from super()._get_access_context()
         yield 'mcp_access' in self.env.context
+        yield 'mcp_access_read' in self.env.context
 
     def _make_model_access_error(self, model_name: str, operation: str) -> AccessError:
         """Name the allowlist as the reason when it closes the model."""
-        category = 'read' if operation == 'read' else 'write'
         access = self.env['muk_mcp_access.model']
-        if 'mcp_access' in self.env.context and not access._is_model_allowed(
-            model_name, category
+        if (
+            'mcp_access' in self.env.context
+            and operation != 'read'
+            and not access._is_model_allowed(model_name, 'write')
         ):
             return AccessError(
                 self.env._(

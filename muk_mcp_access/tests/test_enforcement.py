@@ -295,44 +295,43 @@ class TestMCPAccessEnforcement(TransactionCase):
 
     def test_a_generic_method_reaches_only_listed_models_and_records(self):
         partner, hidden = map(self._new_partner, ('MCP_TARGET', 'MCP_HIDDEN'))
-        partner.country_id = self.env.ref('base.at')
+        partner.write({'country_id': self.env.ref('base.at').id, 'type': 'other'})
+        hidden.write({'parent_id': partner.id, 'type': 'other'})
         call = {'model': 'res.partner', 'ids': partner.ids}
-        loads = (
-            [['.id', 'ref'], [[str(hidden.id), 'changed']]],
-            [['name', 'category_id/name'], [['MCP_X', 'MCP_X']]],
-        )
+        load = {'model': 'res.partner', 'method': 'load'}
+        child = [str(partner.id), str(hidden.id), 'changed']
         allowed = (
-            {**call, 'method': 'copy_data'},
-            {**call, 'method': 'export_data', 'args': [['name']]},
+            {**call, 'method': 'export_data', 'args': [['name', 'child_ids/name']]},
+            {**load, 'args': [['name', 'country_id/.id'], [['MCP_X', '1']]]},
         )
         refused = (
             {**call, 'method': 'export_data', 'args': [['country_id/code']]},
             {**call, 'method': 'export_data', 'ids': hidden.ids, 'args': [['name']]},
+            {**load, 'args': [['name', 'category_id/name'], [['MCP_X', 'MCP_X']]]},
         )
-        for arguments in (*allowed, *refused):
+        rejected = (
+            {**load, 'args': [['.id', 'ref'], [[str(hidden.id), 'changed']]]},
+            {**load, 'args': [['.id', 'child_ids/.id', 'child_ids/ref'], [child]]},
+        )
+        for arguments in (*allowed, *refused, *rejected):
             self.assertTrue(self._call_tool('call_method', arguments))
-        load = {'model': 'res.partner', 'method': 'load', 'args': loads[0]}
-        self.assertTrue(self._call_tool('call_method', load)['ids'])
+        hidden.ref = False
         self._allow('res.partner', write=True)
         self.access_model.search([]).domain = "[('name', '!=', 'MCP_HIDDEN')]"
-        hidden.ref = False
         for arguments in allowed:
             with self.subTest(**arguments):
-                self.assertTrue(self._call_tool('call_method', arguments))
+                result = self._call_tool('call_method', arguments)
+                self.assertTrue(result.get('datas') or result['ids'])
             with self.subTest(superuser=True, **arguments):
                 with self.assertRaises(AccessError):
                     self.tool_model._call('call_method', arguments, self.env)
         for arguments in refused:
             with self.subTest(**arguments), self.assertRaises(AccessError):
                 self._call_tool('call_method', arguments)
-        with self.assertRaisesRegex(AccessError, 'res.country.*via MCP'):
-            self._call_tool('call_method', refused[0])
-        for args in loads:
-            with self.subTest(load=args):
-                result = self._call_tool('call_method', {**load, 'args': args})
-                self.assertFalse(result['ids'])
+        for arguments in rejected:
+            with self.subTest(**arguments):
+                self.assertFalse(self._call_tool('call_method', arguments)['ids'])
         self.assertFalse(hidden.ref)
-        self.assertFalse(self.env['res.partner'].search([('name', '=', 'MCP_X')]))
         post = {**call, 'method': 'message_post', 'kwargs': {'body': 'MCP_POST'}}
         self.mixin._mcp_call_method(**post)
         self.assertIn('MCP_POST', partner.message_ids[0].body)
@@ -345,6 +344,27 @@ class TestMCPAccessEnforcement(TransactionCase):
             'args': [[[False, 'form']]],
         }
         self.assertIn('form', self._call_tool('call_method', views)['views'])
+        fields = {**views, 'method': 'fields_get', 'args': [['country_id']]}
+        field = self._call_tool('call_method', fields)['country_id']
+        self.assertEqual(field['relation'], 'res.country')
+
+    def test_a_copied_record_hides_the_lines_of_an_unlisted_model(self):
+        plan = self.env['mail.activity.plan'].create(
+            {
+                'name': 'MCP_PLAN',
+                'res_model': 'res.partner',
+                'template_ids': [(0, 0, {'summary': 'MCP_STEP'})],
+            }
+        )
+        call = {'model': plan._name, 'ids': plan.ids}
+        data = {**call, 'method': 'copy_data'}
+        self._allow(plan._name, write=True)
+        self.assertNotIn('MCP_STEP', json.dumps(self._call_tool('call_method', data)))
+        with self.assertRaisesRegex(AccessError, 'template.*via MCP'):
+            self._call_tool('call_method', {**call, 'method': 'copy'})
+        self._allow('mail.activity.plan.template', write=True)
+        self.assertIn('MCP_STEP', json.dumps(self._call_tool('call_method', data)))
+        self.assertTrue(self._call_tool('call_method', {**call, 'method': 'copy'}))
 
     def test_a_read_only_model_runs_only_methods_that_cannot_write(self):
         partner = self._new_partner('MCP_TARGET')

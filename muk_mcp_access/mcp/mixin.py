@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import re
 import secrets
 from collections.abc import Callable
 from typing import Any
@@ -17,50 +18,6 @@ class MCPMixin(models.AbstractModel):
     """Enforce the access allowlist and record domains on MCP operations."""
 
     _inherit = 'muk_mcp.mixin'
-
-    # ----------------------------------------------------------
-    # Properties
-    # ----------------------------------------------------------
-
-    @property
-    def MCP_CHECKED_METHODS(self) -> frozenset[str]:
-        """Return the generic methods whose arguments an allowlist checks.
-
-        Every other method all models share runs with the allowlist added to
-        the access rights of the user.
-        """
-        return frozenset(
-            {
-                'action_archive',
-                'action_unarchive',
-                'copy',
-                'create',
-                'default_get',
-                'fields_get',
-                'get_gantt_data',
-                'get_view',
-                'get_views',
-                'grid_unavailability',
-                'hierarchy_read',
-                'name_create',
-                'onchange',
-                'onchange_batch',
-                'read',
-                'search_read',
-                'unlink',
-                'web_gantt_reschedule',
-                'web_name_search',
-                'web_read',
-                'web_read_group',
-                'web_resequence',
-                'web_save',
-                'web_save_multi',
-                'web_save_offline',
-                'web_search_read',
-                'web_unlink',
-                'write',
-            }
-        )
 
     # ----------------------------------------------------------
     # Helper
@@ -262,7 +219,8 @@ class MCPMixin(models.AbstractModel):
 
     @api.model
     def _mcp_restrict_rows(self, model: str, rows: list[dict[str, Any]]) -> None:
-        """Reduce nested records outside their record domain to the record name."""
+        """Reduce nested records that are not readable via MCP to the record name."""
+        access = self.env['muk_mcp_access.model']
         for name, field in self.env[model]._fields.items():
             if not field.relational:
                 continue
@@ -270,14 +228,16 @@ class MCPMixin(models.AbstractModel):
             nested = []
             for value in values:
                 for item in value if isinstance(value, list | tuple) else [value]:
-                    if isinstance(item, dict):
-                        nested.append((item.get('id'), item))
-                    elif isinstance(item, list | tuple) and isinstance(item[-1], dict):
-                        nested.append((item[1], item[-1]))
+                    if isinstance(item, dict) and 'id' in item:
+                        nested.append((item['id'], item))
+                    elif isinstance(item, list | tuple) and len(item) == 3:
+                        if isinstance(item[2], dict):
+                            nested.append((item[1], item[2]))
+            closed = nested and not access._is_model_allowed(field.comodel_name)
             ids = [rid for rid, _row in nested if rid and isinstance(rid, int)]
             hidden = set(ids) - self._mcp_allowed_ids(field.comodel_name, ids)
             for rid, row in nested:
-                if rid in hidden:
+                if closed or rid in hidden:
                     for key in row.keys() - {'id', 'display_name'}:
                         del row[key]
             if nested:
@@ -295,11 +255,28 @@ class MCPMixin(models.AbstractModel):
             ]
         if not isinstance(result, dict):
             return []
-        rows = [*result.get('records', ()), result.get('value') or {}]
-        for group in result.get('groups', ()):
-            rows += group.get('__records', ())
-            rows += self._mcp_result_rows(group.get('__groups'))
-        return rows
+        rows = [result, result.get('value'), *(result.get('records') or ())]
+        for group in result.get('groups') or ():
+            if isinstance(group, dict):
+                rows += group.get('__records', ())
+                rows += self._mcp_result_rows(group.get('__groups'))
+        return [row for row in rows if isinstance(row, dict)]
+
+    @api.model
+    def _mcp_assert_paths_allowed(self, model: str, value: Any) -> None:
+        """Assert every field path anywhere in an argument is readable via MCP.
+
+        :raise AccessError: when a path reads a field of an unexposed model.
+        """
+        if isinstance(value, dict):
+            value = [*value, *value.values()]
+        if isinstance(value, list | tuple):
+            for item in value:
+                self._mcp_assert_paths_allowed(model, item)
+        elif isinstance(value, str) and re.fullmatch(r'\w+([./:]+\w+)+', value):
+            path = re.sub(r':id$', '/id', value.removesuffix('/.id')).split(':')[0]
+            path = re.split(r'[./]+', path)
+            self._mcp_assert_path_allowed(model, path)
 
     @api.model
     def _mcp_restrict_argument(self, model: str, name: str, value: Any) -> Any:
@@ -560,28 +537,35 @@ class MCPMixin(models.AbstractModel):
             return super()._mcp_call_method(
                 model, method, ids=ids, args=args, kwargs=kwargs
             )
-        if hasattr(self.env['base'], method) and method not in self.MCP_CHECKED_METHODS:
-            if self.env.su:
-                raise AccessError(
-                    self.env._(
-                        'Method %s is not available via MCP with an allowlist.', method
-                    )
+        generic = hasattr(self.env['base'], method)
+        if generic and self.env.su:
+            raise AccessError(
+                self.env._(
+                    'Method %s is not available via MCP with an allowlist.', method
                 )
-            self = self.with_context(mcp_access=True)
+            )
         positional = list(coerce_json_value(args) or [])
         keyword = dict(coerce_json_value(kwargs) or {})
         self._mcp_assert_defaults_allowed(keyword.get('context') or {})
-        virtual = method in ('onchange', 'onchange_batch')
+        unbound = getattr(type(target), method, None)
+        names = list(inspect.signature(unbound).parameters) if unbound else []
+        if normalize_ids(ids) or getattr(unbound, '_api_model', False):
+            names = names[1:]
+        virtual = 'fields_spec' in names
+        if generic:
+            self = self.with_context(mcp_access=True)
+            if not any(
+                name.endswith(('specification', 'fields_spec')) for name in names
+            ):
+                self = self.with_context(mcp_access_read=True)
         for value in [*positional, *keyword.values()]:
+            if generic:
+                self._mcp_assert_paths_allowed(model, value)
             for values in value if isinstance(value, list | tuple) else [value]:
                 if isinstance(values, dict) and not virtual:
                     for nested in (values, *values.values()):
                         if isinstance(nested, dict):
                             self._mcp_assert_commands_allowed(model, nested)
-        unbound = getattr(type(target), method, None)
-        names = list(inspect.signature(unbound).parameters) if unbound else []
-        if normalize_ids(ids) or getattr(unbound, '_api_model', False):
-            names = names[1:]
         positional[: len(names)] = [
             self._mcp_restrict_argument(model, name, value)
             for name, value in zip(names, positional, strict=False)
@@ -590,17 +574,13 @@ class MCPMixin(models.AbstractModel):
             name: self._mcp_restrict_argument(model, name, value)
             for name, value in keyword.items()
         }
-        if method.startswith('search_panel_'):
-            field = target._fields.get(keyword.get('field_name') or positional[0])
-            keyword['search_domain'] = self._mcp_apply_domain(
-                model, keyword.get('search_domain') or []
+        if 'comodel_domain' in keyword:
+            name = keyword.get('field_name') or positional[0]
+            reader = self.with_context(mcp_tool_category='read')
+            comodel = reader._resolve_model(target._fields[name].comodel_name)._name
+            keyword['comodel_domain'] = reader._mcp_apply_domain(
+                comodel, keyword['comodel_domain'] or []
             )
-            if field and field.relational:
-                reader = self.with_context(mcp_tool_category='read')
-                reader._resolve_model(field.comodel_name)
-                keyword['comodel_domain'] = reader._mcp_apply_domain(
-                    field.comodel_name, keyword.get('comodel_domain') or []
-                )
         values = {**dict(zip(names, positional, strict=False)), **keyword}
         groups = [
             *(values.get(name) for name in ('groupby', 'group_by', 'grouping_sets')),
@@ -612,7 +592,9 @@ class MCPMixin(models.AbstractModel):
         result = super()._mcp_call_method(
             model, method, ids=ids, args=positional, kwargs=keyword
         )
-        arguments = (*names[: len(positional)], *keyword)
-        if any(name.endswith(('specification', 'fields_spec')) for name in arguments):
-            self._mcp_restrict_rows(model, self._mcp_result_rows(result))
+        if generic and isinstance(result, models.BaseModel):
+            reader = self.with_context(mcp_tool_category='read')
+            reader._resolve_model(result._name)
+            self._mcp_assert_records_allowed(result._name, result.ids)
+        self._mcp_restrict_rows(model, self._mcp_result_rows(result))
         return result
