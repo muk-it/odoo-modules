@@ -775,7 +775,9 @@ class AISession(models.Model):
                 self.env._('Nothing to compact yet - the conversation is empty.')
             )
         self._begin_compact_progress()
-        self._transition_state('compacting', values={'error_message': False})
+        self._transition_state(
+            'compacting', values={'error_message': False, 'claimed_at': False}
+        )
         self._trigger_worker()
         return self.get_snapshot()
 

@@ -12,6 +12,7 @@ from odoo.addons.muk_ai.tests.common import (
     text_payload,
     tool_payload,
 )
+from odoo.addons.muk_ai.tools.runtime import INTERRUPTED_ERROR
 from odoo.addons.muk_mcp.tools.protocol import (
     ToolResult,
     make_media_content,
@@ -389,7 +390,7 @@ class TestSessionHistory(AITestCommon):
             {
                 'd1': [{'status': 'cancelled', 'reason': 'stopped_by_user'}],
                 'c2': [{'status': 'cancelled', 'reason': 'stopped_by_user'}],
-                'c3': [{'error': 'interrupted', 'reason': 'tool result missing'}],
+                'c3': [{'error': INTERRUPTED_ERROR, 'reason': 'tool result missing'}],
             },
         )
         asked = self._session()

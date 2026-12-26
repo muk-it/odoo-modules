@@ -71,6 +71,10 @@ ADVISORY_LOCK_NAMESPACE = 0x4D554B41
 WORKER_HEARTBEAT_INTERVAL = 5
 WORKER_STALE_THRESHOLD = 60
 
+INTERRUPTED_ERROR = (
+    'interrupted: the call may have taken effect, check before repeating it'
+)
+
 DISPATCH_MAX_TURNS = 3
 
 COMPACT_AUTO_RATIO = 0.80

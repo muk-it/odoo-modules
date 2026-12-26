@@ -127,7 +127,8 @@ installed with the module.
 An agent asks before it writes to a model marked **Sensitive for AI**, a
 switch on the model under *Settings > Technical > Database Structure >
 Models*. Users are marked out of the box; mark every model whose records an
-agent must not change unseen.
+agent must not change unseen. A record written through a relation counts as
+well. Changes to groups, agents, chats and these marks always ask.
 
 **Access groups**
 

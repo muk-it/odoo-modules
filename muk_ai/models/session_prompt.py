@@ -18,6 +18,7 @@ from odoo.addons.muk_ai.tools.call import (
 from odoo.addons.muk_ai.tools.context import with_ui_ctx
 from odoo.addons.muk_ai.tools.runtime import (
     DEFAULT_CONTEXT_WINDOW,
+    INTERRUPTED_ERROR,
     sanitize_json_schema,
 )
 
@@ -334,7 +335,7 @@ class AISessionPrompt(models.AbstractModel):
         the single place they are dropped before the request goes out.
         """
         self._close_orphan_tool_calls(
-            {'error': 'interrupted', 'reason': 'tool result missing'}
+            {'error': INTERRUPTED_ERROR, 'reason': 'tool result missing'}
         )
         history = [
             item

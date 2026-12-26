@@ -142,14 +142,17 @@ class TestWorker(AITestCommon):
         )
 
     def test_a_message_to_a_stuck_turn_recovers_it(self):
-        for label, age, held, state, queued, reasons in (
-            ('stale and unclaimed', 5, False, 'done', [], ['previous turn timed out']),
-            ('stale but a worker holds it', 5, True, 'running', ['still there?'], []),
-            ('fresh', 0, False, 'running', ['still there?'], []),
+        stale, waits = ('write_date', 'claimed_at'), ['still there?']
+        for label, names, held, state, queued, reasons in (
+            ('stale', stale, False, 'done', [], ['previous turn timed out']),
+            ('stale but a worker holds it', stale, True, 'running', waits, []),
+            ('waiting for a worker', ('write_date',), False, 'running', waits, []),
+            ('fresh', (), False, 'running', waits, []),
         ):
             with self.subTest(label):
                 session = self._session(state='running', conversation=[USER, CALL])
-                self._backdate(session, timedelta(minutes=age), 'write_date')
+                if names:
+                    self._backdate(session, timedelta(minutes=5), *names)
                 with (
                     self._hold_lock(session.id) if held else nullcontext(),
                     self._mock_responses([text_payload('back')]),
@@ -191,6 +194,7 @@ class TestWorker(AITestCommon):
                 'error',
                 'worker abandoned the session',
             ),
+            ('waiting for a worker', 'running', 5, None, False, 'running', None),
             ('held by a worker', 'running', 5, 5, True, 'running', None),
             (
                 'compaction held by a worker',
@@ -209,7 +213,8 @@ class TestWorker(AITestCommon):
             for _label, state, written, claimed, held, _state, _reason in rows:
                 session = self._session(state=state, conversation=[USER, CALL])
                 self._backdate(session, timedelta(minutes=written), 'write_date')
-                self._backdate(session, timedelta(minutes=claimed), 'claimed_at')
+                if claimed is not None:
+                    self._backdate(session, timedelta(minutes=claimed), 'claimed_at')
                 stack.enter_context(
                     self._hold_lock(session.id) if held else nullcontext()
                 )

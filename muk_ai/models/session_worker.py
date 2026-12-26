@@ -19,6 +19,7 @@ from odoo.addons.muk_ai.tools.runtime import (
     CLIENT_ACTION_TIMEOUT_SECONDS,
     DISPATCH_MAX_TURNS,
     GC_SESSION_BATCH,
+    INTERRUPTED_ERROR,
     WORKER_STALE_THRESHOLD,
     StreamCancelled,
     TurnSuperseded,
@@ -125,16 +126,14 @@ class AISessionWorker(models.AbstractModel):
         :param reason: what the closed calls report, the message by default
         """
         self._close_orphan_tool_calls(
-            {'error': 'interrupted', 'reason': reason or message}
+            {'error': INTERRUPTED_ERROR, 'reason': reason or message}
         )
         self._transition_state('error', error=message)
 
     def _recover_if_stuck(self) -> bool:
         """Mark a stalled running session as errored when idle too long."""
-        if self.state in ('running', 'compacting') and (
-            reference := self.claimed_at or self.write_date
-        ):
-            idle = (fields.Datetime.now() - reference).total_seconds()
+        if self.state in ('running', 'compacting') and self.claimed_at:
+            idle = (fields.Datetime.now() - self.claimed_at).total_seconds()
             if idle >= WORKER_STALE_THRESHOLD and try_advisory_lock(
                 self.env.cr, self.id, xact=True
             ):
@@ -386,8 +385,6 @@ class AISessionWorker(models.AbstractModel):
                 ('id', 'not in', skip_ids or []),
                 ('state', 'in', ('running', 'compacting')),
                 ('write_date', '<', threshold),
-                '|',
-                ('claimed_at', '=', False),
                 ('claimed_at', '<', threshold),
             ]
         ):

@@ -67,6 +67,30 @@ class TestApproval(AITestCommon):
     # Tests
     # ----------------------------------------------------------
 
+    def test_a_change_of_a_guard_or_a_nested_sensitive_record_asks(self):
+        user = [[0, 0, {'login': 'nested'}]]
+        for tool, arguments, asks in (
+            ('update_records', {'model': 'muk_ai.agent'}, True),
+            ('call_method', {'model': 'muk_ai.session', 'method': 'write'}, True),
+            ('update_records', {'model': 'ir.model'}, True),
+            ('update_records', {'model': 'res.groups'}, True),
+            ('create_records', {'values': {'user_ids': user}}, True),
+            (
+                'create_records',
+                {'values': {'child_ids': [[0, 0, {'user_ids': user}]]}},
+                True,
+            ),
+            ('create_records', {'context': {'default_user_ids': user}}, True),
+            ('call_method', {'args': json.dumps([{'user_ids': user}])}, True),
+            ('call_method', {'kwargs': {'vals': {'user_ids': user}}}, True),
+            ('update_records', {'values': {'user_ids': [[6, 0, [2]]]}}, False),
+        ):
+            with self.subTest(tool=tool, **arguments):
+                risk = self.env['muk_ai.approval']._assess_risk(
+                    tool, {'model': 'res.company', **arguments}
+                )
+                self.assertEqual(bool(risk), asks)
+
     def test_risk_follows_the_sensitive_flag_and_the_tool(self):
         for tool, arguments, reason in (
             (
