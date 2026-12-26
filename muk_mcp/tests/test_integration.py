@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import json
 import secrets
+from unittest.mock import patch
+
+from psycopg2.errors import ReadOnlySqlTransaction
 
 from odoo import fields
 from odoo.tests import common, tagged
-from odoo.tools import config
+from odoo.tools import config, mute_logger
 
 from odoo.addons.muk_mcp.core.tool import get_tool_index
 from odoo.addons.muk_mcp.tools.encoder import encode_log
@@ -90,6 +93,30 @@ class TestMcpIntegration(common.TransactionCase):
                 self.env,
                 enforce_scope='read',
             )
+
+    def test_read_scope_runs_only_methods_that_cannot_write(self):
+        partner = self.env['res.partner'].create({'name': 'MCP_BEFORE'})
+        call = {'model': 'res.partner', 'ids': partner.ids, 'args': '[["name"]]'}
+
+        def run(method: str, scope: str) -> str:
+            """Call the method on the partner and return the text."""
+            return self.env['muk_mcp.tool']._call(
+                'call_method', {**call, 'method': method}, self.env, scope
+            )[0]
+
+        self.assertIn('MCP_BEFORE', run('read', 'read'))
+        with self.assertRaises(MCPScopeDenied):
+            run('unlink', 'read')
+        with patch.object(
+            self.registry['res.partner'],
+            'read',
+            lambda records, names: records.write({'name': 'MCP_AFTER'}),
+        ):
+            with mute_logger('odoo.sql_db'), self.assertRaises(ReadOnlySqlTransaction):
+                run('read', 'read')
+            self.assertEqual(partner.name, 'MCP_BEFORE')
+            run('read', 'write')
+        self.assertEqual(partner.name, 'MCP_AFTER')
 
     # ----------------------------------------------------------
     # Tests: Tool execution through the full stack

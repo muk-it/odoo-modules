@@ -96,6 +96,35 @@ class MCPTool(models.Model):
         return result
 
     @api.model
+    def _is_write_allowed(
+        self, model: str, env: Environment, enforce_scope: str | None
+    ) -> bool:
+        """Return whether a call may change a model."""
+        return enforce_scope != 'read'
+
+    @api.model
+    def _get_call_category(
+        self,
+        entry: dict[str, Any],
+        arguments: dict[str, Any],
+        env: Environment,
+        enforce_scope: str | None,
+    ) -> str:
+        """Return the category a call runs with.
+
+        Without write access, ``call_method`` reads if Odoo marks the method as
+        read-only.
+        """
+        model, method = str(arguments.get('model')), str(arguments.get('method'))
+        if entry.get('method') != '_mcp_call_method' or self._is_write_allowed(
+            model, env, enforce_scope
+        ):
+            return entry['category']
+        methods = (getattr(cls, method, None) for cls in type(env.get(model)).mro())
+        marks = (func._readonly for func in methods if hasattr(func, '_readonly'))
+        return 'read' if next(marks, False) else entry['category']
+
+    @api.model
     def _check_scope(self, category: str, enforce_scope: str | None) -> None:
         """Raise if a write tool is invoked under a read-only scope."""
         if enforce_scope == 'read' and category != 'read':
@@ -219,7 +248,10 @@ class MCPTool(models.Model):
         """
         if not (entry := get_tool_index(env).get(name)):
             raise UserError(self.env._('Tool not found: %s', name))
-        self._check_scope(entry['category'], enforce_scope)
+        category = self._get_call_category(entry, arguments, env, enforce_scope)
+        self._check_scope(category, enforce_scope)
+        if category != entry['category']:
+            env.cr.execute('SET TRANSACTION READ ONLY')
         if isinstance(context_override := arguments.pop('context', None), dict):
             env = env(context={**env.context, **context_override})
         if entry['kind'] == 'db':

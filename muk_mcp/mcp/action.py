@@ -36,7 +36,8 @@ class MCPMixin(models.AbstractModel):
             'action_confirm (sales/purchases), action_post (invoices), '
             'action_done (pickings), action_assign (pickings), '
             'action_cancel (most documents). Private methods (starting '
-            'with "_") are blocked for safety.'
+            'with "_") are blocked for safety. With read-only access, only '
+            'methods Odoo marks as read-only run.'
         ),
         input_schema={
             'type': 'object',
