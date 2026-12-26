@@ -279,7 +279,9 @@ built-in tools organized into two categories:
 - ``authorize_upload`` — A one-time link the client sends the raw file to
   with an HTTP PUT, so the file never passes through the conversation.
 - ``call_method`` — Call any public method on a model or recordset
-  (private methods starting with ``_`` are blocked for safety).
+  (private methods starting with ``_`` are blocked for safety). A read-only
+  key runs the methods Odoo marks as read-only, in a transaction that cannot
+  write.
 
 Extending the Tool Set
 ======================

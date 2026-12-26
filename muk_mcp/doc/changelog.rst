@@ -1,3 +1,8 @@
+`3.4.0`
+-------
+
+- Read-Only Methods for Read-Only Access
+
 `3.3.0`
 -------
 
