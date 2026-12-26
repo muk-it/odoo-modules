@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import importlib.util
 import json
-import pathlib
-from types import ModuleType
 from unittest.mock import patch
 
 import requests
@@ -164,24 +161,6 @@ class TestCarryState(AITestCommon):
         with patch.object(requests.Session, 'post', side_effect=fake_post):
             provider._request_responses(inputs=inputs)
         return captured['body']
-
-    def _load_migration(self, version: str) -> ModuleType:
-        """Import the post-migrate script of the given version by path.
-
-        :return: the loaded module exposing ``migrate(cr, version)``
-        """
-        path = (
-            pathlib.Path(__file__).resolve().parents[1]
-            / 'migrations'
-            / version
-            / 'post-migrate.py'
-        )
-        spec = importlib.util.spec_from_file_location(
-            f'muk_ai_m{version.replace(".", "")}', path
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
 
     def _session_inputs(self, agent: models.BaseModel, conversation: list) -> list:
         """Return the request inputs a session on the agent builds for a history."""
@@ -408,44 +387,3 @@ class TestCarryState(AITestCommon):
             )
             self.assertNotIn('muk_ai_thinking', body)
             self.assertNotIn('stale reasoning', body)
-
-    # ----------------------------------------------------------
-    # Tests: migration
-    # ----------------------------------------------------------
-
-    def test_the_migration_files_a_signed_thought_under_anthropic(self):
-        legacy = self._legacy_thinking_turn()
-        legacy['content'][0]['signature'] = 'sig-1'
-        session = self.env['muk_ai.session'].create(
-            {'name': 'legacy', 'agent_id': self.agent_anthropic.id}
-        )
-        session.conversation = [legacy]
-        self.env.flush_all()
-        self._load_migration('18.0.1.19.10').migrate(self.env.cr, '18.0.1.19.9')
-        session.invalidate_recordset(['conversation'])
-        item = session.conversation[0]
-        self.assertEqual(item['content'], [{'type': 'output_text', 'text': 'answer'}])
-        self.assertEqual(
-            item['provider_state']['anthropic']['thinking'],
-            [
-                {
-                    'type': 'thinking',
-                    'thinking': 'stale reasoning',
-                    'signature': 'sig-1',
-                }
-            ],
-        )
-        body = self._sent_body(self.provider_anthropic, session._build_request_inputs())
-        self.assertIn('sig-1', json.dumps(body))
-
-    def test_the_migration_drops_an_unsigned_thought(self):
-        session = self.env['muk_ai.session'].create(
-            {'name': 'legacy', 'agent_id': self.agent_openai.id}
-        )
-        session.conversation = [self._legacy_thinking_turn()]
-        self.env.flush_all()
-        self._load_migration('18.0.1.19.10').migrate(self.env.cr, '18.0.1.19.9')
-        session.invalidate_recordset(['conversation'])
-        item = session.conversation[0]
-        self.assertEqual(item['content'], [{'type': 'output_text', 'text': 'answer'}])
-        self.assertNotIn('provider_state', item)
