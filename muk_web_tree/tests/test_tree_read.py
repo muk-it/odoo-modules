@@ -217,7 +217,7 @@ class TestTreeRead(TransactionCase):
         self.assertEqual(result['records'][0]['__tree__']['offset'], 1)
 
     def test_expand_all_stops_at_the_limit(self):
-        with patch('odoo.addons.muk_web_tree.models.base.EXPAND_ALL_LIMIT', 3):
+        with patch('odoo.addons.muk_web_tree.models.base.Base.EXPAND_ALL_LIMIT', 3):
             result = self._read(expand_all=True)
         self.assertEqual(
             self._rows(result),

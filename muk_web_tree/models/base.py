@@ -9,14 +9,20 @@ from odoo.fields import Domain
 from odoo.orm.query import Query
 from odoo.tools import SQL
 
-EXPAND_ALL_LIMIT = 2000
-ROLLUP_FIELD_TYPES = ('integer', 'float', 'monetary')
-
 
 class Base(models.AbstractModel):
     """Read records as a tree of parents and children for the treelist view."""
 
     _inherit = 'base'
+
+    # ----------------------------------------------------------
+    # Properties
+    # ----------------------------------------------------------
+
+    @property
+    def EXPAND_ALL_LIMIT(self) -> int:
+        """Return the number of rows that expanding a whole tree loads at most."""
+        return 2000
 
     # ----------------------------------------------------------
     # Helper
@@ -320,7 +326,7 @@ class Base(models.AbstractModel):
             name
             for name in rollup_fields
             if self._fields[name].store
-            and self._fields[name].type in ROLLUP_FIELD_TYPES
+            and self._fields[name].type in ('integer', 'float', 'monetary')
             and not self._fields[name].company_dependent
         ]
         if not names:
@@ -478,7 +484,7 @@ class Base(models.AbstractModel):
             record_id for record_id in top_ids if expand_all or record_id in expanded
         ]
         while frontier:
-            remaining = EXPAND_ALL_LIMIT - len(levels) if expand_all else None
+            remaining = self.EXPAND_ALL_LIMIT - len(levels) if expand_all else None
             if remaining is not None and remaining <= 0:
                 break
             level_children = self._tree_children(

@@ -63,9 +63,7 @@ class TestTreeExport(HttpCase):
         response.raise_for_status()
         with zipfile.ZipFile(io.BytesIO(response.content)) as workbook:
             sheet = etree.fromstring(workbook.read('xl/worksheets/sheet1.xml'))
-            strings = etree.fromstring(workbook.read('xl/sharedStrings.xml'))
             styles = etree.fromstring(workbook.read('xl/styles.xml'))
-        texts = [node.text for node in strings.iterfind('x:si/x:t', XLSX_NAMESPACE)]
         cell_styles = [
             (
                 int(alignment.get('indent', 0))
@@ -81,8 +79,8 @@ class TestTreeExport(HttpCase):
             values = []
             for node in cells:
                 value = node.findtext('x:v', '', XLSX_NAMESPACE)
-                if node.get('t') == 's':
-                    values.append(texts[int(value)])
+                if node.get('t') == 'inlineStr':
+                    values.append(node.findtext('x:is/x:t', '', XLSX_NAMESPACE))
                 else:
                     values.append(float(value) if value else '')
             rows.append(

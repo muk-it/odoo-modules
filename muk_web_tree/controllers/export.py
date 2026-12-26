@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 
 from xlsxwriter.format import Format
 
@@ -22,9 +23,9 @@ class TreeExportXlsxWriter(ExportXlsxWriter):
     # Setup
     # ----------------------------------------------------------
 
-    def __init__(self, fields: list[dict], columns_headers: list[str], row_count: int):
+    def __init__(self, fields: list[dict], columns_headers: list[str]) -> None:
         """Prepare the indentation styles next to the default ones."""
-        super().__init__(fields, columns_headers, row_count)
+        super().__init__(fields, columns_headers)
         self.indent_styles = {}
 
     # ----------------------------------------------------------
@@ -124,16 +125,14 @@ class TreeExcelExport(ExcelExport):
         )
 
     def from_data(
-        self, fields: list[dict], columns_headers: list[str], rows: list[list]
+        self, fields: list[dict], columns_headers: list[str], rows: Iterable[list]
     ) -> bytes:
         """Write the rows of a treelist export indented and outlined by level."""
         if not fields or TREE_LEVELS not in fields[0]:
             return super().from_data(fields, columns_headers, rows)
         levels = fields[0][TREE_LEVELS]
         context_ids = {str(record_id) for record_id in fields[0][TREE_CONTEXT]}
-        with TreeExportXlsxWriter(
-            fields[1:], columns_headers[1:], len(rows)
-        ) as xlsx_writer:
+        with TreeExportXlsxWriter(fields[1:], columns_headers[1:]) as xlsx_writer:
             level, header = 0, False
             for row_index, (record_id, *values) in enumerate(rows, 1):
                 if record_id:
