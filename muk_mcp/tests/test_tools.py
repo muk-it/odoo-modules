@@ -6,13 +6,15 @@ import json
 import zipfile
 import zlib
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from PIL import Image
+from psycopg2.errors import ReadOnlySqlTransaction
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user
-from odoo.tools import BinaryBytes
+from odoo.tools import BinaryBytes, mute_logger
 
 from odoo.addons.muk_mcp.core.registry import invalidate_registry_cache
 from odoo.addons.muk_mcp.core.tool import get_tool_index, mcp_tool
@@ -618,6 +620,30 @@ class TestMcpTools(MCPToolCase):
         ):
             with self.subTest(name), self.assertRaises(MCPScopeDenied):
                 self.call_tool(name, arguments, scope='read')
+
+    def test_read_scope_runs_only_methods_that_cannot_write(self):
+        partner = self.env['res.partner'].create({'name': 'MCP_BEFORE'})
+        call = {'model': 'res.partner', 'ids': partner.ids, 'args': '[["name"]]'}
+
+        def run(method: str, scope: str) -> str:
+            """Call the method on the partner and return the text."""
+            return self.env['muk_mcp.tool']._call(
+                'call_method', {**call, 'method': method}, self.env, scope
+            )[0]
+
+        self.assertIn('MCP_BEFORE', run('read', 'read'))
+        with self.assertRaises(MCPScopeDenied):
+            run('unlink', 'read')
+        with patch.object(
+            self.registry['res.partner'],
+            'read',
+            lambda records, names: records.write({'name': 'MCP_AFTER'}),
+        ):
+            with mute_logger('odoo.sql_db'), self.assertRaises(ReadOnlySqlTransaction):
+                run('read', 'read')
+            self.assertEqual(partner.name, 'MCP_BEFORE')
+            run('read', 'write')
+        self.assertEqual(partner.name, 'MCP_AFTER')
 
     def test_tools_cannot_reach_the_keys(self):
         for model, method in (

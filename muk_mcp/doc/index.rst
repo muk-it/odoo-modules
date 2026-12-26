@@ -215,7 +215,8 @@ Write tools:
 - ``authorize_upload``: a one-time link the client sends the raw file to
   with an HTTP PUT, so the file never passes through the conversation.
 - ``call_method``: call a public method on a model or on records. Methods
-  starting with ``_`` are refused.
+  starting with ``_`` are refused. A read-only key runs the methods Odoo
+  marks as read-only, in a transaction that cannot write.
 
 Every tool accepts a ``context`` argument that is merged into the environment,
 for example ``{"lang": "de_DE"}`` or ``{"allowed_company_ids": [1]}``.
