@@ -71,10 +71,7 @@ class ProductProduct(models.Model):
 
     @api.constrains('default_code')
     def _check_unique_default_code(self) -> None:
-        """Keep references unique among the active products of a company.
-
-        Data files of a module may repeat a reference.
-        """
+        """Keep references unique among the active products of a company."""
         if self.env.context.get('install_mode'):
             return
         for company, products in self.grouped('company_id').items():
