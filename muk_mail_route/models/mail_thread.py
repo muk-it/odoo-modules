@@ -103,7 +103,7 @@ class MailThread(models.AbstractModel):
             messages.is_internal = True
         if notify:
             for message in messages.with_env(self.env):
-                self._notify_thread(message)
+                self._notify_thread(message, skip_existing=True)
 
     def _mail_route_log(self, target) -> None:
         """Log the move of messages on the record and on the target."""

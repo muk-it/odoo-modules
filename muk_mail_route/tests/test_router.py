@@ -184,7 +184,19 @@ class TestRouter(MailCommon):
             }
         )
 
-        msg = self._post_message(subject='To Existing')
+        notified, follower = self.env['res.partner'].create(
+            [
+                {'name': 'Notified', 'email': 'notified@example.com'},
+                {'name': 'Follower', 'email': 'follower@example.com'},
+            ]
+        )
+        self.partner_target.message_subscribe((notified | follower).ids)
+        msg = self.container.message_post(
+            body='To Existing',
+            message_type='comment',
+            subtype_xmlid='mail.mt_comment',
+            partner_ids=notified.ids,
+        )
         wizard = self.env['muk_mail_route.router'].create(
             {
                 'configuration_id': config.id,
@@ -193,12 +205,7 @@ class TestRouter(MailCommon):
             }
         )
 
-        with patch.object(
-            type(self.partner_target),
-            '_notify_thread',
-            autospec=True,
-        ) as notify_mock:
-            action = wizard.action_route()
+        action = wizard.action_route()
 
         self.assertEqual(action.get('res_model'), 'res.partner')
         self.assertEqual(action.get('res_id'), self.partner_target.id)
@@ -207,7 +214,7 @@ class TestRouter(MailCommon):
         self.assertEqual(msg.model, 'res.partner')
         self.assertEqual(msg.res_id, self.partner_target.id)
         self.assertTrue(msg.is_internal)
-        self.assertTrue(notify_mock.called)
+        self.assertEqual(msg.notification_ids.res_partner_id, notified | follower)
 
     def test_route_existing_without_notify_keeps_the_message_public(self):
         config = self.env['muk_mail_route.configuration'].create(
