@@ -75,6 +75,15 @@ elicitation capability, for example Claude Code; any other client is
 refused. The confirmation guards against mistakes. The client reports the
 answer, so it is no substitute for access rights or a read-only key.
 
+Field paths in domains, groups and exports, and the fields
+and records a write reaches through a relation, are checked against the
+related model and its record domain as well. A related record outside that
+domain matches no search, comes back with its name only, and cannot be
+grouped by or exported. ``call_method`` runs the methods of a model, such
+as ``action_confirm``. Of the methods every model has, only the common
+ones to read and write records are available; ``load`` and
+``export_data`` for example are refused.
+
 The check respects the tool's category: read tools check
 ``allow_read``, write tools check ``allow_write``. This layering
 works alongside MCP API key scopes (read-only keys, rate limits)
