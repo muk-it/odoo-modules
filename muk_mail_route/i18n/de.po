@@ -244,6 +244,12 @@ msgstr "Nachrichten"
 #. module: muk_mail_route
 #. odoo-python
 #: code:addons/muk_mail_route/models/mail_thread.py:0
+msgid "Messages cannot be moved out of a channel."
+msgstr "Nachrichten können nicht aus einem Kanal verschoben werden."
+
+#. module: muk_mail_route
+#. odoo-python
+#: code:addons/muk_mail_route/models/mail_thread.py:0
 msgid "Messages moved from %s"
 msgstr "Nachrichten von %s verschoben"
 

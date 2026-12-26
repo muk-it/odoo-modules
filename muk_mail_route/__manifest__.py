@@ -5,7 +5,7 @@
         This module collects mails that could not be routed
         and allows them to be assigned subsequently.
     """,
-    'version': '18.0.1.2.3',
+    'version': '18.0.1.2.4',
     'category': 'Productivity/Mail',
     'license': 'LGPL-3',
     'author': 'MuK IT',
