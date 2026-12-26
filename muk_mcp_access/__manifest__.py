@@ -10,7 +10,7 @@
         first model is added only whitelisted models are exposed — the AI
         agent cannot discover or query anything else.
     """,
-    'version': '17.0.1.2.2',
+    'version': '17.0.1.2.3',
     'category': 'Tools/API',
     'license': 'LGPL-3',
     'author': 'MuK IT',

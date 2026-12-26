@@ -196,15 +196,14 @@ class TestMCPAccessEnforcement(common.TransactionCase):
 
     def test_context_override_cannot_downgrade_write_tool(self):
         self._allow('res.partner', read=True, write=False)
-        with self.assertRaises(AccessError):
-            self._call_tool(
-                'create_records',
-                {
-                    'model': 'res.partner',
-                    'values': {'name': 'MCP_CONTEXT_DOWNGRADE'},
-                    'context': {'mcp_tool_category': 'read'},
-                },
-            )
+        arguments = {
+            'model': 'res.partner',
+            'values': {'name': 'MCP_CONTEXT_DOWNGRADE'},
+            'context': {'mcp_tool_category': 'read'},
+        }
+        for payload in (arguments, list(arguments.items())):
+            with self.subTest(payload=payload), self.assertRaises(AccessError):
+                self._call_tool('create_records', payload)
         self.assertFalse(
             self.env['res.partner'].search(
                 [('name', '=', 'MCP_CONTEXT_DOWNGRADE')],
@@ -333,17 +332,24 @@ class TestMCPAccessEnforcement(common.TransactionCase):
             with self.subTest(tool=name, **arguments), self.assertRaises(AccessError):
                 self._call_tool(name, {'model': 'res.partner', **arguments})
 
-    def test_a_method_of_all_models_is_limited_only_by_an_allowlist(self):
+    def test_an_allowlist_closes_only_the_methods_it_cannot_check(self):
         partner = self._new_partner('MCP_TARGET')
-        arguments = {'model': 'res.partner', 'ids': [partner.id]}
-        export = {**arguments, 'method': 'export_data', 'args': [['name']]}
-        post = {**arguments, 'method': 'message_post', 'kwargs': {'body': 'MCP_POST'}}
-        self.assertTrue(self._call_tool('call_method', export))
+        call = {'model': 'res.partner', 'ids': partner.ids}
+        blocked = (
+            {**call, 'method': 'copy_data'},
+            {**call, 'method': 'export_data', 'args': [['name']]},
+        )
+        for arguments in blocked:
+            self.assertTrue(self._call_tool('call_method', arguments))
         self._allow('res.partner', write=True)
-        with self.assertRaises(AccessError):
-            self._call_tool('call_method', export)
+        for arguments in blocked:
+            with self.subTest(**arguments), self.assertRaises(AccessError):
+                self._call_tool('call_method', arguments)
+        post = {**call, 'method': 'message_post', 'kwargs': {'body': 'MCP_POST'}}
         self.mixin._mcp_call_method(**post)
         self.assertIn('MCP_POST', partner.message_ids[0].body)
+        metadata = self._call_tool('call_method', {**call, 'method': 'get_metadata'})
+        self.assertEqual(metadata[0]['id'], partner.id)
 
     def test_nested_fields_follow_the_read_permission(self):
         self._allow('res.partner', write=True)
