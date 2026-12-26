@@ -79,6 +79,8 @@ Once the allowlist holds an entry, every MCP call is checked against it:
   with the same checks on its arguments. A few generic methods that name
   records or fields of other models in a format of their own, such as ``load``
   and ``export_data``, are refused.
+- On a model that allows only reading, ``call_method`` runs the methods Odoo
+  marks as read-only, in a transaction that cannot write.
 - ``odoo://`` resources are checked against the model and the record they
   belong to. Attachments linked to no record stay readable.
 
@@ -92,8 +94,9 @@ names. The client shows it and repeats the call with the answer:
 - Asking needs the protocol revision ``2026-07-28`` and a client with the
   *elicitation* capability, for example Claude Code. Any other client is
   refused. A client may shorten a long change in its question.
-- ``call_method`` counts as a change whatever the method does. The chats of
-  MuK AI have approvals of their own and are not asked a second time.
+- ``call_method`` counts as a change unless Odoo marks the method as read-only.
+  The chats of MuK AI have approvals of their own and are not asked a second
+  time.
 
 The confirmation guards against mistakes: the client reports the answer, so it
 is no substitute for access rights or a read-only key.
