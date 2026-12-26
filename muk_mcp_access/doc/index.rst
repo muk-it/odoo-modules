@@ -76,9 +76,10 @@ Once the allowlist holds an entry, every MCP call is checked against it:
   matches no search, comes back with its name only, and cannot be grouped by or
   exported.
 - ``call_method`` runs any public method of a model that allows write access,
-  with the same checks on its arguments. A few generic methods that name
-  records or fields of other models in a format of their own, such as ``load``
-  and ``export_data``, are refused.
+  with the same checks on its arguments. A generic method that names records or
+  fields of other models in a format of its own, such as ``load`` or
+  ``export_data``, runs with the allowlist added to the access rights of the
+  user, so it fails when it needs a model that is not listed.
 - On a model that allows only reading, ``call_method`` runs the methods Odoo
   marks as read-only, in a transaction that cannot write.
 - ``odoo://`` resources are checked against the model and the record they

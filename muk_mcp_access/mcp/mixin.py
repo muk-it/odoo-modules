@@ -23,19 +23,42 @@ class MCPMixin(models.AbstractModel):
     # ----------------------------------------------------------
 
     @property
-    def MCP_BLOCKED_METHODS(self) -> frozenset[str]:
-        """Return the methods an allowlist closes on every model.
+    def MCP_CHECKED_METHODS(self) -> frozenset[str]:
+        """Return the generic methods whose arguments an allowlist checks.
 
-        They import, export, copy or read data across models in a format of
-        their own, which the checks of the arguments do not cover.
+        Every other method all models share runs with the allowlist added to
+        the access rights of the user.
         """
         return frozenset(
             {
-                'ai_find_default_records',
-                'copy_data',
-                'export_data',
-                'load',
-                'rest_extract_data',
+                'action_archive',
+                'action_unarchive',
+                'copy',
+                'create',
+                'default_get',
+                'fields_get',
+                'get_gantt_data',
+                'get_view',
+                'get_views',
+                'grid_unavailability',
+                'hierarchy_read',
+                'name_create',
+                'onchange',
+                'onchange_batch',
+                'read',
+                'search_read',
+                'unlink',
+                'web_gantt_reschedule',
+                'web_name_search',
+                'web_read',
+                'web_read_group',
+                'web_resequence',
+                'web_save',
+                'web_save_multi',
+                'web_save_offline',
+                'web_search_read',
+                'web_unlink',
+                'write',
             }
         )
 
@@ -537,12 +560,14 @@ class MCPMixin(models.AbstractModel):
             return super()._mcp_call_method(
                 model, method, ids=ids, args=args, kwargs=kwargs
             )
-        if method in self.MCP_BLOCKED_METHODS:
-            raise AccessError(
-                self.env._(
-                    'Method %s is not available via MCP with an allowlist.', method
+        if hasattr(self.env['base'], method) and method not in self.MCP_CHECKED_METHODS:
+            if self.env.su:
+                raise AccessError(
+                    self.env._(
+                        'Method %s is not available via MCP with an allowlist.', method
+                    )
                 )
-            )
+            self = self.with_context(mcp_access=True)
         positional = list(coerce_json_value(args) or [])
         keyword = dict(coerce_json_value(kwargs) or {})
         self._mcp_assert_defaults_allowed(keyword.get('context') or {})

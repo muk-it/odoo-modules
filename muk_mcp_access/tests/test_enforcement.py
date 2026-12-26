@@ -43,6 +43,7 @@ class TestMCPAccessEnforcement(TransactionCase):
         cls.access_model = cls.env['muk_mcp_access.model']
         cls.tool_model = cls.env['muk_mcp.tool']
         cls.mixin = cls.env['muk_mcp.mixin']
+        cls.user_env = cls.env(user=cls.env.ref('base.user_admin').id, su=False)
         cls.mixin_cls = type(cls.env['muk_mcp.mixin'])
         cls.mixin_cls._mcp_access_nested_write = _nested_write_tool
         invalidate_registry_cache(cls.env)
@@ -71,7 +72,7 @@ class TestMCPAccessEnforcement(TransactionCase):
 
     def _call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         """Invoke an MCP tool the way a cron or direct ORM caller does, with no request bound."""
-        text, _info = self.tool_model._call(name, arguments, self.env)
+        text, _info = self.tool_model._call(name, arguments, self.user_env)
         return json.loads(text) if isinstance(text, str) else text
 
     def _new_partner(self, name: str) -> models.BaseModel:
@@ -243,13 +244,6 @@ class TestMCPAccessEnforcement(TransactionCase):
             (
                 'call_method',
                 {
-                    'method': 'load',
-                    'args': [['name', 'category_id/name'], [['MCP_X', 'MCP_X']]],
-                },
-            ),
-            (
-                'call_method',
-                {
                     'method': 'create',
                     'args': '[{"name": "MCP_X", "category_id": [(0, 0, {"name": "X"})]}]',
                 },
@@ -299,24 +293,58 @@ class TestMCPAccessEnforcement(TransactionCase):
             with self.subTest(tool=name, **arguments), self.assertRaises(AccessError):
                 self._call_tool(name, {'model': 'res.partner', **arguments})
 
-    def test_an_allowlist_closes_only_the_methods_it_cannot_check(self):
-        partner = self._new_partner('MCP_TARGET')
+    def test_a_generic_method_reaches_only_listed_models_and_records(self):
+        partner, hidden = map(self._new_partner, ('MCP_TARGET', 'MCP_HIDDEN'))
+        partner.country_id = self.env.ref('base.at')
         call = {'model': 'res.partner', 'ids': partner.ids}
-        blocked = (
+        loads = (
+            [['.id', 'ref'], [[str(hidden.id), 'changed']]],
+            [['name', 'category_id/name'], [['MCP_X', 'MCP_X']]],
+        )
+        allowed = (
             {**call, 'method': 'copy_data'},
             {**call, 'method': 'export_data', 'args': [['name']]},
         )
-        for arguments in blocked:
+        refused = (
+            {**call, 'method': 'export_data', 'args': [['country_id/code']]},
+            {**call, 'method': 'export_data', 'ids': hidden.ids, 'args': [['name']]},
+        )
+        for arguments in (*allowed, *refused):
             self.assertTrue(self._call_tool('call_method', arguments))
+        load = {'model': 'res.partner', 'method': 'load', 'args': loads[0]}
+        self.assertTrue(self._call_tool('call_method', load)['ids'])
         self._allow('res.partner', write=True)
-        for arguments in blocked:
+        self.access_model.search([]).domain = "[('name', '!=', 'MCP_HIDDEN')]"
+        hidden.ref = False
+        for arguments in allowed:
+            with self.subTest(**arguments):
+                self.assertTrue(self._call_tool('call_method', arguments))
+            with self.subTest(superuser=True, **arguments):
+                with self.assertRaises(AccessError):
+                    self.tool_model._call('call_method', arguments, self.env)
+        for arguments in refused:
             with self.subTest(**arguments), self.assertRaises(AccessError):
                 self._call_tool('call_method', arguments)
+        with self.assertRaisesRegex(AccessError, 'res.country.*via MCP'):
+            self._call_tool('call_method', refused[0])
+        for args in loads:
+            with self.subTest(load=args):
+                result = self._call_tool('call_method', {**load, 'args': args})
+                self.assertFalse(result['ids'])
+        self.assertFalse(hidden.ref)
+        self.assertFalse(self.env['res.partner'].search([('name', '=', 'MCP_X')]))
         post = {**call, 'method': 'message_post', 'kwargs': {'body': 'MCP_POST'}}
         self.mixin._mcp_call_method(**post)
         self.assertIn('MCP_POST', partner.message_ids[0].body)
         metadata = self._call_tool('call_method', {**call, 'method': 'get_metadata'})
         self.assertEqual(metadata[0]['id'], partner.id)
+        views = {
+            **call,
+            'ids': None,
+            'method': 'get_views',
+            'args': [[[False, 'form']]],
+        }
+        self.assertIn('form', self._call_tool('call_method', views)['views'])
 
     def test_a_read_only_model_runs_only_methods_that_cannot_write(self):
         partner = self._new_partner('MCP_TARGET')

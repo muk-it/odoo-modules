@@ -16,7 +16,7 @@ class TestMCPAccessModel(TransactionCase):
         """Resolve the access, mixin and model records the tests use."""
         super().setUpClass()
         cls.access_model = cls.env['muk_mcp_access.model']
-        cls.mixin = cls.env['muk_mcp.mixin']
+        cls.mixin = cls.env['muk_mcp.mixin'].with_user(cls.env.ref('base.user_admin'))
         cls.partner_model = cls.env.ref('base.model_res_partner')
         cls.user_model = cls.env.ref('base.model_res_users')
         cls.country_model = cls.env.ref('base.model_res_country')
