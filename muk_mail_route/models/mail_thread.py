@@ -3,6 +3,7 @@ from __future__ import annotations
 from markupsafe import Markup
 
 from odoo import api, models
+from odoo.exceptions import UserError
 
 
 class MailThread(models.AbstractModel):
@@ -55,7 +56,11 @@ class MailThread(models.AbstractModel):
     def _mail_route_receive(
         self, messages, internal: bool = False, notify: bool = False
     ) -> None:
-        """Move the messages, and the attachments only they use, onto the record."""
+        """Move the messages, and the attachments only they use, onto the record.
+
+        :raise AccessError: without write access to a record the messages leave
+        :raise UserError: when a message belongs to a channel
+        """
         messages = messages.sudo()
         attachments = (
             messages.attachment_ids
@@ -67,9 +72,14 @@ class MailThread(models.AbstractModel):
             ).attachment_ids
         )
         for model, grouped in messages.grouped('model').items():
-            sources = self.env[model].sudo().browse(grouped.mapped('res_id'))
+            if model == 'discuss.channel':
+                raise UserError(
+                    self.env._('Messages cannot be moved out of a channel.')
+                )
+            sources = self.env[model].browse(grouped.mapped('res_id'))
+            sources.check_access('write')
             if 'message_main_attachment_id' in sources._fields:
-                sources.filtered(
+                sources.sudo().filtered(
                     lambda source: source.message_main_attachment_id in attachments
                 ).message_main_attachment_id = False
         (
