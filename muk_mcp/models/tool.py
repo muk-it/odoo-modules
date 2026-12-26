@@ -110,11 +110,7 @@ class MCPTool(models.Model):
         env: Environment,
         enforce_scope: str | None,
     ) -> str:
-        """Return the category a call runs with.
-
-        Without write access, ``call_method`` reads if Odoo marks the method as
-        read-only.
-        """
+        """Return the category a call runs with."""
         model, method = str(arguments.get('model')), str(arguments.get('method'))
         if entry.get('method') != '_mcp_call_method' or self._is_write_allowed(
             model, env, enforce_scope
