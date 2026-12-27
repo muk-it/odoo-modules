@@ -23,6 +23,7 @@ from odoo.addons.muk_mcp.tools.logger import LoggerProxy
 from odoo.addons.muk_mcp.tools.protocol import (
     ToolContent, format_internal_error, make_text_content, make_tool_result,
 )
+from odoo.addons.muk_mcp.tools.uri import EMBEDDED_REFERENCE
 
 PG_CONCURRENCY_EXCEPTIONS_TO_RETRY = (
     psycopg2.errors.LockNotAvailable,
@@ -188,6 +189,11 @@ class MCPTool(models.Model):
         self._check_scope(entry['category'], enforce_scope)
         if isinstance(context_override := arguments.pop('context', None), dict):
             env = env(context={**env.context, **context_override})
+        if entry['category'] != 'read':
+            restore = env['muk_mcp.mixin']._mcp_embedded_file
+            arguments = json.loads(
+                EMBEDDED_REFERENCE.sub(restore, json.dumps(arguments))
+            )
         if entry['kind'] == 'db':
             text = self.sudo().browse(entry['id'])._run(arguments, env)
             raw_result = None
