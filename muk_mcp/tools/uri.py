@@ -1,7 +1,14 @@
 from __future__ import annotations
 
+import re
+from hashlib import sha1
 from typing import Any
 from urllib.parse import urlparse
+
+EMBEDDED_FILE = re.compile(r'data:[\w.+/-]+(?:;[\w.+=-]+)*;base64,[A-Za-z0-9+/=]+')
+EMBEDDED_REFERENCE = re.compile(
+    r'odoo://record/([\w.]+)/(\d+)/(\w+)#([0-9a-f]{12})',
+)
 
 
 def attachment_uri(attachment_id: int) -> str:
@@ -12,6 +19,16 @@ def attachment_uri(attachment_id: int) -> str:
 def record_field_uri(model: str, record_id: int, field: str) -> str:
     """Build the ``odoo://`` URI for a single record field."""
     return f'odoo://record/{model}/{record_id}/{field}'
+
+
+def file_digest(data_uri: str) -> str:
+    """Return the short hash that names an embedded file in a reference."""
+    return sha1(data_uri.encode(), usedforsecurity=False).hexdigest()[:12]
+
+
+def omit_embedded_files(text: str, uri: str) -> str:
+    """Replace the base64 files in ``text`` with references below the field ``uri``."""
+    return EMBEDDED_FILE.sub(lambda match: f'{uri}#{file_digest(match[0])}', text)
 
 
 def parse_uri(uri: str | None) -> tuple[str, dict[str, Any]] | None:

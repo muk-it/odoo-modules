@@ -277,9 +277,12 @@ built-in tools organized into two categories:
 - ``create_records`` — Create new records with support for relational
   field command tuples.
 - ``update_records`` — Update existing records by ID (partial writes).
+  An image embedded in an HTML field is read as an
+  ``odoo://record/<model>/<id>/<field>#...`` reference: keep it to keep the
+  image, remove it to remove the image, embed a new one as a ``data:`` URI.
 - ``delete_records`` — Permanently delete records by ID.
 - ``post_message`` — Post comments or internal notes on a record's
-  chatter thread.
+  chatter thread and notify the contacts it mentions.
 - ``schedule_activity`` — Schedule an activity on a record, by type name,
   for a user and a due date.
 - ``upload_file`` — Put a file into a binary field or onto a record as an

@@ -46,7 +46,7 @@ class MCPMixin(models.AbstractModel):
                 'method': {
                     'type': 'string',
                     'description': (
-                        'Public method name (e.g. "action_confirm", "action_post", "message_post").'
+                        'Public method name (e.g. "action_confirm", "action_post").'
                     ),
                 },
                 'ids': ids_field(
