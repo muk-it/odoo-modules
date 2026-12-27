@@ -9,6 +9,7 @@ from odoo.tests import TransactionCase
 
 from odoo.addons.muk_mcp.core.registry import invalidate_registry_cache
 from odoo.addons.muk_mcp.core.tool import mcp_tool
+from odoo.addons.muk_mcp.tools.uri import omit_embedded_files, record_field_uri
 
 
 @mcp_tool(
@@ -305,6 +306,28 @@ class TestMCPAccessEnforcement(TransactionCase):
         for name, arguments in (calls[0], *calls[2:]):
             with self.subTest(tool=name, visible=True, **arguments):
                 self.assertTrue(self._call_tool(name, {**visible, **arguments}))
+
+    def test_an_embedded_image_is_restored_only_from_a_readable_record(self):
+        self._allow('res.partner')
+        self._allow('res.company', write=True)
+        partner = self.env['res.partner'].create(
+            {
+                'name': 'Image source',
+                'comment': '<img src="data:image/png;base64,iVBORw0KGgo=">',
+            }
+        )
+        uri = record_field_uri('res.partner', partner.id, 'comment')
+        arguments = {
+            'model': 'res.company',
+            'ids': self.env.company.ids,
+            'values': {'report_footer': omit_embedded_files(partner.comment, uri)},
+        }
+        self._call_tool('update_records', arguments)
+        self.assertEqual(self.env.company.report_footer, partner.comment)
+        entry = self.access_model.search([('model_name', '=', 'res.partner')])
+        entry.domain = repr([('id', '!=', partner.id)])
+        with self.assertRaisesRegex(AccessError, 'not accessible via MCP'):
+            self._call_tool('update_records', arguments)
 
     def test_methods_run_only_where_the_entry_allows_them(self):
         partner, hidden = map(self._new_partner, ('MCP_TARGET', 'MCP_HIDDEN'))
