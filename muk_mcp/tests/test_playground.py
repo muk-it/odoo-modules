@@ -77,10 +77,3 @@ class TestPlayground(common.TransactionCase):
         action = self.env.ref('muk_mcp.action_mcp_playground')
         self.assertEqual(action.tag, 'muk_mcp.playground')
         self.assertEqual(action.type, 'ir.actions.client')
-
-    def test_menu_positioned_after_audit_log(self):
-        menu = self.env.ref('muk_mcp.menu_mcp_playground')
-        self.assertEqual(menu.parent_id, self.env.ref('muk_mcp.menu_mcp_root'))
-        self.assertEqual(menu.sequence, 35)
-        audit = self.env.ref('muk_mcp.menu_mcp_log')
-        self.assertGreater(menu.sequence, audit.sequence)

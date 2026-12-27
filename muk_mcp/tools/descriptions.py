@@ -66,6 +66,13 @@ def domain_field(extra_note=''):
     return {'type': 'string', 'description': description}
 
 
+READ_VALUES_NOTE = (
+    'Binary fields come back as a resource URI, or false when empty. An image '
+    'embedded in HTML comes back as an odoo://record/... reference: keep it '
+    'unchanged when you write the HTML back, and the image is kept.'
+)
+
+
 def fields_field(*, example=None, extra_note=''):
     parts = ['Field names to return.']
     if extra_note:
