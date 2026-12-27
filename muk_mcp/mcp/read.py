@@ -7,7 +7,8 @@ from odoo.exceptions import UserError
 
 from odoo.addons.muk_mcp.core.tool import mcp_tool
 from odoo.addons.muk_mcp.tools.common import coerce_json_value
-from odoo.addons.muk_mcp.tools.uri import record_field_uri
+from odoo.addons.muk_mcp.tools.descriptions import READ_VALUES_NOTE
+from odoo.addons.muk_mcp.tools.uri import omit_embedded_files, record_field_uri
 
 
 class MCPMixin(models.AbstractModel):
@@ -22,10 +23,15 @@ class MCPMixin(models.AbstractModel):
     def _mcp_read(
         self, records: models.BaseModel, fields: list[str]
     ) -> list[dict[str, Any]]:
-        """Read ``fields`` of ``records``, binary fields as resource URIs without their content."""
+        """Read ``fields`` of ``records``, with URIs in place of binary and embedded files."""
         rows = records.with_context(bin_size=True).read(fields)
         binary = [name for name in fields if records._fields[name].type == 'binary']
         for row in rows:
+            for name, value in row.items():
+                if isinstance(value, str):
+                    row[name] = omit_embedded_files(
+                        value, record_field_uri(records._name, row['id'], name)
+                    )
             for name in binary:
                 row[name] = row[name] and record_field_uri(
                     records._name, row['id'], name
@@ -117,9 +123,8 @@ class MCPMixin(models.AbstractModel):
                     'type': 'array',
                     'items': {'type': 'string'},
                     'description': (
-                        "Field names to return. Binary fields come back as a "
-                        "resource URI, or false when empty. Example: "
-                        "['name','email','phone','state']."
+                        f'Field names to return. {READ_VALUES_NOTE} '
+                        "Example: ['name','email','phone','state']."
                     ),
                 },
                 'limit': {
@@ -199,8 +204,7 @@ class MCPMixin(models.AbstractModel):
                     'type': 'array',
                     'items': {'type': 'string'},
                     'description': (
-                        'Field names to return. Binary fields come back as a '
-                        'resource URI, or false when empty.'
+                        f'Field names to return. {READ_VALUES_NOTE}'
                     ),
                 },
                 'context': {

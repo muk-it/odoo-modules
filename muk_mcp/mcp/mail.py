@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from lxml import html
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
@@ -129,7 +130,9 @@ class MCPMixin(models.AbstractModel):
         name='post_message',
         description=(
             "Post on a record's chatter: type 'comment' notifies the followers, "
-            "'note' is an internal note only internal users see."
+            "'note' is an internal note only internal users see. Mention a contact "
+            'to notify them: <a href="#" data-oe-model="res.partner" '
+            'data-oe-id="ID">@Name</a>.'
         ),
         input_schema={
             'type': 'object',
@@ -153,11 +156,16 @@ class MCPMixin(models.AbstractModel):
     def _mcp_post_message(
         self, model: str, id: int, body: str, type: str = 'comment'
     ) -> dict[str, Any]:
-        """Post ``body`` as a comment or an internal note on a record."""
+        """Post ``body`` on a record and notify the contacts it mentions."""
         record = self._mcp_mail_record(model, id, 'is_mail_thread')
+        mentions = html.fragment_fromstring(body, create_parent=True).xpath(
+            './/a[@data-oe-model="res.partner"]'
+            '[starts-with(normalize-space(), "@")]/@data-oe-id'
+        )
         message = record.message_post(
             body=Markup(body),
             message_type='comment',
+            partner_ids=list(map(int, mentions)),
             subtype_xmlid='mail.mt_note' if type == 'note' else 'mail.mt_comment',
         )
         return {'id': message.id, 'date': fields.Datetime.to_string(message.date)}
