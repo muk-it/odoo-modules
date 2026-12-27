@@ -6,6 +6,7 @@ from odoo import api, models
 
 from odoo.addons.muk_mcp.core.tool import mcp_tool
 from odoo.addons.muk_mcp.tools.descriptions import (
+    READ_VALUES_NOTE,
     context_field,
     domain_field,
     fields_field,
@@ -13,7 +14,7 @@ from odoo.addons.muk_mcp.tools.descriptions import (
     model_field,
 )
 from odoo.addons.muk_mcp.tools.parser import coerce_json_value
-from odoo.addons.muk_mcp.tools.uri import record_field_uri
+from odoo.addons.muk_mcp.tools.uri import omit_embedded_files, record_field_uri
 
 
 class MCPMixin(models.AbstractModel):
@@ -29,7 +30,7 @@ class MCPMixin(models.AbstractModel):
     def _mcp_read(
         self, records: models.BaseModel, fields: list[str]
     ) -> list[dict[str, Any]]:
-        """Read ``fields`` of ``records``, binary fields as resource URIs without their content."""
+        """Read ``fields`` of ``records``, with URIs in place of binary and embedded files."""
         binary = [
             name
             for name in fields
@@ -39,6 +40,11 @@ class MCPMixin(models.AbstractModel):
             records.check_field_access(records._fields[name], 'read')
         rows = records.read([name for name in fields if name not in binary] or ['id'])
         for row, record in zip(rows, records, strict=True):
+            for name, value in row.items():
+                if isinstance(value, str):
+                    row[name] = omit_embedded_files(
+                        value, record_field_uri(records._name, record.id, name)
+                    )
             for name in binary:
                 row[name] = (
                     record[name] and record_field_uri(records._name, record.id, name)
@@ -95,9 +101,7 @@ class MCPMixin(models.AbstractModel):
             'properties': {
                 'model': model_field(),
                 'domain': domain_field(),
-                'fields': fields_field(
-                    extra_note='Binary fields come back as a resource URI, or false when empty.'
-                ),
+                'fields': fields_field(extra_note=READ_VALUES_NOTE),
                 'limit': {
                     'type': 'integer',
                     'default': 80,
@@ -156,9 +160,7 @@ class MCPMixin(models.AbstractModel):
             'properties': {
                 'model': model_field(),
                 'ids': ids_field('read'),
-                'fields': fields_field(
-                    extra_note='Binary fields come back as a resource URI, or false when empty.'
-                ),
+                'fields': fields_field(extra_note=READ_VALUES_NOTE),
                 'context': context_field(),
             },
             'required': ['model', 'ids'],

@@ -186,7 +186,8 @@ Write tools:
 
 - `create_records`, `update_records`, `delete_records`: write records,
   relational fields as Odoo command lists.
-- `post_message`: post a message or an internal note on a record.
+- `post_message`: post a message or an internal note on a record and notify
+  the contacts it mentions.
 - `schedule_activity`: schedule an activity on a record, by type name,
   for a user and a due date.
 - `upload_file`: put a file into a binary field or onto a record as an
@@ -208,6 +209,11 @@ the file when it needs it, through `read_resource` or `resources/read`.
 `odoo://attachment/<id>` addresses an attachment. Text comes back as text,
 images and audio as typed content, anything else as a base64 blob; indexed
 documents can also be read as their extracted text.
+
+An image embedded in an HTML field comes back as such a URI with a `#`
+suffix. A client that writes the HTML back keeps the URI where the image
+stays, removes it to remove the image, and embeds a new image as a `data:`
+URI.
 
 **Prompts**
 

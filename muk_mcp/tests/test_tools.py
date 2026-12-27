@@ -250,6 +250,51 @@ class TestMcpTools(MCPToolCase):
         self.assertEqual(created['ignored_fields'], ['is_company'])
         self.assertFalse(self.env['res.partner'].browse(created['id']).is_company)
 
+    def test_embedded_images_are_read_as_references_and_written_back(self):
+        self.user.group_ids += self.env.ref('base.group_partner_manager')
+        image = f'<img src="data:image/png;base64,{PNG}">'
+        partner = self.partner_a
+        partner.comment = f'<p>Before</p>{image}'
+        target = {'model': 'res.partner', 'ids': partner.ids}
+        [row] = self.call_tool(
+            'read_records', {**target, 'fields': ['comment']}, user=self.user
+        )
+        self.assertNotIn('base64', row['comment'])
+        edited = row['comment'].replace('Before', 'After') + image
+        for tool, arguments in (
+            ('update_records', {'values': {'comment': edited}}),
+            ('call_method', {'method': 'write', 'args': [{'comment': edited}]}),
+        ):
+            with self.subTest(tool):
+                partner.comment = f'<p>Before</p>{image}'
+                self.call_tool(tool, {**target, **arguments}, user=self.user)
+                self.assertIn('After', partner.comment)
+                self.assertEqual(partner.comment.count(PNG), 2)
+        partner.comment = False
+        with self.assertRaisesRegex(UserError, 'does not exist'):
+            self.call_tool(
+                'update_records',
+                {**target, 'values': {'comment': edited}},
+                user=self.user,
+            )
+
+    def test_post_message_notifies_the_mentioned_contacts(self):
+        for text, notified in (('@Partner B', self.partner_b), ('Partner B', [])):
+            with self.subTest(text):
+                result = self.call_tool(
+                    'post_message',
+                    {
+                        'model': 'res.partner',
+                        'id': self.partner_a.id,
+                        'body': '<a data-oe-model="res.partner" '
+                        f'data-oe-id="{self.partner_b.id}">{text}</a>',
+                        'type': 'note',
+                    },
+                    user=self.user,
+                )
+                message = self.env['mail.message'].browse(result['id'])
+                self.assertEqual(list(message.notified_partner_ids), list(notified))
+
     def test_chatter_tools(self):
         posted = self.call_tool(
             'post_message',

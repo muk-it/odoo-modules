@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import mimetypes
 from collections.abc import Callable
+from re import Match
 from typing import Any
 
 from odoo import api, models
@@ -13,7 +14,7 @@ from odoo.tools import BinaryBytes
 from odoo.addons.muk_mcp.tools.common import CREDENTIAL_MODELS
 from odoo.addons.muk_mcp.tools.content import make_resource_entry, normalize_mimetype
 from odoo.addons.muk_mcp.tools.parser import normalize_ids
-from odoo.addons.muk_mcp.tools.uri import parse_uri
+from odoo.addons.muk_mcp.tools.uri import EMBEDDED_FILE, file_digest, parse_uri
 
 
 class MCPMixin(models.AbstractModel):
@@ -64,6 +65,19 @@ class MCPMixin(models.AbstractModel):
                 self.env._('Record %(model)s/%(id)s not found', model=model, id=res_id)
             )
         return record
+
+    @api.model
+    def _mcp_embedded_file(self, reference: Match) -> str:
+        """Return the base64 file a reference handed out by a read tool stands for.
+
+        :raise UserError: when the field does not hold the file.
+        """
+        model, res_id, field, digest = reference.groups()
+        [values] = self._mcp_record(model, int(res_id)).read([field])
+        for file in EMBEDDED_FILE.findall(str(values[field])):
+            if file_digest(file) == digest:
+                return file
+        raise UserError(self.env._('Resource %s does not exist.', reference[0]))
 
     @api.model
     def _mcp_file_result(
