@@ -35,6 +35,11 @@ class MCPModelSelectionWizard(models.TransientModel):
         default=False,
     )
 
+    allow_call = fields.Boolean(
+        string='Methods',
+        default=False,
+    )
+
     # ----------------------------------------------------------
     # Actions
     # ----------------------------------------------------------
@@ -48,6 +53,7 @@ class MCPModelSelectionWizard(models.TransientModel):
                 'model_id': model.id,
                 'allow_read': self.allow_read,
                 'allow_write': self.allow_write,
+                'allow_call': self.allow_call,
             }
             for model in self.model_ids
             if model.id not in existing

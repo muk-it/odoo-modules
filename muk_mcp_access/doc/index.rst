@@ -41,7 +41,9 @@ Each entry controls:
 - **Read** — model is visible in ``list_models`` and queryable via
   ``search_read``, ``read_records``, ``describe_model``, etc.
 - **Write** — model is writable via ``create_records``,
-  ``update_records``, ``delete_records``, and ``call_method``.
+  ``update_records`` and ``delete_records``.
+- **Methods** — ``call_method`` accepts the model. Off by default, see
+  below for what a method can reach.
 - **Ask** — the user is asked in the AI client before
   a write tool runs on the model. A client that cannot ask is refused.
 
@@ -81,12 +83,13 @@ related model and its record domain as well. A related record outside that
 domain matches no search, comes back with its name only, and cannot be
 grouped by or exported.
 
-``call_method`` runs any public method of a model that allows write
-access, with the same checks on its arguments. A few generic methods that
-name records or fields of other models in a format of their own, such as
-``load`` and ``export_data``, are refused. On a model that allows only
-reading, it runs the methods Odoo marks as read-only, in a transaction that
-cannot write.
+``call_method`` runs any public method of a model with *Methods* on, with
+the rights of the user. Only the ids it is called on are checked against
+the record domain: a method such as ``load``, ``export_data`` or
+``action_confirm`` may read or change other records and models, listed or
+not. Leave *Methods* off where the whitelist has to hold strictly. With
+*Methods* but without *Write*, it runs the methods Odoo marks as read-only,
+in a transaction that cannot write.
 
 The check respects the tool's category: read tools check
 ``allow_read``, write tools check ``allow_write``. This layering

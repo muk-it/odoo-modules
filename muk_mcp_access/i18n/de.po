@@ -111,6 +111,12 @@ msgid "Default Permissions"
 msgstr "Standardberechtigungen"
 
 #. module: muk_mcp_access
+#. odoo-python
+#: code:addons/muk_mcp_access/mcp/mixin.py:0
+msgid "Default values cannot change related records via MCP."
+msgstr "Standardwerte können über MCP keine verknüpften Datensätze ändern."
+
+#. module: muk_mcp_access
 #: model:ir.model.fields,field_description:muk_mcp_access.field_muk_mcp_access_confirmation__digest
 msgid "Digest"
 msgstr ""
@@ -162,6 +168,20 @@ msgid "Last Updated on"
 msgstr "Zuletzt aktualisiert am"
 
 #. module: muk_mcp_access
+#: model:ir.model.fields,help:muk_mcp_access.field_muk_mcp_access_model__allow_call
+msgid ""
+"Let agents call the public methods of this model. A method runs with the "
+"rights of the user and may read or change records of models that are not "
+"listed or outside the record domain. Without Write, only methods Odoo marks "
+"as read-only run."
+msgstr ""
+"Agenten dürfen die öffentlichen Methoden dieses Modells aufrufen. Eine "
+"Methode läuft mit den Rechten des Benutzers und kann Datensätze von Modellen"
+" lesen oder ändern, die nicht gelistet sind oder außerhalb der Datensatz-"
+"Domain liegen. Ohne Schreiben laufen nur Methoden, die Odoo als nur lesend "
+"kennzeichnet."
+
+#. module: muk_mcp_access
 #: model:ir.model,name:muk_mcp_access.model_muk_mcp_access_confirmation
 msgid "MCP Confirmation"
 msgstr "MCP-Bestätigung"
@@ -192,21 +212,27 @@ msgid "Manage Model Access"
 msgstr "Modellzugriff verwalten"
 
 #. module: muk_mcp_access
+#: model:ir.model.fields,field_description:muk_mcp_access.field_muk_mcp_access_model__allow_call
+#: model:ir.model.fields,field_description:muk_mcp_access.field_muk_mcp_access_model_selection__allow_call
+#: model_terms:ir.ui.view,arch_db:muk_mcp_access.view_mcp_access_model_search
+msgid "Methods"
+msgstr "Methoden"
+
+#. module: muk_mcp_access
+#. odoo-python
+#: code:addons/muk_mcp_access/mcp/mixin.py:0
+msgid ""
+"Methods of %(model)r cannot be called via MCP. An administrator can allow it"
+" with \"Methods\" in the model access list."
+msgstr ""
+"Methoden von %(model)r können über MCP nicht aufgerufen werden. Ein "
+"Administrator kann das mit \"Methoden\" in der Modell-Zugriffsliste "
+"erlauben."
+
+#. module: muk_mcp_access
 #: model:ir.model.fields,field_description:muk_mcp_access.field_muk_mcp_access_model__model_id
 msgid "Model"
 msgstr "Modell"
-
-#. module: muk_mcp_access
-#. odoo-python
-#: code:addons/muk_mcp_access/mcp/mixin.py:0
-msgid "Default values cannot change related records via MCP."
-msgstr "Standardwerte können über MCP keine verknüpften Datensätze ändern."
-
-#. module: muk_mcp_access
-#. odoo-python
-#: code:addons/muk_mcp_access/mcp/mixin.py:0
-msgid "Method %s is not available via MCP with an allowlist."
-msgstr "Methode %s ist mit einer Freigabeliste über MCP nicht verfügbar."
 
 #. module: muk_mcp_access
 #. odoo-python
