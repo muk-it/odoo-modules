@@ -69,8 +69,10 @@
 					read/write access for each model independently. Read-only
 					entries allow <code>search_read</code>, <code>describe_model</code>,
 					and <code>export_records</code>; write entries additionally allow
-					<code>create_records</code>, <code>update_records</code>,
-					<code>delete_records</code>, and <code>call_method</code>.
+					<code>create_records</code>, <code>update_records</code>
+					and <code>delete_records</code>. Method calls have a switch of
+					their own: a method runs with the rights of the user and may
+					reach other models.
 				</li>
 			</ul>
 		</div>

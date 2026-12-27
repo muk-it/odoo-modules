@@ -19,6 +19,7 @@
 					<group string="Default Permissions">
 						<field name="allow_read"/>
 						<field name="allow_write"/>
+						<field name="allow_call" attrs="{'invisible': [('allow_write', '=', False)]}"/>
 					</group>
 				</sheet>
 				<footer>
