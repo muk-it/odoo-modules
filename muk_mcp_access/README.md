@@ -19,7 +19,8 @@ Each entry controls:
 - **Read** -- model is visible in `list_models` and queryable via
   `search_read`, `read_records`, `describe_model`, etc.
 - **Write** -- model is writable via `create_records`,
-  `update_records`, `delete_records`, and `call_method`.
+  `update_records` and `delete_records`.
+- **Methods** -- `call_method` accepts the model. Off by default.
 - **Ask** -- the user is asked in the AI client before
   a write tool runs on the model. A client that cannot ask is refused.
 
@@ -48,11 +49,10 @@ three restrictions:
    and those on models a module declares as MCP payload carriers,
    stay readable.
 
-`call_method` is covered too. A method called on record ids checks
-those ids against the record domain; a model-level method
-(`search_read`, `web_search_read`, `create`, ...) gets the record
-domain merged into its `domain` argument, and any record it returns
-is checked against the domain, the call being rolled back otherwise.
+`call_method` runs any public method of a model with _Methods_ on, with
+the rights of the user. Only the ids it is called on are checked against
+the record domain: a method may read or change other records and models,
+listed or not. Leave _Methods_ off where the whitelist has to hold strictly.
 
 When a model asks before changes, the first call of a write tool
 changes nothing and returns a question with the tool, its arguments and
