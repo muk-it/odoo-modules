@@ -10,7 +10,7 @@ class MCPModelSelectionWizard(models.TransientModel):
     _description = 'MCP Model Selection Wizard'
     _explanation = (
         'A wizard that adds several models to the MCP model allowlist at '
-        'once, with the same read and write permission for each.'
+        'once, with the same permissions for each.'
     )
 
     # ----------------------------------------------------------
@@ -39,6 +39,11 @@ class MCPModelSelectionWizard(models.TransientModel):
         default=False,
     )
 
+    allow_call = fields.Boolean(
+        string='Methods',
+        default=False,
+    )
+
     # ----------------------------------------------------------
     # Actions
     # ----------------------------------------------------------
@@ -52,6 +57,7 @@ class MCPModelSelectionWizard(models.TransientModel):
                 'model_id': model.id,
                 'allow_read': self.allow_read,
                 'allow_write': self.allow_write,
+                'allow_call': self.allow_call,
             }
             for model in self.model_ids
             if model.id not in existing

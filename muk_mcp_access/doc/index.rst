@@ -44,7 +44,9 @@ Each entry sets:
   (``search_read``, ``read_records``, ``describe_model``, ``export_records``,
   ``print_report``, ...) accept it.
 - *Write*: the write tools (``create_records``, ``update_records``,
-  ``delete_records``, ``call_method``, ...) accept it.
+  ``delete_records``, ...) accept it.
+- *Methods*: ``call_method`` accepts it. Off by default, see below for what a
+  method can reach.
 - *Ask*: the user is asked in the AI client before a write tool
   runs on the model. A client that cannot ask is refused, so leave it off for
   models such a client has to change.
@@ -67,21 +69,18 @@ Once the allowlist holds an entry, every MCP call is checked against it:
 - ``list_models`` returns only the models listed for reading, so an agent
   cannot discover the others.
 - A record domain is merged into every search and checked for every record id
-  a tool receives. A model-level ``call_method`` gets the domain merged into
-  its ``domain`` argument, and a call that returns a record outside it is
-  rolled back.
+  a tool receives.
 - Field paths in domains, groups and exports, and the fields and
   records a write reaches through a relation, are checked against the related
   model and its record domain as well. A related record outside that domain
   matches no search, comes back with its name only, and cannot be grouped by or
   exported.
-- ``call_method`` runs any public method of a model that allows write access,
-  with the same checks on its arguments. A method all models share, such as
-  ``copy``, ``load`` or ``export_data``, cannot change a model that is not
-  listed, read its fields through a path, or return more than the name of its
-  records. A method of the model itself, such as ``action_confirm``, runs with
-  the rights of the user and may create or change records of other models.
-- On a model that allows only reading, ``call_method`` runs the methods Odoo
+- ``call_method`` runs any public method of a model with *Methods* on, with the
+  rights of the user. Only the ids it is called on are checked against the
+  record domain: a method such as ``load``, ``export_data`` or
+  ``action_confirm`` may read or change other records and models, listed or
+  not. Leave *Methods* off where the allowlist has to hold strictly.
+- With *Methods* but without *Write*, ``call_method`` runs the methods Odoo
   marks as read-only, in a transaction that cannot write.
 - ``odoo://`` resources are checked against the model and the record they
   belong to. Attachments linked to no record stay readable.

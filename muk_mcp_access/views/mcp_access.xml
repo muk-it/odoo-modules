@@ -14,6 +14,7 @@
 				<separator/>
 				<filter name="allow_read" string="Read" domain="[('allow_read', '=', True)]"/>
 				<filter name="allow_write" string="Write" domain="[('allow_write', '=', True)]"/>
+				<filter name="allow_call" string="Methods" domain="[('allow_call', '=', True)]"/>
 				<filter
 					name="confirm_write"
 					string="Ask"
@@ -44,6 +45,7 @@
 				<field name="model_name" optional="hide"/>
 				<field name="allow_read" widget="boolean_toggle"/>
 				<field name="allow_write" widget="boolean_toggle"/>
+				<field name="allow_call" widget="boolean_toggle"/>
 				<field
 					name="confirm_write"
 					widget="boolean_toggle"
@@ -80,6 +82,7 @@
 						<group>
 							<field name="allow_read"/>
 							<field name="allow_write"/>
+							<field name="allow_call"/>
 							<field name="confirm_write" invisible="not allow_write"/>
 							<field name="active" invisible="1"/>
 						</group>

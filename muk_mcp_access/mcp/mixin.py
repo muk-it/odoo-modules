@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import inspect
-import re
 import secrets
-from collections.abc import Callable
 from typing import Any
 
 from odoo import api, models
@@ -192,130 +189,17 @@ class MCPMixin(models.AbstractModel):
             )
 
     @api.model
-    def _mcp_restrict_specification(
-        self,
-        model: str | None,
-        specification: dict[str, Any],
-    ) -> dict[str, Any]:
-        """Reduce the nested fields of an unexposed model to the record name."""
-        access = self.env['muk_mcp_access.model']
-        fields = self.env[model]._fields if model else {}
-        result = {}
-        for name, spec in specification.items():
-            field = fields.get(name)
-            comodel = getattr(field, 'comodel_name', None)
-            if nested := spec and spec.get('fields'):
-                if comodel and access._is_model_allowed(comodel, 'read'):
-                    nested = self._mcp_restrict_specification(comodel, nested)
-                elif field and field.type == 'properties':
-                    nested = self._mcp_restrict_specification(None, nested)
-                else:
-                    nested = {
-                        key: {} for key in nested if key in ('id', 'display_name')
-                    }
-                spec = {**spec, 'fields': nested}
-            result[name] = spec
-        return result
-
-    @api.model
-    def _mcp_restrict_rows(self, model: str, rows: list[dict[str, Any]]) -> None:
-        """Reduce nested records that are not readable via MCP to the record name."""
-        access = self.env['muk_mcp_access.model']
-        for name, field in self.env[model]._fields.items():
-            if not field.relational:
-                continue
-            values = [row[name] for row in rows if name in row]
-            nested = []
-            for value in values:
-                for item in value if isinstance(value, list | tuple) else [value]:
-                    if isinstance(item, dict) and 'id' in item:
-                        nested.append((item['id'], item))
-                    elif isinstance(item, list | tuple) and len(item) == 3:
-                        if isinstance(item[2], dict):
-                            nested.append((item[1], item[2]))
-            closed = nested and not access._is_model_allowed(field.comodel_name)
-            ids = [rid for rid, _row in nested if rid and isinstance(rid, int)]
-            hidden = set(ids) - self._mcp_allowed_ids(field.comodel_name, ids)
-            for rid, row in nested:
-                if closed or rid in hidden:
-                    for key in row.keys() - {'id', 'display_name'}:
-                        del row[key]
-            if nested:
-                self._mcp_restrict_rows(
-                    field.comodel_name, [row for _id, row in nested]
-                )
-
-    @api.model
-    def _mcp_result_rows(self, result: Any) -> list[dict[str, Any]]:
-        """Return the record values in the result of a method of the web client."""
-        if isinstance(result, list):
-            rows = [row for row in result if isinstance(row, dict)]
-            return rows + [
-                row['value'] for row in rows if isinstance(row.get('value'), dict)
-            ]
-        if not isinstance(result, dict):
-            return []
-        rows = [result, result.get('value'), *(result.get('records') or ())]
-        for group in result.get('groups') or ():
-            if isinstance(group, dict):
-                rows += group.get('__records', ())
-                rows += self._mcp_result_rows(group.get('__groups'))
-        return [row for row in rows if isinstance(row, dict)]
-
-    @api.model
-    def _mcp_assert_paths_allowed(self, model: str, value: Any) -> None:
-        """Assert every field path anywhere in an argument is readable via MCP.
-
-        :raise AccessError: when a path reads a field of an unexposed model.
-        """
-        if isinstance(value, dict):
-            value = [*value, *value.values()]
-        if isinstance(value, list | tuple):
-            for item in value:
-                self._mcp_assert_paths_allowed(model, item)
-        elif isinstance(value, str) and re.fullmatch(r'\w+([./:]+\w+)+', value):
-            path = re.sub(r':id$', '/id', value.removesuffix('/.id')).split(':')[0]
-            path = re.split(r'[./]+', path)
-            self._mcp_assert_path_allowed(model, path)
-
-    @api.model
-    def _mcp_restrict_argument(self, model: str, name: str, value: Any) -> Any:
-        """Return a method argument without the fields of unexposed models.
-
-        :raise AccessError: when the argument searches by such a field, or names
-            a record outside the record domain.
-        """
-        if name.endswith('record_id'):
-            self._mcp_assert_records_allowed(model, value)
-        if name.endswith('domain') and name != 'comodel_domain':
-            return self._mcp_restrict_domain(model, value)
-        if not isinstance(value, dict):
-            return value
-        if name == 'groupby_read_specification':
-            groups = {spec: {'fields': fields} for spec, fields in value.items()}
-            groups = self._mcp_restrict_specification(model, groups)
-            return {spec: group['fields'] for spec, group in groups.items()}
-        if name.endswith(('specification', 'fields_spec')):
-            return self._mcp_restrict_specification(model, value)
-        return value
-
-    @api.model
-    def _mcp_allowed_ids(self, model: str, ids: list[int]) -> set[int]:
-        """Return the ids that fall within the model's configured record domain."""
-        extra = self._mcp_record_domain(model)
-        if extra is None or not ids:
-            return set(ids)
-        records = self.env[model].with_context(active_test=False)
-        return set(records.search(Domain('id', 'in', ids) & Domain(extra)).ids)
-
-    @api.model
     def _mcp_assert_records_allowed(self, model: str, ids) -> None:
         """Assert every id falls within the model's configured record domain.
 
         :raise AccessError: when any record lies outside the configured domain.
         """
+        extra = self._mcp_record_domain(model)
+        if extra is None:
+            return
         ids = normalize_ids(ids)
-        allowed = self._mcp_allowed_ids(model, ids)
+        records = self.env[model].with_context(active_test=False)
+        allowed = set(records.search(Domain('id', 'in', ids) & Domain(extra)).ids)
         forbidden = [rid for rid in ids if rid not in allowed]
         if forbidden:
             raise AccessError(
@@ -325,60 +209,6 @@ class MCPMixin(models.AbstractModel):
                     model=model,
                 )
             )
-
-    @api.model
-    def _mcp_merge_method_domain(
-        self,
-        model: str,
-        unbound: Callable,
-        args: list,
-        kwargs: dict,
-    ) -> tuple[list, dict]:
-        """Merge the model's record domain into the ``domain`` argument of a method.
-
-        Returns the arguments unchanged for a method that takes no domain.
-        """
-        signature = inspect.signature(unbound)
-        parameter = signature.parameters.get('domain')
-        if parameter is None:
-            return args, kwargs
-        index = list(signature.parameters).index('domain') - 1
-        if parameter.kind is parameter.POSITIONAL_OR_KEYWORD and index < len(args):
-            args = list(args)
-            args[index] = self._mcp_apply_domain(model, args[index])
-            return args, kwargs
-        kwargs = dict(kwargs)
-        kwargs['domain'] = self._mcp_apply_domain(model, kwargs.get('domain') or [])
-        return args, kwargs
-
-    @api.model
-    def _mcp_call_model_method(
-        self,
-        target: models.BaseModel,
-        method: str,
-        unbound: Callable,
-        args: list,
-        kwargs: dict,
-    ) -> Any:
-        """Restrict an ``@api.model`` call to the model's configured record domain.
-
-        Merges the domain into the ``domain`` argument and asserts the
-        returned records stay inside it.
-        """
-        model = target._name
-        if self._mcp_record_domain(model) is None:
-            return super()._mcp_call_model_method(
-                target,
-                method,
-                unbound,
-                args,
-                kwargs,
-            )
-        args, kwargs = self._mcp_merge_method_domain(model, unbound, args, kwargs)
-        result = super()._mcp_call_model_method(target, method, unbound, args, kwargs)
-        if isinstance(result, models.BaseModel) and result._name == model:
-            self._mcp_assert_records_allowed(model, result.ids)
-        return result
 
     @api.model
     def _resolve_resource_target(self, uri: str) -> tuple[models.BaseModel, str]:
@@ -527,74 +357,15 @@ class MCPMixin(models.AbstractModel):
         args: str | None = None,
         kwargs: dict[str, Any] | None = None,
     ) -> Any:
-        """Refuse a call that reads or changes records of an unexposed model.
-
-        The arguments of any method are checked by their name: domains, groups,
-        read specifications and the commands in the values to write.
-        """
-        target = self._resolve_model(model)
-        if not self.env['muk_mcp_access.model']._is_active():
-            return super()._mcp_call_method(
-                model, method, ids=ids, args=args, kwargs=kwargs
-            )
-        generic = hasattr(self.env['base'], method)
-        if generic and self.env.su:
+        """Refuse a method call on a model whose entry does not allow them."""
+        if not self.env['muk_mcp_access.model']._is_model_allowed(model, 'call'):
             raise AccessError(
                 self.env._(
-                    'Method %s is not available via MCP with an allowlist.', method
+                    'Methods of %(model)r cannot be called via MCP. An administrator '
+                    'can allow it with "Methods" in the model access list.',
+                    model=model,
                 )
             )
-        positional = list(coerce_json_value(args) or [])
-        keyword = dict(coerce_json_value(kwargs) or {})
-        self._mcp_assert_defaults_allowed(keyword.get('context') or {})
-        unbound = getattr(type(target), method, None)
-        names = list(inspect.signature(unbound).parameters) if unbound else []
-        if normalize_ids(ids) or getattr(unbound, '_api_model', False):
-            names = names[1:]
-        virtual = 'fields_spec' in names
-        if generic:
-            self = self.with_context(mcp_access=True)
-            if not any(
-                name.endswith(('specification', 'fields_spec')) for name in names
-            ):
-                self = self.with_context(mcp_access_read=True)
-        for value in [*positional, *keyword.values()]:
-            if generic:
-                self._mcp_assert_paths_allowed(model, value)
-            for values in value if isinstance(value, list | tuple) else [value]:
-                if isinstance(values, dict) and not virtual:
-                    for nested in (values, *values.values()):
-                        if isinstance(nested, dict):
-                            self._mcp_assert_commands_allowed(model, nested)
-        positional[: len(names)] = [
-            self._mcp_restrict_argument(model, name, value)
-            for name, value in zip(names, positional, strict=False)
-        ]
-        keyword = {
-            name: self._mcp_restrict_argument(model, name, value)
-            for name, value in keyword.items()
-        }
-        if 'comodel_domain' in keyword:
-            name = keyword.get('field_name') or positional[0]
-            reader = self.with_context(mcp_tool_category='read')
-            comodel = reader._resolve_model(target._fields[name].comodel_name)._name
-            keyword['comodel_domain'] = reader._mcp_apply_domain(
-                comodel, keyword['comodel_domain'] or []
-            )
-        values = {**dict(zip(names, positional, strict=False)), **keyword}
-        groups = [
-            *(values.get(name) for name in ('groupby', 'group_by', 'grouping_sets')),
-            (values.get('progress_bar') or {}).get('field'),
-            [f'{name}.' for name in values.get('groupby_read_specification') or ()],
-        ]
-        scope = self._mcp_apply_domain(model, values.get('domain') or [])
-        self._mcp_assert_groups_allowed(model, groups, scope)
-        result = super()._mcp_call_method(
-            model, method, ids=ids, args=positional, kwargs=keyword
+        return super()._mcp_call_method(
+            model, method, ids=ids, args=args, kwargs=kwargs
         )
-        if generic and isinstance(result, models.BaseModel):
-            reader = self.with_context(mcp_tool_category='read')
-            reader._resolve_model(result._name)
-            self._mcp_assert_records_allowed(result._name, result.ids)
-        self._mcp_restrict_rows(model, self._mcp_result_rows(result))
-        return result

@@ -40,6 +40,7 @@ class TestConfirmation(MCPHttpCase):
             {
                 'model_id': cls.env['ir.model']._get_id(model),
                 'allow_write': True,
+                'allow_call': True,
                 'confirm_write': confirm,
             }
         )

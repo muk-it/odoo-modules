@@ -14,7 +14,7 @@ class MCPAccessModel(models.Model):
     _explanation = (
         'An entry of the MCP model allowlist: a model AI agents may reach '
         'through the MCP server, whether they may only read it or also '
-        'write it, whether the user is asked before each change, and an '
+        'write it or call its methods, whether the user is asked before each change, and an '
         'optional record domain that limits which records '
         'they see. While the list is empty every model is reachable; once '
         'it holds an entry, only listed models are.'
@@ -53,6 +53,17 @@ class MCPAccessModel(models.Model):
 
     allow_write = fields.Boolean(
         string='Write',
+        default=False,
+    )
+
+    allow_call = fields.Boolean(
+        string='Methods',
+        help=(
+            'Let agents call the public methods of this model. A method runs '
+            'with the rights of the user and may read or change records of '
+            'models that are not listed or outside the record domain. Without '
+            'Write, only methods Odoo marks as read-only run.'
+        ),
         default=False,
     )
 
@@ -105,18 +116,14 @@ class MCPAccessModel(models.Model):
 
     @api.model
     def _is_model_allowed(self, model_name: str, category: str = 'read') -> bool:
-        """Return whether a model is reachable via MCP for the given tool category."""
+        """Return whether a model is reachable via MCP for the given category."""
         if not self._is_active():
             return True
         entry = self._entries().search(
             [('model_name', '=', model_name)],
             limit=1,
         )
-        if not entry:
-            return False
-        if category == 'write':
-            return entry.allow_write
-        return entry.allow_read
+        return entry[f'allow_{category}']
 
     @api.model
     def _is_confirmation_needed(self, model_name: str) -> bool:

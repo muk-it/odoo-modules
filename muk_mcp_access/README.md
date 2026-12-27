@@ -20,14 +20,15 @@ whoever the key belongs to.
 
 - **Only what you list**: once the list holds a model, every other one is
   refused, and the model listing no longer names it.
-- **Read or write, per model**: create, update, delete and method calls need
-  the write switch.
+- **Read or write, per model**: create, update and delete need the write switch.
+- **Methods, per model**: method calls are refused until you switch on Methods.
+  A method runs with the rights of the user and may reach other models.
 - **Ask before changes**: for a model that needs a second look, the user
   confirms each change in the AI client before it is written.
 - **A record domain per model**: like a record rule for agents, built in
   Odoo's domain editor, with `user`, `company_id` and `company_ids` available.
-- **Every way in**: reads, writes, exports, reports, method calls and the files
-  behind a record go through the same check.
+- **Every way in**: reads, writes, exports, reports and the files behind a record go
+  through the same check.
 - **Off without uninstalling**: archive the entries and the server is open
   again.
 
@@ -38,9 +39,9 @@ whoever the key belongs to.
 1. Install the module next to **MuK MCP Server**. Nothing changes until the
    first model is listed.
 2. Open **Settings > MCP > Authentication > Access** and use **Add Models**.
-3. Switch on **Write** where the agent should change data, **Ask** where the
-   user should confirm it, and add a **Record Domain** where it should see only
-   part of a model.
+3. Switch on **Write** where the agent should change data, **Methods** where it
+   may call methods and **Ask** where the user should confirm a change. Add a
+   **Record Domain** where it should see only part of a model.
 
 ## Support
 

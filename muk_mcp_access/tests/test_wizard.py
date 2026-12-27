@@ -42,6 +42,7 @@ class TestModelSelectionWizard(TransactionCase):
                 ],
                 'allow_read': True,
                 'allow_write': False,
+                'allow_call': True,
             }
         )
         wizard.action_enable_models()
@@ -50,6 +51,7 @@ class TestModelSelectionWizard(TransactionCase):
         partner_entry = entries.filtered(lambda e: e.model_name == 'res.partner')
         self.assertTrue(partner_entry.allow_read)
         self.assertFalse(partner_entry.allow_write)
+        self.assertTrue(partner_entry.allow_call)
 
     def test_wizard_skips_duplicates(self):
         self.access_model.create(
