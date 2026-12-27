@@ -15,3 +15,10 @@ def delivery_field():
             'one-time download_url instead. ' + HTTP_HINT
         ),
     }
+
+
+READ_VALUES_NOTE = (
+    'Binary fields come back as a resource URI, or false when empty. An image '
+    'embedded in HTML comes back as an odoo://record/... reference: keep it '
+    'unchanged when you write the HTML back, and the image is kept.'
+)

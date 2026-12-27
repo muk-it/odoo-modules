@@ -3,7 +3,8 @@ from odoo.exceptions import UserError
 
 from odoo.addons.muk_mcp.core.tool import mcp_tool
 from odoo.addons.muk_mcp.tools.common import coerce_json_value
-from odoo.addons.muk_mcp.tools.uri import record_field_uri
+from odoo.addons.muk_mcp.tools.descriptions import READ_VALUES_NOTE
+from odoo.addons.muk_mcp.tools.uri import omit_embedded_files, record_field_uri
 
 
 class MCPMixin(models.AbstractModel):
@@ -24,6 +25,11 @@ class MCPMixin(models.AbstractModel):
         records.check_field_access_rights('read', binary)
         rows = records.read([name for name in fields if name not in binary] or ['id'])
         for row, record in zip(rows, records):
+            for name, value in row.items():
+                if isinstance(value, str):
+                    row[name] = omit_embedded_files(
+                        value, record_field_uri(records._name, record.id, name)
+                    )
             for name in binary:
                 row[name] = (
                     record[name] and record_field_uri(records._name, record.id, name)
@@ -115,9 +121,8 @@ class MCPMixin(models.AbstractModel):
                     'type': 'array',
                     'items': {'type': 'string'},
                     'description': (
-                        "Field names to return. Binary fields come back as "
-                        "a resource URI, or false when empty. Example: "
-                        "['name','email','phone','state']."
+                        f'Field names to return. {READ_VALUES_NOTE} '
+                        "Example: ['name','email','phone','state']."
                     ),
                 },
                 'limit': {
@@ -197,8 +202,7 @@ class MCPMixin(models.AbstractModel):
                     'type': 'array',
                     'items': {'type': 'string'},
                     'description': (
-                        'Field names to return. Binary fields come back as '
-                        'a resource URI, or false when empty.'
+                        f'Field names to return. {READ_VALUES_NOTE}'
                     ),
                 },
                 'context': {
