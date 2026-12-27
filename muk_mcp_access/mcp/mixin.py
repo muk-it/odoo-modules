@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import secrets
+from re import Match
 from typing import Any
 
 from odoo import _, api, models
@@ -43,6 +44,12 @@ class MCPMixin(models.AbstractModel):
             self._mcp_assert_defaults_allowed(self.env.context)
             self._mcp_assert_confirmed(model)
         return result
+
+    @api.model
+    def _mcp_embedded_file(self, reference: Match) -> str:
+        """Look the file up as a read, whatever the tool does with it."""
+        reader = self.with_context(mcp_tool_category='read')
+        return super(MCPMixin, reader)._mcp_embedded_file(reference)
 
     @api.model
     def _mcp_confirmation_names(self, model: str, target: Any, ids: Any) -> str:
