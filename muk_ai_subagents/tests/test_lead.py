@@ -65,6 +65,47 @@ class TestLead(SubagentCase):
         self.assertEqual((child.state, child.stop_reason), ('done', 'done'))
         self.assertEqual(chat.last_text, 'all good')
 
+    def test_a_lead_redirects_a_working_subagent_without_writing_its_row(self):
+        chat = self._lead_chat()
+
+        def row() -> tuple:
+            """Return the row version of the subagent."""
+            self.env.flush_all()
+            self.env.cr.execute(
+                'SELECT ctid FROM muk_ai_session WHERE parent_session_id = %s',
+                [chat.id],
+            )
+            return self.env.cr.fetchone()
+
+        def redirect(request: dict) -> dict:
+            """Direct the subagent while a worker has it, and wait for it."""
+            chat.child_session_ids.state = 'running'
+            versions.append(row())
+            arguments = {
+                'subagent': chat.child_session_ids.id,
+                'message': 'Wrap up',
+                'wait': True,
+            }
+            return tool_payload(('subagent_message', arguments, 'm1'))
+
+        versions = []
+        with self._mock_responses(
+            [self._background(), self._ask('Which?', 'a1'), redirect]
+        ):
+            chat.start('go')
+        child = chat.child_session_ids
+        self.assertEqual(
+            (chat.state, child.pending_ids.content), ('waiting', 'Wrap up')
+        )
+        self.assertEqual(versions, [row()])
+        with self._mock_responses(
+            [text_payload('found it'), text_payload('summary')]
+        ) as requests:
+            child._run_to_completion()
+        self.assertEqual((chat.state, chat.last_text), ('done', 'summary'))
+        self.assertEqual(self._reports(chat, 'm1')[0]['report'], 'found it')
+        self.assertNotIn('<subagent_report', str(requests[1]['inputs']))
+
     def test_a_lead_checks_on_steers_and_stops_a_running_subagent(self):
         chat = self._lead_chat()
 
