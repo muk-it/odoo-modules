@@ -989,7 +989,7 @@ class TestAiSession(AITestCommon):
         ]
         calls = []
         with self._patch_provider([self._text_payload('summary')], captured=calls):
-            self.assertFalse(session._maybe_auto_compact())
+            session._maybe_auto_compact()
         self.assertEqual(calls, [], 'a window-filling tail must not trigger a summary')
         self.assertEqual(session.state, 'new')
 

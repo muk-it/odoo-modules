@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 from contextlib import AbstractContextManager
 from unittest.mock import MagicMock, patch
 
@@ -119,32 +120,149 @@ class TestSessionLimits(AITestCommon):
             for index in range(count)
         ]
 
+    def _calls_payload(self, *calls: tuple[str, dict, str]) -> dict:
+        """Build a provider payload emitting one tool call per name, arguments and id."""
+        return {
+            **self._tool_payload(),
+            'tool_calls': [
+                {'call_id': call_id, 'name': name, 'arguments': arguments}
+                for name, arguments, call_id in calls
+            ],
+            'carry_inputs': [
+                {
+                    'type': 'function_call',
+                    'name': name,
+                    'arguments': json.dumps(arguments),
+                    'call_id': call_id,
+                }
+                for name, arguments, call_id in calls
+            ],
+        }
+
+    def _run(self, result: str, *rounds: list[tuple]) -> dict[str, str]:
+        """Play rounds of tool calls answered with ``result``.
+
+        :return: per call id, the output the model was sent
+        """
+        session = self._session()
+        payloads = [self._calls_payload(*calls) for calls in rounds]
+        with (
+            self._mock_tool_call(result),
+            self._mock_responses([*payloads, self._text_payload()]),
+        ):
+            session.start('read everything')
+        self.assertEqual(session.state, 'done')
+        return {
+            item['call_id']: item['output']
+            for item in session.conversation
+            if item.get('type') == 'function_call_output'
+        }
+
     # ----------------------------------------------------------
     # Tests: tool output bounding
     # ----------------------------------------------------------
 
-    def test_tool_output_within_the_window_is_returned_verbatim(self):
-        session = self._session()
-        entry = {'call_id': 'c1', 'output': 'x' * 4000}
-        self.assertEqual(session._bound_tool_output(entry), entry)
+    def test_a_long_result_reaches_the_model_as_a_preview_it_can_read_on(self):
+        needle = json.dumps('Müller')[1:-1]
+        text = f'{"x" * 60000}{needle}{"y" * 60000}'
+        reads = (
+            (
+                {'call_id': 'c1', 'search': 'müller'},
+                f'[characters 60000-85000 of 120011]\n{needle}{"y" * 24989}',
+            ),
+            (
+                {'call_id': 'c1', 'offset': 120001},
+                f'[characters 120001-120011 of 120011]\n{"y" * 10}',
+            ),
+            (
+                {'call_id': 'c1', 'offset': 60001, 'search': 'müller'},
+                'does not occur from 60001 on',
+            ),
+            ({'call_id': 'other'}, 'No tool result is stored'),
+        )
+        outputs = self._run(
+            text,
+            [('list_modules', {}, 'c1')],
+            [
+                ('read_tool_result', arguments, f'r{index}')
+                for index, (arguments, _expected) in enumerate(reads)
+            ],
+        )
+        self.assertLess(len(outputs['c1']), 5000)
+        self.assertIn('call_id "c1"', outputs['c1'])
+        for index, (arguments, expected) in enumerate(reads):
+            with self.subTest(arguments):
+                self.assertIn(expected, outputs[f'r{index}'])
 
-    def test_tool_output_over_the_window_is_truncated_with_a_marker(self):
-        self.cost_model.context_window = 200
-        session = self._session()
-        bounded = session._bound_tool_output({'call_id': 'c1', 'output': 'x' * 500})
-        self.assertEqual(bounded['call_id'], 'c1')
-        self.assertTrue(bounded['output'].startswith('x' * 200))
-        self.assertNotIn('x' * 201, bounded['output'])
-        self.assertIn('300 of 500 characters dropped', bounded['output'])
+    def test_a_result_fetched_while_loading_its_tool_can_be_read_on(self):
+        load = {'names': ['list_modules'], 'call': {'name': 'list_modules'}}
+        for size, call_id in ((20000, 'c1'), (60000, 'c1__list_modules')):
+            with self.subTest(size=size):
+                outputs = self._run(
+                    f'{"x" * size}needle',
+                    [('tool_load', load, 'c1')],
+                    [
+                        (
+                            'read_tool_result',
+                            {'call_id': call_id, 'search': 'needle'},
+                            'r',
+                        )
+                    ],
+                )
+                self.assertEqual(
+                    f'call_id \\"{call_id}\\"' in outputs['c1'], size > 50000
+                )
+                self.assertRegex(outputs['r'], r'^\[characters .*\]\nneedle')
 
-    def test_non_text_tool_output_is_never_bounded(self):
-        self.cost_model.context_window = 1
-        session = self._session()
-        for output in ({'rows': [1, 2, 3]}, [1, 2, 3], None):
-            entry = {'call_id': 'c1', 'output': output}
-            self.assertEqual(session._bound_tool_output(entry), entry)
-        bare = {'call_id': 'c1'}
-        self.assertEqual(session._bound_tool_output(bare), bare)
+    def test_the_results_of_one_round_share_a_budget(self):
+        names = [f'c{index}' for index in range(6)]
+        outputs = self._run('x' * 45000, [('list_modules', {}, name) for name in names])
+        self.assertEqual(
+            [len(outputs[name]) == 45000 for name in names], [True] * 4 + [False] * 2
+        )
+
+    def test_a_long_turn_makes_room_by_shortening_its_tool_results(self):
+        self.cost_model.context_window = 50000
+        names = [f'c{index}' for index in range(5)]
+        outputs = self._run('x' * 24000, *([('list_modules', {}, n)] for n in names))
+        self.assertEqual(
+            [len(outputs[name]) > 5000 for name in names],
+            [False, False, False, True, True],
+        )
+
+    def test_a_request_refused_as_too_long_is_retried_smaller(self):
+        refused = UserError('failed: (code: context_length_exceeded)')
+        question = {
+            'role': 'user',
+            'content': [{'type': 'input_text', 'text': 'q' * 9000}],
+        }
+        answer = {
+            'type': 'message',
+            'role': 'assistant',
+            'content': [{'type': 'output_text', 'text': 'a' * 9000}],
+        }
+        chat = [question, answer] * 12
+        research = [
+            question,
+            *self._calls_payload(('list_modules', {}, 'c1'))['carry_inputs'],
+            {'type': 'function_call_output', 'call_id': 'c1', 'output': 'x' * 200000},
+        ]
+        done = self._text_payload()
+        for label, conversation, answers, state in (
+            ('shortened', research, [refused, done], 'done'),
+            ('summarized', chat, [refused, self._text_payload('sum'), done], 'done'),
+            ('given up', [*chat, *research], [refused] * 4, 'error'),
+            ('nothing to shorten', [], [refused], 'error'),
+            ('another error', research, [UserError('failed: invalid key')], 'error'),
+        ):
+            with self.subTest(label):
+                session = self._session()
+                session.write({'state': 'error', 'conversation': conversation})
+                with self._mock_responses(answers) as requests:
+                    session.send_message('go on')
+                self.assertEqual(
+                    (session.state, requests.call_count), (state, len(answers))
+                )
 
     # ----------------------------------------------------------
     # Tests: tool vision limits
