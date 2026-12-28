@@ -214,8 +214,21 @@ class AISession(models.Model):
             'error': self.error_message or '',
         }
 
+    def _mark_reported(self) -> AISession:
+        """Return the ended subagents whose report was still due, now handed over."""
+        due = self.filtered(
+            lambda child: (
+                child.state in TERMINAL_STATES
+                and (child.delegation_brief or {}).get('notify')
+            )
+        )
+        for child in due:
+            child.delegation_brief = {**child.delegation_brief, 'notify': False}
+        return due
+
     def _delegation_outcome(self, children: AISession) -> dict:
         """Return the result of a lead tool once the subagents it waited for ended."""
+        children._mark_reported()
         return {
             'status': 'completed',
             'results': [child._report() for child in children],
@@ -264,14 +277,7 @@ class AISession(models.Model):
         :return: whether a report was handed over
         """
         self.invalidate_recordset(['child_session_ids'])
-        children = self.child_session_ids.filtered(
-            lambda child: (
-                child.state in TERMINAL_STATES
-                and (child.delegation_brief or {}).get('notify')
-            )
-        ).sorted('id')
-        for child in children:
-            child.delegation_brief = {**child.delegation_brief, 'notify': False}
+        children = self.child_session_ids._mark_reported().sorted('id')
         self._extend_conversation(
             [
                 {
