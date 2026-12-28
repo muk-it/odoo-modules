@@ -187,6 +187,16 @@
 										required="kind != 'field'"
 									/>
 									<field name="min_confidence" widget="percentage"/>
+									<field
+										name="respect_people"
+										widget="boolean_toggle"
+										invisible="kind != 'field'"
+									/>
+									<field
+										name="only_raise"
+										widget="boolean_toggle"
+										invisible="kind != 'field' or not field_scale"
+									/>
 								</group>
 								<group string="Then">
 									<field
@@ -219,16 +229,15 @@
 							>
 								<field
 									name="candidate_domain"
-									nolabel="1"
-									colspan="2"
+									string="Filter"
 									widget="domain"
-									options="{'model': 'field_relation', 'in_dialog': True}"
+									options="{'model': 'field_relation', 'in_dialog': True, 'foldable': True}"
 								/>
+								<field name="candidate_names"/>
 								<field
-									name="candidate_names"
-									nolabel="1"
-									colspan="2"
-									class="text-muted"
+									name="candidate_hint_field_id"
+									placeholder="e.g. Description"
+									options="{'no_create': True}"
 								/>
 							</group>
 							<group

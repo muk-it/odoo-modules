@@ -8,6 +8,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools import html2plaintext
 from odoo.tools.safe_eval import safe_eval, test_python_expr
 
+from odoo.addons.muk_ai_decision.tools.field_question import FieldQuestion
 from odoo.addons.muk_ai_decision.tools.web_fetch import web_fetch
 
 
@@ -173,43 +174,132 @@ class IrActionsServer(models.Model):
             [state for _record, state in pending],
         )
 
-    def _decision_outcome(self, answers: dict, specs: list) -> tuple:
-        """Return the values to write and their answers, the routes and if one is unsure."""
+    def _decision_written(self, records: models.BaseModel) -> dict:
+        """Return what this action wrote on each record, replayed from its logs.
+
+        :return: per record id, the last value of each field and, for a tags
+            field, the ids of the tags it added and did not remove since
+        """
+        written = defaultdict(dict)
+        logs = (
+            self.env['muk_ai.decision.log']
+            .sudo()
+            .search(
+                [
+                    ('action_id', '=', self.id),
+                    ('res_model', '=', records._name),
+                    ('res_id', 'in', records.ids),
+                    ('written', '!=', False),
+                ],
+                order='id',
+            )
+        )
+        for log in logs:
+            entry = written[log.res_id]
+            for field, value in log.written.items():
+                if isinstance(value, dict):
+                    tags = entry.get(field, set()) | set(value['add'])
+                    value = tags - set(value['remove'])
+                entry[field] = value
+        return written
+
+    def _decision_allowed(
+        self,
+        question: models.BaseModel,
+        spec: FieldQuestion,
+        labels: list[str],
+        record: models.BaseModel,
+        written: dict,
+    ) -> list[str]:
+        """Drop the labels already on the record and those that may not replace it.
+
+        Respecting people keeps a value this action did not write last and a
+        tag it added that is gone; only raising keeps a level that is not higher.
+        """
+        if spec.kind == 'tags':
+            current = record[spec.field].ids
+            owned = written.get(spec.field, ()) if question.respect_people else ()
+            return [
+                label
+                for label in labels
+                if spec.values[label] not in current and spec.values[label] not in owned
+            ]
+        if not labels:
+            return labels
+        field = record._fields[spec.field]
+        current = field.convert_to_write(record[spec.field], record)
+        if spec.values[labels[0]] == current:
+            return []
+        if question.respect_people:
+            expected = (
+                written[spec.field]
+                if spec.field in written
+                else record.default_get([spec.field]).get(spec.field)
+            )
+            if (current or False) != (expected or False):
+                return []
+        if question.only_raise and spec.kind == 'score':
+            levels = list(spec.values.values())
+            if current in levels and (
+                levels.index(spec.values[labels[0]]) <= levels.index(current)
+            ):
+                return []
+        return labels
+
+    def _decision_outcome(
+        self,
+        answers: dict,
+        specs: list,
+        record: models.BaseModel,
+        written: dict,
+    ) -> tuple:
+        """Return the changes and their answers, the routes and if one is unsure.
+
+        :param written: what this action wrote on ``record`` before
+        :return: the changes hold new values and, for tags, the ids to add and remove
+        """
         decision = self.env['muk_ai.decision']
-        values, applied, routes, unsure = {}, {}, [], False
+        changes, applied, routes, unsure = {}, {}, [], False
         for question, spec in specs:
             labels, line_unsure = decision._answer_labels(
                 spec, answers, question.min_confidence
             )
+            routes_labels = labels
+            if question._fills_field():
+                labels = self._decision_allowed(question, spec, labels, record, written)
             unsure = unsure or line_unsure
             if line_unsure and question.unsure_action_id:
                 routes.append(question.unsure_action_id)
             routes += [
                 option.action_id
                 for option in question.option_ids.filtered('action_id')
-                if option.name.casefold() in map(str.casefold, labels)
+                if option.name.casefold() in map(str.casefold, routes_labels)
             ]
             answer = (question.route_answer or '').strip().casefold()
-            if question.route_action_id and answer in map(str.casefold, labels):
+            if question.route_action_id and answer in map(str.casefold, routes_labels):
                 routes.append(question.route_action_id)
             if spec.kind == 'tags':
+                ours = written.get(spec.field, set())
                 removed = [
                     label
                     for label, tag_id in spec.values.items()
                     if question.tag_operation == 'set'
-                    and label not in labels
+                    and tag_id in record[spec.field].ids
+                    and label not in routes_labels
+                    and (not question.respect_people or tag_id in ours)
                     and decision._confidence(answers[f'{spec.field}:{tag_id}'])
                     >= question.min_confidence
                 ]
                 if labels or removed:
                     applied[spec.field] = {'add': labels, 'remove': removed}
-                    values[spec.field] = [
-                        Command.link(spec.values[label]) for label in labels
-                    ] + [Command.unlink(spec.values[label]) for label in removed]
+                    changes[spec.field] = {
+                        'add': [spec.values[label] for label in labels],
+                        'remove': [spec.values[label] for label in removed],
+                    }
             elif question._fills_field() and labels:
                 applied[spec.field] = labels[0]
-                values[spec.field] = spec.values[labels[0]]
-        return values, applied, routes, unsure
+                changes[spec.field] = spec.values[labels[0]]
+        return changes, applied, routes, unsure
 
     def _run_action_ai_decision_multi(self, eval_context: dict) -> dict | bool:
         """Decide about the target records, then write, route and flag the unsure.
@@ -230,6 +320,8 @@ class IrActionsServer(models.Model):
             questions = {
                 key: q for _line, spec in specs for key, q in spec.questions.items()
             }
+            if specs and not questions:
+                return False
             records, states = self._decision_pending(
                 records, self._decision_states(records), questions
             )
@@ -253,22 +345,39 @@ class IrActionsServer(models.Model):
         logs = self.env['muk_ai.decision.log'].sudo()
         routed = defaultdict(records.browse)
         unsure, written = records.browse(), records.browse()
+        history = (
+            self._decision_written(records)
+            if self.decision_question_ids.filtered('respect_people')
+            else {}
+        )
         for record, result in zip(records, results, strict=True):
             if isinstance(result, UserError):
                 unsure |= record
                 for action in self.decision_question_ids.unsure_action_id:
                     routed[action] |= record
                 continue
-            values, applied, routes, record_unsure = self._decision_outcome(
-                result['answers'], specs
+            changes, applied, routes, record_unsure = self._decision_outcome(
+                result['answers'], specs, record, history.get(record.id, {})
             )
-            logs.browse(result['log_id']).applied = applied
+            logs.browse(result['log_id']).write(
+                {'applied': applied, 'written': changes}
+            )
             if record_unsure:
                 unsure |= record
             for action in routes:
                 routed[action] |= record
-            if values:
-                record.write(values)
+            if changes:
+                record.write(
+                    {
+                        field: [
+                            *map(Command.link, value['add']),
+                            *map(Command.unlink, value['remove']),
+                        ]
+                        if isinstance(value, dict)
+                        else value
+                        for field, value in changes.items()
+                    }
+                )
                 written |= record
         for action, matched in routed.items():
             action.with_context(
