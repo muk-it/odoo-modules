@@ -186,7 +186,10 @@ class AITestCommon(TransactionCase):
             if not remaining:
                 msg = 'No more mocked responses'
                 raise AssertionError(msg)
-            return remaining.pop(0)
+            payload = remaining.pop(0)
+            if isinstance(payload, Exception):
+                raise payload
+            return payload
 
         with patch.object(
             type(self.provider),

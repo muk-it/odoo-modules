@@ -102,7 +102,10 @@ async function mountSystray({ needs, steps }) {
             if (method === 'get_needs_you') {
                 return needs();
             }
-            if (method === 'search_read' && kwargs.domain.length > 1) {
+            if (
+                method === 'search_read' &&
+                kwargs.domain.some(([field]) => field === 'notification_unread')
+            ) {
                 return CHATS.filter((chat) => chat.id === 2);
             }
             if (method === 'search_read') {
