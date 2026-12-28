@@ -279,6 +279,8 @@ class AIDelegateTools(models.AbstractModel):
     ) -> dict:
         """Direct a running subagent, or let one that ended carry on.
 
+        The row of a running subagent belongs to its worker and is not written.
+
         :raise UserError: when the message is empty or the subagent unknown
         """
         session = self._resolve_delegating_session()
@@ -287,7 +289,8 @@ class AIDelegateTools(models.AbstractModel):
             raise UserError(_('The message is empty.'))
         if wait:
             self._waiting_call_id()
-        child.delegation_brief = {**child.delegation_brief, 'notify': not wait}
+        if child.state not in ('running', 'compacting'):
+            child.delegation_brief = {**child.delegation_brief, 'notify': not wait}
         child.send_message(text)
         return {
             'status': 'sent',
