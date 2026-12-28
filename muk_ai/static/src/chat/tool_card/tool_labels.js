@@ -99,7 +99,7 @@ export const toolLabels = {
     search_read: tool(
         'search',
         (model) => _t('Search %s', model),
-        ({ result, pending }) => (pending ? '' : _t('%s found', rows(result).length)),
+        ({ result }) => (result ? _t('%s found', rows(result).length) : ''),
     ),
     search_count: tool(
         'tag',
@@ -180,6 +180,7 @@ export const toolLabels = {
     list_languages: tool('translate', () => _t('List the languages')),
     system_info: tool('dns', () => _t('Read the system information')),
     whoami: tool('person', () => _t('Check the current user')),
+    read_tool_result: tool('description', () => _t('Read a long result')),
     read_resource: tool('description', () => _t('Read a resource')),
 };
 

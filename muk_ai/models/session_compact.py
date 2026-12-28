@@ -5,8 +5,10 @@ import time
 from odoo import fields, models
 
 from odoo.addons.muk_ai.tools.conversation import (
+    answered_length,
     count_messages,
     estimate_tokens,
+    shorten_outputs,
     split_for_compact,
 )
 from odoo.addons.muk_ai.tools.runtime import (
@@ -45,21 +47,55 @@ class AISessionCompact(models.AbstractModel):
         keep_budget = max(2000, min(20000, self._resolve_context_window() // 5))
         return split_for_compact(list(self.conversation or []), keep_budget)
 
-    def _maybe_auto_compact(self) -> None:
-        """Compact a running session once its request nears the context window.
+    def _shorten_tool_outputs(self, budget: int) -> bool:
+        """Shorten long tool outputs to fit ``budget`` tokens; tell whether any was."""
+        conversation = self.conversation or []
+        shortened = shorten_outputs(conversation, budget)
+        if shortened == conversation:
+            return False
+        self.write({'conversation': shortened, 'last_input_tokens': 0})
+        return True
 
-        Sized from the larger of the last reported and the estimated input;
-        skipped when the kept tail alone already fills the ratio.
+    def _maybe_auto_compact(self) -> None:
+        """Make room in a running session once its request nears the context window.
+
+        Sized from the reported input plus what was added since, or estimated.
+        Older messages are summarized; when the latest turn fills the window by
+        itself, its tool outputs are shortened instead.
         """
         if not (conversation := self.conversation):
             return
         window = self._resolve_context_window()
-        size = max(self.last_input_tokens or 0, sum(map(estimate_tokens, conversation)))
-        if size / window < COMPACT_AUTO_RATIO:
+        sizes = list(map(estimate_tokens, conversation))
+        added = sum(sizes[answered_length(conversation) :])
+        if max((self.last_input_tokens or 0) + added, sum(sizes)) / window < (
+            COMPACT_AUTO_RATIO
+        ):
             return
-        _prefix, tail = self._split_for_compact()
-        if sum(map(estimate_tokens, tail)) / window >= COMPACT_AUTO_RATIO:
+        prefix, tail = self._split_for_compact()
+        kept = sum(map(estimate_tokens, tail))
+        if (not prefix or kept > window // 2) and self._shorten_tool_outputs(
+            window // 2
+        ):
             return
+        if prefix and kept / window < COMPACT_AUTO_RATIO:
+            self._compact_running()
+
+    def _recover_context_overflow(self) -> bool:
+        """Make a conversation the provider refused as too long smaller.
+
+        :return: whether another request is worth trying
+        """
+        size = sum(map(estimate_tokens, self.conversation or []))
+        if self._shorten_tool_outputs(min(size, self._resolve_context_window()) // 2):
+            return True
+        if not self._split_for_compact()[0]:
+            return False
+        self._compact_running()
+        return self.state == 'running'
+
+    def _compact_running(self) -> None:
+        """Compact a running session and let its turn go on."""
         self._begin_compact_progress(auto=True)
         self._transition_state('compacting')
         self.with_context(muk_ai_skip_done_notification=True)._do_compact(resume=True)
@@ -103,6 +139,7 @@ class AISessionCompact(models.AbstractModel):
 
         The checkpoint instructions travel in the system message, so the summary
         never mistakes them for a user request; an earlier summary is updated.
+        Long tool outputs are sent as their preview.
         """
         budget = max(500, min(4000, self._resolve_context_window() // 200))
         prompt = f'{COMPACT_SUMMARY_SYSTEM}Output at most {budget} tokens.\n'
@@ -122,7 +159,7 @@ class AISessionCompact(models.AbstractModel):
             )
         return [
             {'role': 'system', 'content': [{'type': 'input_text', 'text': prompt}]},
-            *prefix,
+            *shorten_outputs(prefix, 0),
             {
                 'role': 'user',
                 'content': [{'type': 'input_text', 'text': 'Write the checkpoint.'}],

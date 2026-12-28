@@ -397,31 +397,90 @@ class TestToolResults(AITestCommon):
         self.assertEqual(output.count(f'![image set](/web/image/{png.id})'), 2)
         self.assertIn('![image set](https://example.com/cat.png)', output)
 
-    def test_a_tool_output_is_bounded_to_the_context_window(self):
-        narrow = self._create_model('narrow-window', context_window=1000)
-        agent = self.env['muk_ai.agent'].create(
-            {'name': 'Narrow', 'model_id': narrow.id}
+    def test_a_long_result_reaches_the_model_as_a_preview_it_can_read_on(self):
+        needle = json.dumps('Müller')[1:-1]
+        text = f'{"x" * 60000}{needle}{"y" * 60000}'
+        session = self._session()
+        calls = (
+            {'call_id': 'c1', 'search': 'müller'},
+            {'call_id': 'c1', 'offset': 120001},
+            {'call_id': 'c1', 'offset': 60001, 'search': 'müller'},
+            {'call_id': 'other'},
         )
-        for size, kept in ((900, 900), (1000, 1000), (3000, 1000)):
+        with (
+            self._patch_tool({'search_read': text}),
+            self._mock_responses(
+                [
+                    tool_payload(('search_read', {'model': 'res.partner'}, 'c1')),
+                    tool_payload(
+                        *(
+                            ('read_tool_result', arguments, f'r{index}')
+                            for index, arguments in enumerate(calls)
+                        )
+                    ),
+                    text_payload(),
+                ]
+            ) as requests,
+        ):
+            session.start('read everything')
+        preview = self._outputs_for(session, 'c1')[0]['output']
+        self.assertLess(len(preview), 5000)
+        self.assertIn('call_id "c1"', preview)
+        self.assertEqual(self._events(session, 'tool_result')[0]['result'], text)
+        self.assertNotIn('read_tool_result', self._tools(requests[0]))
+        self.assertIn('read_tool_result', self._tools(requests[1]))
+        for index, expected in enumerate(
+            (
+                f'[characters 60000-85000 of 120011]\n{needle}{"y" * 24989}',
+                f'[characters 120001-120011 of 120011]\n{"y" * 10}',
+                'does not occur from 60001 on',
+                'No tool result is stored',
+            )
+        ):
+            with self.subTest(calls[index]):
+                output = self._outputs_for(session, f'r{index}')[0]['output']
+                self.assertIn(expected, output)
+
+    def test_a_result_fetched_while_loading_its_tool_can_be_read_on(self):
+        needle = json.dumps('Müller')[1:-1]
+        load = {'names': ['search_read'], 'call': {'name': 'search_read'}}
+        for size, call_id in ((20000, 'c1'), (60000, 'c1__search_read')):
             with self.subTest(size=size):
-                session = self._session(agent_id=agent.id)
+                session = self._session()
+                read = {'call_id': call_id, 'search': 'müller'}
                 with (
-                    self._patch_tool({'search_read': 'x' * size}),
+                    self._patch_tool({'search_read': f'{"x" * size}{needle}'}),
                     self._mock_responses(
                         [
-                            tool_payload(
-                                ('search_read', {'model': 'res.partner'}, 'c1')
-                            ),
+                            tool_payload(('tool_load', load, 'c1')),
+                            tool_payload(('read_tool_result', read, 'r1')),
                             text_payload(),
                         ]
                     ),
                 ):
                     session.start('read everything')
-                output = self._outputs_for(session, 'c1')[0]['output']
-                self.assertEqual(output.partition('\n')[0], 'x' * kept)
-                self.assertEqual(
-                    f'{size - kept} of {size} characters dropped' in output,
-                    size > kept,
+                shown = self._outputs_for(session, 'c1')[0]['output']
+                self.assertIn('x' * 4000, shown)
+                self.assertEqual(f'call_id \\"{call_id}\\"' in shown, size > 50000)
+                self.assertRegex(
+                    self._outputs_for(session, 'r1')[0]['output'],
+                    r'^\[characters .*\]\nM\\+u00fcller',
                 )
-                logged = self._events(session, 'tool_result')[0]['result']
-                self.assertEqual(logged, 'x' * size)
+
+    def test_the_results_of_one_round_share_a_budget(self):
+        session = self._session()
+        calls = [
+            ('search_read', {'model': 'res.partner'}, f'c{index}') for index in range(6)
+        ]
+        with (
+            self._patch_tool({'search_read': 'x' * 45000}),
+            self._mock_responses([tool_payload(*calls), text_payload()]),
+        ):
+            session.start('read everything')
+        self.assertEqual(
+            [
+                len(self._outputs_for(session, call_id)[0]['output']) == 45000
+                for _name, _arguments, call_id in calls
+            ],
+            [True] * 4 + [False] * 2,
+        )

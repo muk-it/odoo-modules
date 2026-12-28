@@ -111,6 +111,13 @@ test('Enter sends the message, Shift+Enter starts a new line', async () => {
     await animationFrame();
     expect.verifySteps(['send_message']);
     expect('.mk_composer textarea').toHaveValue('');
+    const textarea = queryOne('.mk_composer textarea');
+    textarea.value = 'Pasted';
+    await manuallyDispatchProgrammaticEvent(textarea, 'input');
+    await press('Enter');
+    await animationFrame();
+    expect.verifySteps(['send_message']);
+    expect(textarea).toHaveValue('');
 });
 
 test('the send button sends, queues or stops with the state of the chat', async () => {

@@ -12,8 +12,10 @@ from odoo.tools import config
 from odoo.addons.muk_ai.tools.attachment import INLINE_FILE_RE
 from odoo.addons.muk_ai.tools.conversation import final_answer
 from odoo.addons.muk_ai.tools.runtime import (
+    CONTEXT_OVERFLOW_TOKENS,
     ITERATION_WARNING_ROUNDS,
     MAX_ITERATIONS,
+    MAX_OVERFLOW_RETRIES,
     MAX_WALLCLOCK_SECONDS,
     STREAM_STOP_MARGIN,
     TURN_WALLCLOCK_SECONDS,
@@ -517,9 +519,10 @@ class AISessionLoop(models.AbstractModel):
         """Run provider rounds until completion, deadline, or budget limits.
 
         A round still streaming at ``stop_at``, shortly before the worker's
-        time limit, is cut and the slice yielded, to run it again later.
+        time limit, is cut and the slice yielded, to run it again later. One
+        refused as too long is retried with a smaller conversation.
         """
-        cache = {}
+        cache, overflows = {}, 0
         max_iterations = self._max_iterations()
         for iteration in range(max_iterations):
             if self.state != 'running' or time.monotonic() > deadline:
@@ -553,8 +556,19 @@ class AISessionLoop(models.AbstractModel):
                     self._yield_slice()
                 return
             except UserError as error:
-                self._transition_state('error', error=str(error))
+                message = str(error)
+                if (
+                    overflows < MAX_OVERFLOW_RETRIES
+                    and any(
+                        token in message.lower() for token in CONTEXT_OVERFLOW_TOKENS
+                    )
+                    and self._recover_context_overflow()
+                ):
+                    overflows += 1
+                    continue
+                self._transition_state('error', error=message)
                 return
+            overflows = 0
             replies_to_user = (self.conversation or [{}])[-1].get('role') == 'user'
             self._accrue_round_payload(payload)
             if not (tool_calls := payload.get('tool_calls')):

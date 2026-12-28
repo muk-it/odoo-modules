@@ -4490,6 +4490,12 @@ msgstr "Leer %s"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/tool_card/tool_labels.js:0
+msgid "Read a long result"
+msgstr "Leer un resultado largo"
+
+#. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/tool_card/tool_labels.js:0
 msgid "Read a resource"
 msgstr "Leer un recurso"
 

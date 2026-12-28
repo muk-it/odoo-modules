@@ -132,7 +132,6 @@ class TestViewContext(AITestCommon):
             {**RECORD, 'id': -1},
             {**RECORD, 'id': '42'},
             {**RECORD, 'display_name': 5},
-            {**RECORD, 'ee_init_context': [1]},
             {'kind': 'list', 'model': 42},
             {'kind': 'list', 'model': 'res.partner', 'domain': 'oops'},
             {'kind': 'action', 'action_id': 'x'},

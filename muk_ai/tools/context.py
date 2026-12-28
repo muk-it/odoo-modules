@@ -8,7 +8,7 @@ from odoo.tools.translate import LazyTranslate
 _lt = LazyTranslate('muk_ai')
 
 VIEW_KINDS = {
-    'record': {'display_name': str, 'ee_init_context': [str]},
+    'record': {'display_name': str},
     'list': {'view_type': str, 'domain': list},
     'action': {'action_id': int},
     'pivot': {

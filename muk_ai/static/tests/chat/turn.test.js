@@ -129,6 +129,8 @@ test('a tool card names its action, model and outcome in plain words, its argume
         ),
         ...call('e', 'web_search', { query: 'odoo crm' }, {}),
         ...call('f', 'web_fetch', { url: 'https://www.odoo.com/page' }, {}),
+        call('i', 'search_read', { model: 'res.partner' })[0],
+        { kind: 'tool_result', call_id: 'i', result: '[{"id": 1...' },
         ...call('g', 'custom_tool', { secret: 'x' }, {}),
     ]);
     await contains('.mk_tool_group > .mk_tool_head').click();
@@ -145,6 +147,7 @@ test('a tool card names its action, model and outcome in plain words, its argume
         'Update Partner phone label, email label',
         'Search the web "odoo crm"',
         'Read a web page www.odoo.com',
+        'Search Partner',
         'custom_tool',
     ]);
     expect('.mk_tool_group_body').not.toHaveText(/secret|"model"/);

@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import json
+import re
 from collections.abc import Container
 
 import urllib3
@@ -11,7 +12,7 @@ from odoo import fields, models
 from odoo.api import Environment
 from odoo.exceptions import ConcurrencyError, UserError
 from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
-from odoo.tools import config
+from odoo.tools import SQL, config
 
 from odoo.addons.muk_ai.tools.attachment import (
     ATTACHMENT_REF_MAX_BYTES,
@@ -23,13 +24,22 @@ from odoo.addons.muk_ai.tools.attachment import (
     tool_file_payload,
 )
 from odoo.addons.muk_ai.tools.call import (
+    READ_RESULT_TOOL,
     TOOL_LOAD_TOOL,
     build_tool_call_output,
     clean_ask_preview,
     schema_type_mismatches,
 )
-from odoo.addons.muk_ai.tools.conversation import order_outputs
-from odoo.addons.muk_ai.tools.runtime import MAX_TOOL_CALLS_PER_ROUND
+from odoo.addons.muk_ai.tools.conversation import (
+    OUTPUT_WHOLE_CHARS,
+    order_outputs,
+    shorten_output,
+)
+from odoo.addons.muk_ai.tools.runtime import (
+    MAX_TOOL_CALLS_PER_ROUND,
+    TOOL_RESULT_MAX_CHARS,
+    TOOL_ROUND_MAX_CHARS,
+)
 from odoo.addons.muk_ai.tools.sources import extract_sources
 from odoo.addons.muk_ai.tools.url_fetch import fetch_url
 from odoo.addons.muk_ai.tools.vision import (
@@ -275,6 +285,8 @@ class AISessionTool(models.AbstractModel):
         if name == TOOL_LOAD_TOOL['name']:
             output = self._dispatch_tool_load(arguments, call_id)
             return output, 'error' not in output
+        if name == READ_RESULT_TOOL['name']:
+            return self._read_tool_result(arguments)
         arguments, previews = self._resolve_value_refs(arguments)
         bound = self._tool_dispatch_context()
         if isinstance(arguments, dict) and isinstance(
@@ -301,6 +313,53 @@ class AISessionTool(models.AbstractModel):
         elif previews and isinstance(text, dict):
             text = {**text, 'image_previews': previews}
         return text, True
+
+    def _tool_result_limit(self) -> int:
+        """Return how many characters of one tool result the model is sent."""
+        return max(
+            OUTPUT_WHOLE_CHARS,
+            min(TOOL_RESULT_MAX_CHARS, self._resolve_context_window() // 2),
+        )
+
+    def _read_tool_result(self, arguments: dict) -> tuple:
+        """Return a page of a logged tool result and the success flag.
+
+        A searched text is also found where JSON escapes it, like umlauts.
+        """
+        call_id = str(arguments.get('call_id') or '')
+        self.env['muk_ai.session.event'].flush_model()
+        rows = self.env.execute_query(
+            SQL(
+                """
+                SELECT payload->'result' FROM muk_ai_session_event
+                WHERE session_id = %s AND payload->>'call_id' = %s
+                AND kind IN ('tool_result', 'client_action_result')
+                ORDER BY sequence DESC LIMIT 1
+                """,
+                self.id,
+                call_id,
+            )
+        )
+        if not rows:
+            return {
+                'error': f'No tool result is stored for call_id {call_id!r}.'
+            }, False
+        text = build_tool_call_output(call_id, rows[0][0])['output']
+        offset = arguments.get('offset')
+        offset = max(offset, 0) if isinstance(offset, int) else 0
+        if search := str(arguments.get('search') or ''):
+            escaped = re.escape(json.dumps(search)[1:-1]).replace(r'\\', r'\\+')
+            match = re.compile(f'{re.escape(search)}|{escaped}', re.IGNORECASE).search(
+                text, offset
+            )
+            if not match:
+                return {'error': f'{search!r} does not occur from {offset} on.'}, False
+            offset = match.start()
+        page = text[offset : offset + self._tool_result_limit() // 2]
+        return (
+            f'[characters {offset}-{offset + len(page)} of {len(text)}]\n{page}',
+            True,
+        )
 
     @staticmethod
     def _resolve_tool_name(name: str, known: Container) -> str | None:
@@ -368,8 +427,8 @@ class AISessionTool(models.AbstractModel):
     ) -> dict:
         """Execute a tool call bundled into a ``tool_load`` request.
 
-        Its file payload is stored here, so the nested result never reaches the
-        model or the event log as raw base64.
+        Its file payload is stored and a long result shortened here, so the
+        nested result reaches the model like one of a direct call.
         """
         if not isinstance(call_spec, dict):
             return {
@@ -405,6 +464,9 @@ class AISessionTool(models.AbstractModel):
         result, ok = self._dispatch_tool_call(target, arguments, call['call_id'])
         result = self._persist_tool_file(result)
         self._append_tool_result(call, result, result)
+        output = build_tool_call_output(call['call_id'], result)
+        if len(output['output']) > self._tool_result_limit():
+            result = shorten_output(output)['output']
         return {'name': target, 'output': result, 'ok': ok}
 
     def _maybe_publish_ui_action(self, text, name: str, call_id: str) -> None:
@@ -535,7 +597,7 @@ class AISessionTool(models.AbstractModel):
         """Append a tool output, holding its files back until the round ends.
 
         Files are stored, images shown in the chat, and the files the model can
-        read passed to it; a result over the context window is cut, marked.
+        read passed to it; a long result is sent as a preview.
         :return: the cleaned, text-only result for event logging
         """
         result = self._persist_tool_file(result)
@@ -577,14 +639,11 @@ class AISessionTool(models.AbstractModel):
         if specs and not vision:
             cleaned = append_note(cleaned, VISION_UNAVAILABLE)
         output = build_tool_call_output(call_id, cleaned)
-        text = output['output']
-        if len(text) > (limit := self._resolve_context_window()):
-            output['output'] = (
-                f'{text[:limit]}\n\n[... tool result truncated: {len(text) - limit} '
-                f'of {len(text)} characters dropped to fit the context window. '
-                'Narrow the query with filters or a limit, or use aggregation '
-                'to retrieve the rest.]'
-            )
+        room = TOOL_ROUND_MAX_CHARS - sum(len(item['output']) for item in outputs)
+        limit = max(OUTPUT_WHOLE_CHARS, min(self._tool_result_limit(), room))
+        if len(output['output']) > limit:
+            cleaned = output['output']
+            output = shorten_output(output)
         outputs.append(output)
         if vision:
             self.deferred_vision_attachment_ids = list(
@@ -1003,7 +1062,8 @@ class AISessionTool(models.AbstractModel):
         waiting = (self.pending_ask or {}).get('kind') == 'client_action'
         client_names = self._client_tool_names()
         catalog = {entry.get('name'): entry for entry in self._get_filtered_catalog()}
-        offered = set(catalog) | client_names | {TOOL_LOAD_TOOL['name']}
+        offered = set(catalog) | client_names
+        offered |= {TOOL_LOAD_TOOL['name'], READ_RESULT_TOOL['name']}
         loaded = set(self._loaded_tool_names())
         for index in range(start_index, len(tool_calls)):
             call = tool_calls[index]

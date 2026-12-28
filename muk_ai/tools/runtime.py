@@ -78,6 +78,19 @@ INTERRUPTED_ERROR = (
 DISPATCH_MAX_TURNS = 3
 
 COMPACT_AUTO_RATIO = 0.80
+TOOL_RESULT_MAX_CHARS = 50_000
+TOOL_ROUND_MAX_CHARS = 200_000
+MAX_OVERFLOW_RETRIES = 2
+CONTEXT_OVERFLOW_TOKENS = (
+    'context_length_exceeded',
+    'context window',
+    'context limit',
+    'context size',
+    'maximum context length',
+    'prompt is too long',
+    'input token count',
+    'request_too_large',
+)
 COMPACT_SUMMARY_SYSTEM = (
     'You are performing a CONTEXT CHECKPOINT COMPACTION. '
     'Do NOT continue the conversation. Do NOT respond to any questions in it. '

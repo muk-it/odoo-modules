@@ -246,6 +246,11 @@ Click it for the input and output tokens, the rounds and the cost of the last
 turn and of the whole chat. A chat that nears the end of its context window
 is summarised and continues.
 
+A long tool result, also one of a connected MCP server, reaches the model as a
+preview; the model reads the rest of it in parts where it needs to. When a
+provider still refuses a request as too long, the longest results are shortened
+and the request is sent again.
+
 **Notifications**
 
 The robot icon shows a dot while a chat is running, an amber dot while

@@ -47,6 +47,29 @@ class TestSessionHistory(AITestCommon):
             )
         ]
 
+    def _research(self, sizes: list[int]) -> list[dict]:
+        """Build one question followed by a tool call per output size."""
+        return [
+            {'role': 'user', 'content': [{'type': 'input_text', 'text': 'research'}]},
+            *(
+                item
+                for index, size in enumerate(sizes)
+                for item in (
+                    {
+                        'type': 'function_call',
+                        'name': 'search_read',
+                        'arguments': '{}',
+                        'call_id': f'c{index}',
+                    },
+                    {
+                        'type': 'function_call_output',
+                        'call_id': f'c{index}',
+                        'output': 'x' * size,
+                    },
+                )
+            ),
+        ]
+
     def _shape(self, conversation: list) -> list[str]:
         """Name each conversation item by the last word of its text, or its type."""
         return [
@@ -266,6 +289,69 @@ class TestSessionHistory(AITestCommon):
                 self.assertEqual(
                     'rolling summary' in json.dumps(session.conversation), summarized
                 )
+
+    def test_a_long_turn_makes_room_by_shortening_its_tool_results(self):
+        model = self._create_model('test-turn-window', context_window=50000)
+        agent = self.env['muk_ai.agent'].create(
+            {'name': 'Turn window', 'model_id': model.id}
+        )
+        session = self._session(agent_id=agent.id)
+        rounds = [
+            tool_payload(('search_read', {'offset': index}, f'c{index}'))
+            for index in range(5)
+        ]
+        with (
+            self._patch_tool({'search_read': 'x' * 24000}),
+            self._mock_responses([*rounds, text_payload('answer')]) as requests,
+        ):
+            session.send_message('research')
+        self.assertEqual((session.state, len(requests)), ('done', 6))
+        self.assertEqual(self._events(session, 'compact_progress'), [])
+        self.assertEqual(
+            [
+                len(self._outputs_for(session, f'c{index}')[0]['output']) > 5000
+                for index in range(5)
+            ],
+            [False, False, False, True, True],
+        )
+
+    def test_a_request_refused_as_too_long_is_retried_smaller(self):
+        refused = UserError('failed: (code: context_length_exceeded)')
+        research = self._research([20000, 200000, 90000])
+        for label, conversation, answers, state, summarized in (
+            ('shortened', research, [refused, text_payload()], 'done', False),
+            (
+                'summarized when no result is long',
+                self._bulky(3, 9000),
+                [refused, text_payload('summary'), text_payload()],
+                'done',
+                True,
+            ),
+            (
+                'given up after two retries',
+                [*self._bulky(3, 9000), *research],
+                [refused, refused, refused],
+                'error',
+                None,
+            ),
+            ('nothing to shorten', [], [refused], 'error', False),
+            (
+                'another error',
+                research,
+                [UserError('failed: invalid key')],
+                'error',
+                False,
+            ),
+        ):
+            with self.subTest(label):
+                session = self._session(state='error', conversation=conversation)
+                with self._mock_responses(answers) as requests:
+                    session.send_message('go on')
+                self.assertEqual((session.state, len(requests)), (state, len(answers)))
+                if summarized is not None:
+                    self.assertEqual(
+                        bool(self._events(session, 'compact_progress')), summarized
+                    )
 
     def test_regenerate_replays_the_last_question(self):
         session = self._session()

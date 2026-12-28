@@ -47,6 +47,13 @@ export class ChatComposer extends Component {
             () => (this.state.active = 0),
         );
         useEffect(() => {
+            const input = this.textarea();
+            const value = this.props.session.state.input;
+            if (input && input.value !== value) {
+                input.value = value;
+            }
+        });
+        useEffect(() => {
             const bus = this.props.session.bus;
             const focus = () => this.focus();
             bus.addEventListener('sent', focus);

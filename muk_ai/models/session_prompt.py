@@ -9,6 +9,7 @@ from odoo.addons.muk_ai.tools.call import (
     AVAILABLE_TOOLS_PREAMBLE,
     CAPABILITY_TOOLS,
     FILES_BLOCK,
+    READ_RESULT_TOOL,
     TERMINATING_TOOLS,
     TOOL_LOAD_TOOL,
     WORDING_BLOCK,
@@ -16,6 +17,7 @@ from odoo.addons.muk_ai.tools.call import (
     summarize_tool_description,
 )
 from odoo.addons.muk_ai.tools.context import with_ui_ctx
+from odoo.addons.muk_ai.tools.conversation import is_shortened, text_tokens
 from odoo.addons.muk_ai.tools.runtime import (
     DEFAULT_CONTEXT_WINDOW,
     INTERRUPTED_ERROR,
@@ -430,13 +432,15 @@ class AISessionPrompt(models.AbstractModel):
         """Build the function schema list for currently loaded tools.
 
         ``ask_user`` rides along wherever somebody can answer: asking is not
-        approving.
+        approving. A chat with a shortened tool result can read the rest of it.
         """
         catalog = {entry['name']: entry for entry in self._get_filtered_catalog()}
         loaded = set(self._loaded_tool_names()) & set(catalog)
         schema = [self._tool_entry_to_schema(catalog[name]) for name in sorted(loaded)]
         if set(catalog) - loaded:
             schema.append(self._tool_entry_to_schema(TOOL_LOAD_TOOL))
+        if any(map(is_shortened, self.conversation or [])):
+            schema.append(self._tool_entry_to_schema(READ_RESULT_TOOL))
         if self._can_ask_user():
             schema.append(self._tool_entry_to_schema(ASK_USER_TOOL))
         return schema
@@ -460,7 +464,7 @@ class AISessionPrompt(models.AbstractModel):
         agent = self.agent_id or self.env['muk_ai.agent']._get_default()
         return {
             'parts': [
-                {'label': label, 'tokens': len(text) // 4} for label, text in parts
+                {'label': label, 'tokens': text_tokens(text)} for label, text in parts
             ],
             'context_window': self._resolve_context_window(),
             'last_input_tokens': self.last_input_tokens,

@@ -285,14 +285,8 @@ class AISession(models.Model):
         """Return the view-context kinds a client may pin, with their value types."""
         return VIEW_KINDS
 
-    def _enrich_view_context(self, payload: dict) -> dict:
-        """Return the view-context payload, optionally enriched by subclasses."""
-        return payload
-
     def _write_view_context(self, payload: dict | None) -> None:
         """Persist the view context and broadcast its change, when it changed."""
-        if payload:
-            payload = self._enrich_view_context(payload)
         if (payload or None) == (self.view_context or None):
             return
         self.write({'view_context': payload or False})
