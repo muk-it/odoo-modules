@@ -374,6 +374,11 @@ Below 85 % is idle, 85–95 % flags a warning and offers to auto-
 compact, 95 %+ triggers auto-compaction silently. Context sizes come
 from the ``muk_ai.model`` record for the agent's active model.
 
+A long tool result, also one of a connected MCP server, reaches the model as a
+preview; the model reads the rest of it in parts where it needs to. When a
+provider still refuses a request as too long, the longest results are shortened
+and the request is sent again.
+
 **Slash commands**
 
 Start a message with ``/`` to open a pop-up of available commands:
