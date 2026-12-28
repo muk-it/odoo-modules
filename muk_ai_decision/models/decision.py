@@ -117,10 +117,12 @@ class AIDecision(models.AbstractModel):
         instructions: str | None = None,
         kind: str | None = None,
         domain: str | list | None = None,
+        hint: str | None = None,
     ) -> FieldQuestion:
         """Build the questions that fill a field from the values it allows.
 
         A tags field asks one yes/no question per candidate tag.
+        :param hint: text field of the candidates that says when each one fits
         :raise UserError: when the field has no fixed set of values or too many
         """
         field = self.env[model_name]._fields.get(field_name)
@@ -150,25 +152,36 @@ class AIDecision(models.AbstractModel):
                 )
             return self._choice_question(field_name, text, labels)
         candidates = self._field_candidates(field, domain)
-        if field.type == 'many2one':
-            labels = self._unique_labels(
-                [(record.id, record.display_name) for record in candidates]
-            )
-            return self._choice_question(field_name, text, labels)
         labels = self._unique_labels(
             [(record.id, record.display_name) for record in candidates]
         )
-        questions = {
-            f'{field_name}:{tag_id}': {
-                'type': 'noul',
-                'instructions': self.env._(
-                    '%(question)s Does "%(tag)s" apply?',
-                    question=instructions or field.string,
-                    tag=label,
-                ),
-            }
-            for label, tag_id in labels.items()
+        hints = {
+            record.id: record[hint] or None
+            for record in (candidates if hint else candidates.browse())
         }
+        if field.type == 'many2one':
+            question = self._choice_question(field_name, text, labels)
+            question.questions[field_name]['criteria'] = {
+                label: hints.get(record_id) for label, record_id in labels.items()
+            }
+            return question
+        questions = {}
+        for label, tag_id in labels.items():
+            question = self.env._(
+                '%(question)s Does "%(tag)s" apply?',
+                question=instructions or field.string,
+                tag=label,
+            )
+            if hints.get(tag_id):
+                question = self.env._(
+                    '%(question)s Use it when: %(hint)s',
+                    question=question,
+                    hint=hints[tag_id],
+                )
+            questions[f'{field_name}:{tag_id}'] = {
+                'type': 'noul',
+                'instructions': question,
+            }
         return FieldQuestion(field_name, 'tags', questions, labels)
 
     @api.model
@@ -205,19 +218,23 @@ class AIDecision(models.AbstractModel):
     def _field_candidates(self, field, domain: str | list | None) -> models.BaseModel:
         """Return the records a relational field may be decided to.
 
-        :raise UserError: when fewer than two or more than fifty records qualify
+        A tags field asks about each candidate on its own, so it may have none.
+        :raise UserError: when more than fifty records qualify, or fewer than two
+            for a many2one field
         """
         if isinstance(domain, str):
             domain = safe_eval(domain or '[]', {'env': self.env})
         candidates = self.env[field.comodel_name].search(
             domain or [], limit=MAX_CANDIDATES + 1
         )
-        if not 2 <= len(candidates) <= MAX_CANDIDATES:
+        minimum = 2 if field.type == 'many2one' else 0
+        if not minimum <= len(candidates) <= MAX_CANDIDATES:
             raise UserError(
                 self.env._(
-                    'Field "%(field)s" needs between 2 and 50 candidate records to '
-                    'decide between; narrow them with a domain.',
+                    'Field "%(field)s" needs between %(minimum)s and 50 candidate '
+                    'records to decide between; narrow them with a domain.',
                     field=field.name,
+                    minimum=minimum,
                 )
             )
         return candidates

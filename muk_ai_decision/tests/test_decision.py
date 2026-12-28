@@ -82,11 +82,12 @@ class TestDecision(DecisionTestCommon):
 
     @classmethod
     def setUpClass(cls) -> None:
-        """Activate the hosted TypeSafe account with a key, on an empty log."""
+        """Activate the hosted TypeSafe account on an empty log and ledger."""
         super().setUpClass()
         cls.typesafe = cls.env.ref('muk_ai_decision.provider_typesafe')
         cls.typesafe.write({'api_key': 'test-key', 'active': True})
         cls.env['muk_ai.decision.log'].search([]).unlink()
+        cls.env['muk_ai.usage'].search([('purpose', '=', 'decision')]).unlink()
         cls.jev = cls.env.ref('muk_ai_decision.model_jev')
 
     # ----------------------------------------------------------

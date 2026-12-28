@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 
 class AIDecisionLog(models.Model):
@@ -26,6 +27,12 @@ class AIDecisionLog(models.Model):
     applied = fields.Json(
         string='Written Values',
         help='Field values the decision wrote, with the answers they came from.',
+        readonly=True,
+    )
+
+    written = fields.Json(
+        string='Changed Values',
+        help='Values the decision changed on the record, with the ids of its tags.',
         readonly=True,
     )
 
@@ -140,6 +147,17 @@ class AIDecisionLog(models.Model):
 
     @api.autovacuum
     def _autovacuum_logs(self) -> None:
-        """Delete the decisions older than the audit log retention."""
+        """Delete the decisions older than the audit log retention.
+
+        A question that respects people still needs what its action wrote, so
+        those decisions stay without their input, questions and answers.
+        """
         limit = self.env['muk_mcp.log']._retention_limit()
-        self.search([('create_date', '<', limit)]).unlink()
+        expired = Domain('create_date', '<', limit)
+        needed = Domain('written', '!=', False) & Domain(
+            'action_id.decision_question_ids.respect_people', '=', True
+        )
+        self.search(expired & ~needed).unlink()
+        self.search(expired & needed & Domain('state_payload', '!=', False)).write(
+            {'state_payload': False, 'questions': False, 'answers': False}
+        )
