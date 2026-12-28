@@ -128,6 +128,37 @@ TOOL_LOAD_TOOL = {
 }
 
 
+READ_RESULT_TOOL = {
+    'name': 'read_tool_result',
+    'description': (
+        'Read more of an earlier tool result that was shortened to save '
+        'context. Pass the call_id its notice names. Read only what you need: '
+        'search for a text, or page on with the reported offset.'
+    ),
+    'inputSchema': {
+        'type': 'object',
+        'properties': {
+            'call_id': {
+                'type': 'string',
+                'description': 'The call_id named in the shortened result.',
+            },
+            'offset': {
+                'type': 'integer',
+                'default': 0,
+                'description': 'Character to start at.',
+            },
+            'search': {
+                'type': 'string',
+                'description': (
+                    'Start at the next place this text occurs from the offset '
+                    'on, ignoring case.'
+                ),
+            },
+        },
+        'required': ['call_id'],
+    },
+}
+
 ASK_USER_TOOL = {
     'name': 'ask_user',
     'description': (

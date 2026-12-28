@@ -407,7 +407,7 @@ class TestAiSessionQueue(AITestCommon):
             }
         )
         with self._mock_responses([self._make_text_response('rolling summary')]):
-            self.assertTrue(session._maybe_auto_compact())
+            session._maybe_auto_compact()
         self.assertEqual(session.state, 'running')
         self.assertEqual(len(session.conversation), 3)
         self.assertIn(

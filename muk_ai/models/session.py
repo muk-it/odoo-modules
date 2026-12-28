@@ -35,6 +35,7 @@ from odoo.addons.muk_ai.tools import (
     COMPACT_SUMMARY_REINJECTION,
     COMPACT_SUMMARY_SYSTEM,
     COMPACT_SUMMARY_TEMPLATE,
+    CONTEXT_OVERFLOW_TOKENS,
     DEFAULT_CONTEXT_WINDOW,
     DISPATCH_MAX_TURNS,
     GC_SESSION_BATCH,
@@ -42,12 +43,17 @@ from odoo.addons.muk_ai.tools import (
     INLINE_FILE_RE,
     ITERATION_WARNING_ROUNDS,
     MAX_ITERATIONS,
+    MAX_OVERFLOW_RETRIES,
     MAX_TOOL_CALLS_PER_ROUND,
     MAX_WALLCLOCK_SECONDS,
+    OUTPUT_WHOLE_CHARS,
+    READ_RESULT_TOOL,
     REASONING_EFFORT_SELECTION,
     STREAM_STOP_MARGIN,
     TERMINATING_TOOLS,
     TOOL_LOAD_TOOL,
+    TOOL_RESULT_MAX_CHARS,
+    TOOL_ROUND_MAX_CHARS,
     TOOL_VISION_MAX_B64_CHARS,
     TOOL_VISION_MAX_IMAGES,
     TURN_WALLCLOCK_SECONDS,
@@ -60,17 +66,22 @@ from odoo.addons.muk_ai.tools import (
     WORKER_STALE_THRESHOLD,
     StreamCancelled,
     TurnSuperseded,
+    answered_length,
     build_tool_call_output,
     clean_ask_preview,
     clean_view_context_payload,
     commit_safe,
+    estimate_tokens,
     extract_sources,
     fetch_url,
     final_answer,
     format_tool_signature,
+    is_shortened,
     is_unmaterialized_attachment,
     sanitize_json_schema,
     schema_type_mismatches,
+    shorten_output,
+    shorten_outputs,
     summarize_tool_description,
     tool_file_payload,
     with_ui_ctx,
@@ -1094,7 +1105,7 @@ class AISession(models.Model):
         """Build the function schema list for currently loaded tools.
 
         ``ask_user`` rides along wherever somebody can answer: asking is not
-        approving.
+        approving. A chat with a shortened tool result can read the rest of it.
         """
         catalog_by_name = {
             entry['name']: entry for entry in self._get_filtered_catalog()
@@ -1105,6 +1116,8 @@ class AISession(models.Model):
         ]
         if set(catalog_by_name) - loaded:
             result.append(self._tool_entry_to_schema(TOOL_LOAD_TOOL))
+        if any(map(is_shortened, self.conversation or [])):
+            result.append(self._tool_entry_to_schema(READ_RESULT_TOOL))
         if self._can_ask_user():
             result.append(self._tool_entry_to_schema(ASK_USER_TOOL))
         return result
@@ -1896,6 +1909,8 @@ class AISession(models.Model):
         if name == 'tool_load':
             output = self._dispatch_tool_load(arguments, parent_call_id=call_id)
             return output, 'error' not in output
+        if name == READ_RESULT_TOOL['name']:
+            return self._read_tool_result(arguments)
         enforce_scope = self._enforce_tool_scope()
         arguments, resolved_refs = self._resolve_value_refs(arguments)
         bound = self._tool_dispatch_context()
@@ -1925,6 +1940,51 @@ class AISession(models.Model):
             elif isinstance(text, dict):
                 text = {**text, 'image_previews': previews}
         return text, True
+
+    def _tool_result_limit(self) -> int:
+        """Return how many characters of one tool result the model is sent."""
+        return max(
+            OUTPUT_WHOLE_CHARS,
+            min(TOOL_RESULT_MAX_CHARS, self._resolve_context_window() // 2),
+        )
+
+    def _read_tool_result(self, arguments: dict) -> tuple:
+        """Return a page of a logged tool result and the success flag.
+
+        A searched text is also found where JSON escapes it, like umlauts.
+        """
+        call_id = str(arguments.get('call_id') or '')
+        self.env['muk_ai.session.event'].flush_model()
+        self.env.cr.execute(
+            """
+            SELECT payload->'result' FROM muk_ai_session_event
+            WHERE session_id = %s AND payload->>'call_id' = %s
+            AND kind IN ('tool_result', 'client_action_result')
+            ORDER BY sequence DESC LIMIT 1
+            """,
+            (self.id, call_id),
+        )
+        rows = self.env.cr.fetchall()
+        if not rows:
+            return {
+                'error': f'No tool result is stored for call_id {call_id!r}.'
+            }, False
+        text = build_tool_call_output(call_id, rows[0][0])['output']
+        offset = arguments.get('offset')
+        offset = max(offset, 0) if isinstance(offset, int) else 0
+        if search := str(arguments.get('search') or ''):
+            escaped = re.escape(json.dumps(search)[1:-1]).replace(r'\\', r'\\+')
+            match = re.compile(f'{re.escape(search)}|{escaped}', re.IGNORECASE).search(
+                text, offset
+            )
+            if not match:
+                return {'error': f'{search!r} does not occur from {offset} on.'}, False
+            offset = match.start()
+        page = text[offset : offset + self._tool_result_limit() // 2]
+        return (
+            f'[characters {offset}-{offset + len(page)} of {len(text)}]\n{page}',
+            True,
+        )
 
     @staticmethod
     def _resolve_tool_name(name: str, known: Container) -> str | None:
@@ -2062,6 +2122,9 @@ class AISession(models.Model):
         if sources := self._tool_result_sources(target, target_args, result):
             event['sources'] = sources
         self._append_event(event)
+        output = build_tool_call_output(inline_call_id, result)
+        if len(output['output']) > self._tool_result_limit():
+            result = shorten_output(output)['output']
         return {'name': target, 'output': result, 'ok': ok}
 
     def _maybe_publish_ui_action(self, text, name: str, call_id: str) -> None:
@@ -2675,33 +2738,6 @@ class AISession(models.Model):
             stored['image_url'] = f'/web/image/{attachment.id}'
         return stored
 
-    def _bound_tool_output(self, entry: dict) -> dict:
-        """Cap an oversized tool output so one result can't exhaust the window.
-
-        The character budget is the raw context-window size, i.e. roughly a
-        quarter of it in tokens (~4 chars per token). Only the model-facing
-        copy is bounded; the full result is still logged to the event for the
-        client. The marker tells the model the data was truncated so it can
-        narrow the query or aggregate instead of failing the whole request
-        with a provider ``input too large`` error.
-        """
-        text = entry.get('output')
-        if not isinstance(text, str):
-            return entry
-        max_chars = self._resolve_context_window()
-        if len(text) <= max_chars:
-            return entry
-        dropped = len(text) - max_chars
-        return {
-            **entry,
-            'output': (
-                f'{text[:max_chars]}\n\n[... tool result truncated: {dropped} of '
-                f'{len(text)} characters dropped to fit the context window. '
-                'Narrow the query with filters or a limit, or use aggregation '
-                'to retrieve the rest.]'
-            ),
-        }
-
     def _append_tool_output_with_vision(
         self, outputs: list, call_id: str, result
     ) -> object:
@@ -2716,9 +2752,13 @@ class AISession(models.Model):
         attachments, cleaned, vision = self._extract_tool_vision(
             self._persist_tool_file(result)
         )
-        outputs.append(
-            self._bound_tool_output(build_tool_call_output(call_id, cleaned))
-        )
+        output = build_tool_call_output(call_id, cleaned)
+        room = TOOL_ROUND_MAX_CHARS - sum(len(item['output']) for item in outputs)
+        limit = max(OUTPUT_WHOLE_CHARS, min(self._tool_result_limit(), room))
+        if len(output['output']) > limit:
+            cleaned = output['output']
+            output = shorten_output(output)
+        outputs.append(output)
         if images := attachments.filtered(
             lambda attachment: attachment.mimetype in IMAGE_MIMETYPES
         ):
@@ -3143,7 +3183,8 @@ class AISession(models.Model):
         wait_for_user, paused = False, False
         client_names = self._client_tool_names()
         catalog = {entry.get('name'): entry for entry in self._get_filtered_catalog()}
-        offered = set(catalog) | client_names | {TOOL_LOAD_TOOL['name']}
+        offered = set(catalog) | client_names
+        offered |= {TOOL_LOAD_TOOL['name'], READ_RESULT_TOOL['name']}
         loaded = set(self._loaded_tool_names())
         for index in range(start_index, len(tool_calls)):
             call = tool_calls[index]
@@ -3380,12 +3421,13 @@ class AISession(models.Model):
         """Run provider rounds until completion, deadline, or budget limits.
 
         A round still streaming shortly before the worker's time limit is cut
-        and the slice yielded, so the round runs again in a later slice.
+        and the slice yielded, so the round runs again in a later slice. One
+        refused as too long is retried with a smaller conversation.
         """
         deadline = deadline or time.monotonic() + self._slice_wallclock_seconds()
         hard = self._worker_hard_limit_seconds()
         stop_at = time.monotonic() + hard - STREAM_STOP_MARGIN if hard else math.inf
-        materialize_cache, provider_key = {}, None
+        materialize_cache, provider_key, overflows = {}, None, 0
         max_iterations = self._max_iterations()
         for iteration in range(max_iterations):
             if self.state != 'running':
@@ -3428,8 +3470,19 @@ class AISession(models.Model):
                     self._yield_slice()
                 return
             except UserError as error:
-                self._transition_state('error', error=str(error))
+                message = str(error)
+                if (
+                    overflows < MAX_OVERFLOW_RETRIES
+                    and any(
+                        token in message.lower() for token in CONTEXT_OVERFLOW_TOKENS
+                    )
+                    and self._recover_context_overflow()
+                ):
+                    overflows += 1
+                    continue
+                self._transition_state('error', error=message)
                 return
+            overflows = 0
             self._accrue_round_payload(payload)
             if not (tool_calls := payload.get('tool_calls') or []):
                 self._finalize_round(payload)
@@ -3719,32 +3772,12 @@ class AISession(models.Model):
     # Helper Compact
     # ----------------------------------------------------------
 
-    def _estimate_entry_tokens(self, entry) -> int:
-        """Roughly estimate the token count of a conversation entry."""
-        if not isinstance(entry, dict):
-            return 0
-        total = 0
-        content = entry.get('content')
-        if isinstance(content, list):
-            for block in content:
-                if isinstance(block, dict):
-                    text = block.get('text') or block.get('arguments') or ''
-                    if isinstance(text, str):
-                        total += len(text) // 4
-        elif isinstance(content, str):
-            total += len(content) // 4
-        for key in ('arguments', 'output', 'text'):
-            value = entry.get(key)
-            if isinstance(value, str):
-                total += len(value) // 4
-        return total
-
     def _split_conversation_for_compact(self) -> tuple[list, list]:
         """Split the conversation into a summarizable prefix and a kept tail."""
         keep_budget = max(2000, min(20000, self._resolve_context_window() // 5))
         tail, used = [], 0
         for entry in reversed(self.conversation or []):
-            est = self._estimate_entry_tokens(entry)
+            est = estimate_tokens(entry)
             if used + est > keep_budget and tail:
                 break
             tail.insert(0, entry)
@@ -3803,7 +3836,7 @@ class AISession(models.Model):
         return True
 
     def _build_compact_inputs(self, prefix: list) -> list:
-        """Build the summarization request inputs for a compaction."""
+        """Build the summary request, long tool outputs sent as their preview."""
         budget = max(500, min(4000, self._resolve_context_window() // 200))
         prompt_parts = [COMPACT_SUMMARY_TEMPLATE, f'\nOutput ≤{budget} tokens.\n']
         if prior_summary := self._find_prior_compact_summary():
@@ -3821,61 +3854,69 @@ class AISession(models.Model):
                 'role': 'system',
                 'content': [{'type': 'input_text', 'text': COMPACT_SUMMARY_SYSTEM}],
             },
-            *prefix,
+            *shorten_outputs(prefix, 0),
             {
                 'role': 'user',
                 'content': [{'type': 'input_text', 'text': prompt_text}],
             },
         ]
 
-    def _estimate_conversation_tokens(self) -> int:
-        """Roughly estimate the pending request size from the conversation."""
-        return sum(
-            self._estimate_entry_tokens(entry) for entry in (self.conversation or [])
-        )
+    def _shorten_tool_outputs(self, budget: int) -> bool:
+        """Shorten long tool outputs to fit ``budget`` tokens; tell whether any was."""
+        conversation = self.conversation or []
+        shortened = shorten_outputs(conversation, budget)
+        if shortened == conversation:
+            return False
+        self.write({'conversation': shortened, 'last_input_tokens': 0})
+        return True
 
-    def _maybe_auto_compact(self) -> bool:
-        """Auto-compact when the pending request approaches the context window.
+    def _maybe_auto_compact(self) -> None:
+        """Make room in a running session once its request nears the context window.
 
-        Sizing uses the larger of the last reported input tokens and a fresh
-        estimate of the current conversation, so a turn that has since appended
-        large tool results is caught pre-flight instead of only reacting to the
-        previous round's reported count.
-
-        Compaction only summarizes the prefix and keeps the recent tail
-        verbatim, so it is skipped when the tail alone already fills the ratio:
-        summarizing then cannot bring the request under the window, and firing
-        every iteration would only burn provider calls (e.g. a single pasted
-        message larger than the window, which is always kept as the tail).
+        Sized from the reported input plus what was added since, or estimated.
+        Older messages are summarized; when the latest turn fills the window by
+        itself, its tool outputs are shortened instead.
         """
-        if self.state == 'compacting':
-            return False
+        if not (conversation := self.conversation):
+            return
         window = self._resolve_context_window()
-        if not window:
+        sizes = list(map(estimate_tokens, conversation))
+        added = sum(sizes[answered_length(conversation) :])
+        if max((self.last_input_tokens or 0) + added, sum(sizes)) / window < (
+            COMPACT_AUTO_RATIO
+        ):
+            return
+        prefix, tail = self._split_conversation_for_compact()
+        kept = sum(map(estimate_tokens, tail))
+        if (not prefix or kept > window // 2) and self._shorten_tool_outputs(
+            window // 2
+        ):
+            return
+        if prefix and kept / window < COMPACT_AUTO_RATIO:
+            self._compact_running()
+
+    def _recover_context_overflow(self) -> bool:
+        """Make a conversation the provider refused as too long smaller.
+
+        :return: whether another request is worth trying
+        """
+        size = sum(map(estimate_tokens, self.conversation or []))
+        if self._shorten_tool_outputs(min(size, self._resolve_context_window()) // 2):
+            return True
+        if not self._split_conversation_for_compact()[0]:
             return False
-        pending = max(self.last_input_tokens or 0, self._estimate_conversation_tokens())
-        if not pending or (pending / window) < COMPACT_AUTO_RATIO:
-            return False
-        if not (self.conversation or []):
-            return False
-        _prefix, tail = self._split_conversation_for_compact()
-        tail_tokens = sum(self._estimate_entry_tokens(entry) for entry in tail)
-        if (tail_tokens / window) >= COMPACT_AUTO_RATIO:
-            return False
-        resume_state = self.state if self.state == 'running' else None
+        self._compact_running()
+        return self.state == 'running'
+
+    def _compact_running(self) -> None:
+        """Compact a running session and let its turn go on."""
         self._begin_compact_progress(auto=True)
         self.write({'state': 'compacting'})
         self._publish_event('state', {'state': 'compacting'})
-        compact = (
-            self.with_context(muk_ai_skip_done_notification=True)
-            if resume_state
-            else self
-        )
-        compact._do_compact(resume=True)
-        if resume_state and self.state == 'done':
-            self.write({'state': resume_state})
-            self._publish_event('state', {'state': resume_state})
-        return True
+        self.with_context(muk_ai_skip_done_notification=True)._do_compact(resume=True)
+        if self.state == 'done':
+            self.write({'state': 'running'})
+            self._publish_event('state', {'state': 'running'})
 
     def _begin_compact_progress(self, auto: bool = False) -> models.BaseModel:
         """Append and return a streaming compaction-progress event."""
