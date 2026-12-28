@@ -29,6 +29,12 @@ class AIDecisionLog(models.Model):
         readonly=True,
     )
 
+    written = fields.Json(
+        string='Changed Values',
+        help='Values the decision changed on the record, with the ids of its tags.',
+        readonly=True,
+    )
+
     model_id = fields.Many2one(
         comodel_name='muk_ai.model',
         string='Model',
@@ -140,6 +146,21 @@ class AIDecisionLog(models.Model):
 
     @api.autovacuum
     def _autovacuum_logs(self) -> None:
-        """Delete the decisions older than the audit log retention."""
+        """Delete the decisions older than the audit log retention.
+
+        A question that respects people still needs what its action wrote, so
+        those decisions stay without their input, questions and answers.
+        """
         limit = self.env['muk_mcp.log']._retention_limit()
-        self.search([('create_date', '<', limit)]).unlink()
+        expired = [('create_date', '<', limit)]
+        needed = self.search(
+            [
+                *expired,
+                ('written', '!=', False),
+                ('action_id.decision_question_ids.respect_people', '=', True),
+            ]
+        )
+        self.search([*expired, ('id', 'not in', needed.ids)]).unlink()
+        needed.search([('id', 'in', needed.ids), ('state_payload', '!=', False)]).write(
+            {'state_payload': False, 'questions': False, 'answers': False}
+        )
