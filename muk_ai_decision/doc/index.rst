@@ -68,6 +68,15 @@ menu of a list:
   confidently do not apply. **Own Categories** and **Score** list their own options or levels,
   and **Yes/No Check** asks a question to route on. An answer is written only
   above its **Min. Confidence**.
+- **Keep Manual Edits**: a field is written only while it holds the value the
+  action wrote last, or its default when the action never wrote it, so a value
+  a person set stays. A tag a person removed is not added again, and **Add and
+  Remove** removes only tags the action added itself. What the action wrote is
+  remembered for as long as the option is on, also after the input and answers
+  of the decision have expired. **Only Raise** writes a level of an ordered
+  selection only when it is above the current one, as for a priority.
+  **Description Field** names a text field of the candidate records, for
+  example a description, that tells the decision model when each one fits.
 - **Options**: a table of the categories, or the levels of a score from
   lowest to highest, each with a description as a hint and a **Run Action**
   for the records answered with it, for example an AI agent action for

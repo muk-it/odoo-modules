@@ -34,6 +34,12 @@ msgid "%(question)s Does \"%(tag)s\" apply?"
 msgstr "%(question)s « %(tag)s » s'applique-t-il ?"
 
 #. module: muk_ai_decision
+#. odoo-python
+#: code:addons/muk_ai_decision/models/decision.py:0
+msgid "%(question)s Use it when: %(hint)s"
+msgstr "%(question)s À utiliser quand : %(hint)s"
+
+#. module: muk_ai_decision
 #: model_terms:ir.ui.view,arch_db:muk_ai_decision.view_ir_actions_server_form_decision
 msgid "<code>env</code>: the environment, to read related records"
 msgstr ""
@@ -215,6 +221,11 @@ msgid "Candidates"
 msgstr "Candidats"
 
 #. module: muk_ai_decision
+#: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_log__written
+msgid "Changed Values"
+msgstr "Valeurs modifiées"
+
+#. module: muk_ai_decision
 #: model:ir.actions.server,name:muk_ai_decision.demo_action_partner_check
 msgid "Check AI Classification"
 msgstr "Vérifier la classification IA"
@@ -300,6 +311,11 @@ msgid "Decisions"
 msgstr "Décisions"
 
 #. module: muk_ai_decision
+#: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_question__candidate_hint_field_id
+msgid "Description Field"
+msgstr "Champ descriptif"
+
+#. module: muk_ai_decision
 #: model:ir.model.fields,help:muk_ai_decision.field_muk_ai_provider__decision_parallel
 msgid ""
 "Decisions about several records sent to this provider at once. Lower it for "
@@ -382,11 +398,11 @@ msgstr ""
 #: code:addons/muk_ai_decision/models/decision.py:0
 #, python-format
 msgid ""
-"Field \"%(field)s\" needs between 2 and 50 candidate records to decide "
-"between; narrow them with a domain."
+"Field \"%(field)s\" needs between %(minimum)s and 50 candidate records to "
+"decide between; narrow them with a domain."
 msgstr ""
-"Le champ « %(field)s » nécessite entre 2 et 50 enregistrements candidats "
-"entre lesquels décider ; restreignez-les avec un domaine."
+"Le champ « %(field)s » nécessite entre %(minimum)s et 50 enregistrements "
+"candidats entre lesquels décider ; restreignez-les avec un domaine."
 
 #. module: muk_ai_decision
 #: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_question__field_label
@@ -437,6 +453,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:muk_ai_decision.selection__muk_ai_decision_question__kind__field
 msgid "Fill a Field"
 msgstr "Remplir un champ"
+
+#. module: muk_ai_decision
+#: model_terms:ir.ui.view,arch_db:muk_ai_decision.view_ir_actions_server_form_decision
+msgid "Filter"
+msgstr "Filtre"
 
 #. module: muk_ai_decision
 #: model:ir.model.fields,help:muk_ai_decision.field_muk_ai_decision_question__candidate_domain
@@ -627,6 +648,19 @@ msgid "Note Possible Reseller"
 msgstr "Noter un revendeur possible"
 
 #. module: muk_ai_decision
+#: model:ir.model.fields,help:muk_ai_decision.field_muk_ai_decision_question__only_raise
+msgid ""
+"On ordered levels, write a level only when it is above the current one."
+msgstr ""
+"Sur des niveaux ordonnés, n'écrire un niveau que s'il est supérieur au "
+"niveau actuel."
+
+#. module: muk_ai_decision
+#: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_question__only_raise
+msgid "Only Raise"
+msgstr "Augmenter uniquement"
+
+#. module: muk_ai_decision
 #: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_question__tag_operation
 msgid "Operation"
 msgstr "Opération"
@@ -791,6 +825,11 @@ msgid "Reads"
 msgstr "Lit"
 
 #. module: muk_ai_decision
+#: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_question__respect_people
+msgid "Keep Manual Edits"
+msgstr "Garder les saisies"
+
+#. module: muk_ai_decision
 #: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_log__res_name
 msgid "Record"
 msgstr "Enregistrement"
@@ -921,6 +960,15 @@ msgid "Target Field"
 msgstr "Champ cible"
 
 #. module: muk_ai_decision
+#: model:ir.model.fields,help:muk_ai_decision.field_muk_ai_decision_question__candidate_hint_field_id
+msgid ""
+"Text field of the candidate records that tells the decision model when each "
+"one fits, e.g. a description."
+msgstr ""
+"Champ texte des enregistrements candidats qui indique au modèle de décision "
+"quand chacun convient, par ex. une description."
+
+#. module: muk_ai_decision
 #: model:ir.model.fields,help:muk_ai_decision.field_muk_ai_decision_log__state_payload
 msgid "Text or record the decision was about."
 msgstr "Texte ou enregistrement sur lequel portait la décision."
@@ -992,6 +1040,13 @@ msgid "Unsure"
 msgstr "Incertain"
 
 #. module: muk_ai_decision
+#: model:ir.model.fields,help:muk_ai_decision.field_muk_ai_decision_log__written
+msgid "Values the decision changed on the record, with the ids of its tags."
+msgstr ""
+"Valeurs que la décision a modifiées sur l'enregistrement, avec les ID de ses"
+" étiquettes."
+
+#. module: muk_ai_decision
 #: model_terms:ir.ui.view,arch_db:muk_ai_decision.view_ir_actions_server_form_decision
 msgid "What should the AI do?"
 msgstr "Que doit faire l'IA ?"
@@ -1044,6 +1099,18 @@ msgid "Which of these tags describe this contact?"
 msgstr "Quelles étiquettes décrivent ce contact ?"
 
 #. module: muk_ai_decision
+#: model:ir.model.fields,help:muk_ai_decision.field_muk_ai_decision_question__respect_people
+msgid ""
+"Write the field only while it holds the value this action wrote last, or its"
+" default when it never wrote one. A tag a person removed is not added again,"
+" and only tags this action added are removed."
+msgstr ""
+"N'écrire le champ que tant qu'il contient la dernière valeur écrite par "
+"cette action, ou sa valeur par défaut si elle n'en a jamais écrit. Une "
+"étiquette retirée par une personne n'est pas ajoutée à nouveau, et seules "
+"les étiquettes ajoutées par cette action sont retirées."
+
+#. module: muk_ai_decision
 #: model_terms:ir.ui.view,arch_db:muk_ai_decision.view_ir_actions_server_form_decision
 msgid ""
 "Writes the answer into a field of the record: a yes/no, a selection, a "
@@ -1056,6 +1123,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:muk_ai_decision.field_muk_ai_decision_log__applied
 msgid "Written Values"
 msgstr "Valeurs écrites"
+
+#. module: muk_ai_decision
+#: model_terms:ir.ui.view,arch_db:muk_ai_decision.view_ir_actions_server_form_decision
+msgid "e.g. Description"
+msgstr "par ex. Description"
 
 #. module: muk_ai_decision
 #: model:ir.model.fields.selection,name:muk_ai_decision.selection__muk_ai_decision_question__route_noul__yes

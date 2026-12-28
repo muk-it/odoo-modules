@@ -1,5 +1,6 @@
 import json
 from collections.abc import Callable
+from datetime import timedelta
 
 import requests
 
@@ -195,6 +196,203 @@ class TestDecisionAutomation(DecisionTestCommon):
         self.assertEqual(
             [c['headers'].get('X-Api-Key') for c in connections], ['key', None, 'key']
         )
+
+    def test_respecting_people_keeps_their_values_and_levels_only_rise(self):
+        p0, p1, _p2 = self.partners
+        self.tech.full_name = 'Software and hardware makers'
+        action = self.env['ir.actions.server'].create(
+            {
+                'name': 'Respect',
+                'state': 'ai_decision',
+                'model_id': self.env['ir.model']._get_id('res.partner'),
+                'agent_record_domain': self._domain_for(p0 | p1),
+                'decision_message_count': 1,
+                'decision_question_ids': [
+                    Command.create(
+                        {
+                            'field_id': self._field('type'),
+                            'field_scale': True,
+                            'respect_people': True,
+                            'only_raise': True,
+                        }
+                    ),
+                    Command.create(
+                        {
+                            'field_id': self._field('category_id'),
+                            'respect_people': True,
+                            'candidate_domain': f"[('id', 'in', {[self.vip.id, self.lead.id]})]",
+                        }
+                    ),
+                    Command.create(
+                        {
+                            'field_id': self._field('industry_id'),
+                            'candidate_domain': f"[('id', 'in', {[self.tech.id, self.retail.id]})]",
+                            'candidate_hint_field_id': self.env['ir.model.fields']
+                            ._get('res.partner.industry', 'full_name')
+                            .id,
+                        }
+                    ),
+                ],
+            }
+        )
+
+        def answers(level: int) -> dict:
+            """Answer the address type with ``level`` and VIP and Tech surely."""
+            return {
+                'type': {'type': 'score', 'score': level, 'confidence': 0.9},
+                f'category_id:{self.vip.id}': {'type': 'noul', 'noul': 0.95},
+                f'category_id:{self.lead.id}': {'type': 'noul', 'noul': 0.05},
+                'industry_id': {'type': 'choice', 'choice': 'Tech', 'confidence': 0.9},
+            }
+
+        for p0_level, p1_level, p0_after, p1_after, p0_vip in (
+            (2, 1, 'delivery', 'invoice', True),
+            (3, 0, 'invoice', 'invoice', False),
+        ):
+            for partner in p0 | p1:
+                partner.message_post(body=f'Run {p0_level}', message_type='comment')
+            respond = self._answer(
+                {'Partner 0': answers(p0_level), 'Partner 1': answers(p1_level)}
+            )
+            with self._capture_post(respond, respond) as posts:
+                action.run()
+            self.assertEqual((p0.type, p1.type), (p0_after, p1_after))
+            self.assertEqual(self.vip in p0.category_id, p0_vip)
+            if p0_vip:
+                p0.write({'type': 'invoice', 'category_id': [Command.clear()]})
+        self.assertEqual(
+            posts[0][1]['json']['questions']['industry_id']['criteria'],
+            {'Retail': None, 'Tech': 'Software and hardware makers'},
+        )
+        self.assertIn(self.vip, p1.category_id)
+
+    def test_respecting_people_remembers_what_the_action_wrote(self):
+        p0 = self.partners[0]
+        p0.category_id = self.lead
+        action = self.env['ir.actions.server'].create(
+            {
+                'name': 'Remember',
+                'state': 'ai_decision',
+                'model_id': self.env['ir.model']._get_id('res.partner'),
+                'agent_record_domain': self._domain_for(p0),
+                'decision_message_count': 1,
+                'decision_question_ids': [
+                    Command.create(
+                        {
+                            'field_id': self._field(name),
+                            'tag_operation': 'set',
+                            'respect_people': True,
+                            'candidate_domain': f"[('id', 'in', {candidates.ids})]",
+                        }
+                    )
+                    for name, candidates in (
+                        ('category_id', self.vip | self.lead),
+                        ('industry_id', self.tech | self.retail),
+                    )
+                ],
+            }
+        )
+        for step, change, vip, lead, industry, tags, expected in (
+            ('confirm', None, 0.95, 0.95, 'Tech', self.vip | self.lead, self.tech),
+            (
+                'rename',
+                lambda: [r.write({'name': 'Renamed'}) for r in (self.tech, self.vip)],
+                0.05,
+                0.05,
+                'Retail',
+                self.lead,
+                self.retail,
+            ),
+            ('return', None, 0.95, 0.05, 'Retail', self.vip | self.lead, self.retail),
+            (
+                'expire',
+                lambda: p0.write({'category_id': [Command.unlink(self.vip.id)]}),
+                0.95,
+                0.05,
+                'Renamed',
+                self.lead,
+                self.tech,
+            ),
+            ('repeat', None, 0.95, 0.95, 'Renamed', self.lead, self.tech),
+        ):
+            with self.subTest(step=step):
+                if change:
+                    change()
+                logs = self.env['muk_ai.decision.log'].search(
+                    [('action_id', '=', action.id)]
+                )
+                if step == 'expire':
+                    self._backdate(logs, timedelta(days=31), 'create_date')
+                    logs._autovacuum_logs()
+                    self.assertEqual(logs.exists(), logs)
+                    self.assertFalse(
+                        logs.filtered(
+                            lambda log: (
+                                log.state_payload or log.questions or log.answers
+                            )
+                        )
+                    )
+                p0.message_post(body=step, message_type='comment')
+                answers = {
+                    f'category_id:{self.vip.id}': {'type': 'noul', 'noul': vip},
+                    f'category_id:{self.lead.id}': {'type': 'noul', 'noul': lead},
+                    'industry_id': {
+                        'type': 'choice',
+                        'choice': industry,
+                        'confidence': 0.9,
+                    },
+                }
+                with self._capture_post(system_one(answers)):
+                    result = action.run()
+                self.assertEqual((p0.category_id, p0.industry_id), (tags, expected))
+        self.assertIn('1 records: 0 written', result['params']['message'])
+        self.assertEqual(
+            self.env['muk_ai.decision.log']
+            .search([('action_id', '=', action.id)], order='id')
+            .mapped('applied'),
+            [
+                {'category_id': {'add': ['VIP'], 'remove': []}, 'industry_id': 'Tech'},
+                {
+                    'category_id': {'add': [], 'remove': ['Renamed']},
+                    'industry_id': 'Retail',
+                },
+                {'category_id': {'add': ['Renamed'], 'remove': []}},
+                {'industry_id': 'Renamed'},
+                False,
+            ],
+        )
+
+    def test_a_question_follows_its_target_field_and_may_have_no_candidates(self):
+        action = self.env['ir.actions.server'].create(
+            {
+                'name': 'Follow',
+                'state': 'ai_decision',
+                'model_id': self.env['ir.model']._get_id('res.partner'),
+                'agent_record_domain': self._domain_for(self.partners),
+                'decision_question_ids': [
+                    Command.create(
+                        {
+                            'field_id': self._field('industry_id'),
+                            'candidate_hint_field_id': self.env['ir.model.fields']
+                            ._get('res.partner.industry', 'full_name')
+                            .id,
+                        }
+                    )
+                ],
+            }
+        )
+        question = action.decision_question_ids
+        self.assertEqual(question.candidate_hint_field_id.name, 'full_name')
+        question.write(
+            {
+                'field_id': self._field('category_id'),
+                'candidate_domain': "[('id', '=', 0)]",
+            }
+        )
+        self.assertFalse(question.candidate_hint_field_id)
+        self.assertFalse(action.run())
+        with self.assertRaisesRegex(ValidationError, 'is not an answer'):
+            question.route_answer = 'VIP'
 
     def test_decide_with_ai_fills_routes_and_hands_over_the_unsure(self):
         p0, p1, _p2 = self.partners
