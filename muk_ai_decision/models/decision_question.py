@@ -136,6 +136,35 @@ class AIDecisionQuestion(models.Model):
         string='Candidate Names',
     )
 
+    candidate_hint_field_id = fields.Many2one(
+        comodel_name='ir.model.fields',
+        compute='_compute_candidate_hint_field_id',
+        string='Description Field',
+        help=(
+            'Text field of the candidate records that tells the decision model '
+            'when each one fits, e.g. a description.'
+        ),
+        readonly=False,
+        store=True,
+        domain="[('model', '=', field_relation), ('ttype', 'in', ['char', 'text'])]",
+        ondelete='set null',
+    )
+
+    respect_people = fields.Boolean(
+        string='Keep Manual Edits',
+        help=(
+            'Write the field only while it holds the value this action wrote '
+            'last, or its default when it never wrote one. A tag a person '
+            'removed is not added again, and only tags this action added are '
+            'removed.'
+        ),
+    )
+
+    only_raise = fields.Boolean(
+        string='Only Raise',
+        help='On ordered levels, write a level only when it is above the current one.',
+    )
+
     route_answer = fields.Char(
         string='Route Answer',
         help=(
@@ -200,6 +229,7 @@ class AIDecisionQuestion(models.Model):
                 self.name,
                 'score' if self.field_scale else self.kind,
                 self.candidate_domain,
+                self.candidate_hint_field_id.name,
             )
         criteria = {
             'choice': self._options(),
@@ -232,6 +262,13 @@ class AIDecisionQuestion(models.Model):
                 record.candidate_names = str(error)
                 continue
             record.candidate_names = ', '.join(candidates.mapped('display_name'))
+
+    @api.depends('field_id')
+    def _compute_candidate_hint_field_id(self) -> None:
+        """Drop a describing field that is not on the candidates."""
+        for record in self:
+            if record.candidate_hint_field_id.model != record.field_id.relation:
+                record.candidate_hint_field_id = False
 
     @api.depends('route_answer')
     def _compute_route_noul(self) -> None:
@@ -271,7 +308,10 @@ class AIDecisionQuestion(models.Model):
             answers = (
                 ['yes', 'no']
                 if spec.kind == 'noul'
-                else list(spec.values) or list(spec.questions[spec.field]['criteria'])
+                else list(
+                    spec.values
+                    or spec.questions.get(spec.field, {}).get('criteria', [])
+                )
             )
             if record.route_answer.strip().casefold() not in map(str.casefold, answers):
                 raise ValidationError(
