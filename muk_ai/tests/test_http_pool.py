@@ -38,11 +38,14 @@ class TestAiHttpPool(AITestCommon):
             .get_adapter('https://api.openai.com')
             .max_retries
         )
+        bad_record_mac = ssl.SSLError(1, 'sslv3 alert bad record mac')
+        bad_record_mac.reason = 'SSLV3_ALERT_BAD_RECORD_MAC'
         for reason in (
             ConnectionResetError(10054, 'reset by peer'),
             http.client.RemoteDisconnected('closed without response'),
             BrokenPipeError(32, 'broken pipe'),
             ssl.SSLEOFError(8, 'EOF occurred in violation of protocol'),
+            bad_record_mac,
         ):
             dropped = (
                 urllib3.exceptions.SSLError(reason)

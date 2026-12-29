@@ -15,8 +15,8 @@ class ResetConnectionRetry(Retry):
         """Count a reset, closed or TLS-cut connection as a connection error.
 
         A connection that a NAT or the server dropped fails with ``Connection
-        aborted`` or a TLS EOF before any answer came back, so the request is
-        replayed like a failed connect.
+        aborted``, a TLS EOF or a bad record MAC alert before any answer came
+        back, so the request is replayed like a failed connect.
         """
         return (
             super()._is_connection_error(err)
@@ -28,7 +28,11 @@ class ResetConnectionRetry(Retry):
             or (
                 isinstance(err, SSLError)
                 and bool(err.args)
-                and isinstance(err.args[0], ssl.SSLEOFError)
+                and (
+                    isinstance(err.args[0], ssl.SSLEOFError)
+                    or getattr(err.args[0], 'reason', None)
+                    == 'SSLV3_ALERT_BAD_RECORD_MAC'
+                )
             )
         )
 
