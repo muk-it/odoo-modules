@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="muk_ai_enterprise.AskAICommand" t-inherit="ai.AskAICommand" t-inherit-mode="extension">
+        <xpath expr="//img" position="attributes">
+            <attribute name="t-att-src">'/muk_ai/static/description/icon.png'</attribute>
+        </xpath>
+    </t>
+
+</templates>

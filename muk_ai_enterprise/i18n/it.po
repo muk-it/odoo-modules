@@ -1,0 +1,114 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* muk_ai_enterprise
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-25 21:05+0000\n"
+"PO-Revision-Date: 2026-11-25 21:05+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: muk_ai_enterprise
+#: model:ir.module.module,description:base.module_muk_ai_enterprise
+msgid ""
+"\n"
+"Runs the AI features of Odoo Enterprise on the providers of MuK AI\n"
+"Assistant: AI fields, AI server actions, agents and their tools, the\n"
+"writing helpers, web search and image generation use your models, your\n"
+"keys and your regions instead of Odoo's AI service and its credits.\n"
+"The spend is booked and limited with the budgets of MuK AI, and MuK AI\n"
+"becomes the assistant of the systray, the command palette and the\n"
+"email composer.\n"
+msgstr ""
+"\n"
+"Esegue le funzioni IA di Odoo Enterprise con i fornitori di MuK AI\n"
+"Assistant: i campi IA, le azioni server IA, gli agenti e i loro strumenti,\n"
+"gli aiuti alla scrittura, la ricerca web e la generazione di immagini usano\n"
+"i propri modelli, le proprie chiavi e le proprie regioni invece del servizio\n"
+"IA di Odoo e dei suoi crediti. La spesa viene registrata e limitata dai\n"
+"budget di MuK AI, e MuK AI diventa l'assistente della barra di sistema,\n"
+"della palette dei comandi e dell'editor e-mail.\n"
+
+#. module: muk_ai_enterprise
+#. odoo-python
+#: code:addons/muk_ai_enterprise/models/ai_session.py:0
+msgid "%s cannot search the web."
+msgstr "%s non può cercare sul web."
+
+#. module: muk_ai_enterprise
+#: model:ir.model,name:muk_ai_enterprise.model_ai_session
+#: model:ir.model,name:muk_ai_enterprise.model_muk_ai_session
+msgid "AI Session"
+msgstr "Sessione IA"
+
+#. module: muk_ai_enterprise
+#: model:ir.model,name:muk_ai_enterprise.model_muk_ai_usage
+msgid "AI Usage"
+msgstr "Utilizzo dell'IA"
+
+#. module: muk_ai_enterprise
+#. odoo-javascript
+#: code:addons/muk_ai_enterprise/static/src/webclient/command_palette/command_palette.js:0
+msgid "Ask AI"
+msgstr "Chiedi all'IA"
+
+#. module: muk_ai_enterprise
+#: model:ir.model.fields,field_description:muk_ai_enterprise.field_ai_session__display_name
+#: model:ir.model.fields,field_description:muk_ai_enterprise.field_muk_ai_session__display_name
+#: model:ir.model.fields,field_description:muk_ai_enterprise.field_muk_ai_usage__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: muk_ai_enterprise
+#: model:ir.model.fields,field_description:muk_ai_enterprise.field_ai_session__id
+#: model:ir.model.fields,field_description:muk_ai_enterprise.field_muk_ai_session__id
+#: model:ir.model.fields,field_description:muk_ai_enterprise.field_muk_ai_usage__id
+msgid "ID"
+msgstr ""
+
+#. module: muk_ai_enterprise
+#: model:ir.module.module,shortdesc:base.module_muk_ai_enterprise
+msgid "MuK AI Enterprise"
+msgstr ""
+
+#. module: muk_ai_enterprise
+#. odoo-python
+#: code:addons/muk_ai_enterprise/models/ai_session.py:0
+msgid ""
+"No MuK AI provider serves this request. Set an API key and default models "
+"under MuK AI > Configuration > Providers."
+msgstr ""
+"Nessun fornitore MuK AI può gestire questa richiesta. Impostare una chiave "
+"API e i modelli predefiniti in MuK AI > Configurazione > Fornitori."
+
+#. module: muk_ai_enterprise
+#. odoo-javascript
+#. odoo-python
+#: code:addons/muk_ai_enterprise/models/usage.py:0
+#: code:addons/muk_ai_enterprise/static/src/webclient/systray/systray.xml:0
+msgid "Odoo AI"
+msgstr ""
+
+#. module: muk_ai_enterprise
+#: model:ir.module.module,summary:base.module_muk_ai_enterprise
+msgid "Run the AI of Odoo Enterprise on your own models, with MuK AI in front"
+msgstr "L'IA di Odoo Enterprise sui propri modelli, con MuK AI in primo piano"
+
+#. module: muk_ai_enterprise
+#. odoo-python
+#: code:addons/muk_ai_enterprise/models/ai_session.py:0
+msgid "The worker of this request stopped. Please try again."
+msgstr "Il processo di questa richiesta si è interrotto. Riprovare."
+
+#. module: muk_ai_enterprise
+#: model:ir.model.fields,field_description:muk_ai_enterprise.field_ai_session__muk_ai_claimed_at
+msgid "Worker Claimed At"
+msgstr "Preso in carico dal processo il"

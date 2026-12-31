@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="muk_ai_enterprise.OdooAIEntry">
+        <button
+            t-if="this.user.isRegularUser"
+            class="mk_systray_odoo_ai btn btn-link btn-sm p-0"
+            t-on-click="this.onClickLaunchAIChat"
+        >Odoo AI</button>
+    </t>
+
+    <t t-inherit="muk_ai.Systray" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('mk_systray_foot')]/button" position="after">
+            <span class="d-flex ms-3 me-auto" t-on-click="() => this.menu.close()">
+                <OdooAIEntry/>
+            </span>
+        </xpath>
+    </t>
+
+</templates>
