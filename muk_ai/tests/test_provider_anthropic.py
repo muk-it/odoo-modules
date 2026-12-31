@@ -353,6 +353,20 @@ class TestAnthropicProvider(ProviderTestCase):
             ''.join(data['delta'] for kind, data in deltas if kind == 'text'), text
         )
 
+    def test_a_response_schema_answers_with_the_json_after_a_search_alone(self):
+        result, _deltas, _sent = self._stream(
+            'anthropic',
+            [
+                *anthropic_text(0, 'Searching now.'),
+                *anthropic_block(1, {'type': 'web_search_tool_result'}),
+                *anthropic_text(2, '{"value": 1}'),
+                *CASES['anthropic'].end,
+            ],
+            model='claude-opus-5-6',
+            text_schema={'name': 'field', 'schema': {'type': 'object'}},
+        )
+        self.assertEqual(result['text'].strip(), '{"value": 1}')
+
     def test_a_call_cut_at_the_token_cap_asks_for_smaller_calls(self):
         for stop, error in (
             ('max_tokens', 'output token limit'),

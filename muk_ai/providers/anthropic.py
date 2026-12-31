@@ -289,7 +289,10 @@ class AnthropicProvider(ProviderBase):
         )
 
     def _stream(self, body: dict, on_delta: Callable | None) -> dict:
-        """Stream a Messages request, forwarding deltas, and assemble its result."""
+        """Stream a Messages request, forwarding deltas, and assemble its result.
+
+        A response schema shapes the last text only, not what precedes a search.
+        """
         blocks, usage, meta = {}, {}, {}
         for event in self._post_stream('/messages', body):
             self._handle_stream_event(event, on_delta, blocks, usage, meta)
@@ -333,6 +336,8 @@ class AnthropicProvider(ProviderBase):
             for block in replay
             if block['type'] != 'server_tool_use' or block.get('id') in answered
         ]
+        if 'format' in body.get('output_config', {}):
+            text = text[-1:]
         return self._result(
             ''.join(text),
             calls,
