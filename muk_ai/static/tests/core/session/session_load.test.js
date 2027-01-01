@@ -67,6 +67,7 @@ test('a loading chat is not read only, cannot send, and replays bus events after
 });
 
 test('a snapshot window keeps the older events and the optimistic keys held', async () => {
+    const said = { kind: 'user_message', content: 'hi' };
     onRpc('muk_ai.session', 'get_snapshot', () =>
         snapshot({ events: [event(5), event(6)] }),
     );
@@ -74,16 +75,24 @@ test('a snapshot window keeps the older events and the optimistic keys held', as
     session.state.events = [
         event(3),
         event(4),
-        { kind: 'user_message', content: 'hi', _clientKey: 'ck1' },
+        event(5, said),
+        { ...said, _clientKey: 'ck1' },
     ];
     session.applySnapshot(
         snapshot({
-            events: [event(5, { kind: 'user_message', content: 'hi' }), event(6)],
+            events: [event(5, said), event(6, said), event(7)],
             oldest_sequence: 5,
         }),
     );
-    expect(session.state.events.map((entry) => entry.sequence)).toEqual([3, 4, 5, 6]);
-    expect(session.state.events[2]._clientKey).toBe('ck1');
+    const entries = session.state.events;
+    expect(entries.map((entry) => entry.sequence)).toEqual([3, 4, 5, 6, 7]);
+    expect(entries.map((entry) => entry._clientKey)).toEqual([
+        undefined,
+        undefined,
+        undefined,
+        'ck1',
+        undefined,
+    ]);
 });
 
 test('loading older events prepends the page before the oldest one held', async () => {

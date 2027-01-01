@@ -30,6 +30,33 @@ _MAIN_XPATHS = (
     '//*[@role="main"]',
     '//*[@id="content"]',
 )
+_LIST_TAGS = ('ul', 'ol')
+_BLOCK_TAGS = (
+    *_LIST_TAGS,
+    'article',
+    'blockquote',
+    'dd',
+    'div',
+    'dl',
+    'dt',
+    'figcaption',
+    'figure',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'hr',
+    'li',
+    'p',
+    'pre',
+    'section',
+    'table',
+    'td',
+    'th',
+    'tr',
+)
 _HEADINGS = {
     'h1': '#',
     'h2': '##',
@@ -146,7 +173,7 @@ def _pick_main(tree: html.HtmlElement) -> html.HtmlElement:
     """Return the best main-content container in ``tree``."""
     for xpath in _MAIN_XPATHS:
         found = tree.xpath(xpath)
-        if found:
+        if len(found) == 1:
             return found[0]
     body = tree.find('.//body')
     return body if body is not None else tree
@@ -172,10 +199,6 @@ def _render_block(element: html.HtmlElement, base_url: str, out: list[str]) -> N
         if text := _inline(element, base_url):
             out.append(f'{_HEADINGS[tag]} {text}')
         return
-    if tag == 'p':
-        if text := _inline(element, base_url):
-            out.append(text)
-        return
     if tag == 'pre':
         out.append(f'```\n{_plain(element)}\n```')
         return
@@ -186,7 +209,7 @@ def _render_block(element: html.HtmlElement, base_url: str, out: list[str]) -> N
         if quoted.strip():
             out.append(quoted)
         return
-    if tag in ('ul', 'ol'):
+    if tag in _LIST_TAGS:
         out.append(_render_list(element, base_url, ordered=tag == 'ol'))
         return
     if tag == 'hr':
@@ -196,9 +219,9 @@ def _render_block(element: html.HtmlElement, base_url: str, out: list[str]) -> N
         if table := _render_table(element, base_url):
             out.append(table)
         return
-    if tag == 'img':
-        if image := _render_image(element, base_url):
-            out.append(image)
+    if tag == 'p' or next(element.iterdescendants(*_BLOCK_TAGS), None) is None:
+        if text := _inline_child(element, base_url).strip():
+            out.append(text)
         return
     _render_children(element, base_url, out)
 
@@ -216,13 +239,14 @@ def _render_children(element: html.HtmlElement, base_url: str, out: list[str]) -
 def _render_list(element: html.HtmlElement, base_url: str, ordered: bool) -> str:
     """Render a ``<ul>``/``<ol>`` into a Markdown list, indenting nested lists."""
     lines: list[str] = []
-    for index, item in enumerate(element.findall('li'), start=1):
-        marker = f'{index}.' if ordered else '-'
-        lines.append(f'{marker} {_inline(item, base_url)}'.rstrip())
-        for sub in item:
-            if isinstance(sub.tag, str) and sub.tag in ('ul', 'ol'):
-                nested = _render_list(sub, base_url, ordered=sub.tag == 'ol')
-                lines.extend(f'    {line}' for line in nested.splitlines())
+    number = 0
+    for item in element.findall('li'):
+        if text := _inline(item, base_url, skip=_LIST_TAGS):
+            number += 1
+            lines.append(f'{number}. {text}' if ordered else f'- {text}')
+        for sub in item.iterchildren(*_LIST_TAGS):
+            nested = _render_list(sub, base_url, ordered=sub.tag == 'ol')
+            lines.extend(f'    {line}' for line in nested.splitlines())
     return '\n'.join(lines)
 
 
@@ -250,20 +274,24 @@ def _render_table(element: html.HtmlElement, base_url: str) -> str:
 
 
 def _render_image(element: html.HtmlElement, base_url: str) -> str:
-    """Render an ``<img>`` into Markdown image syntax, or ``''`` when src-less."""
-    src = element.get('src')
-    if not src:
-        return ''
-    return f'![{element.get("alt") or ""}]({urljoin(base_url, src)})'
+    """Render an ``<img>`` into Markdown, only its alt text without a linkable src."""
+    src = element.get('src') or ''
+    alt = element.get('alt') or ''
+    if not src or src.startswith('data:'):
+        return alt
+    return f'![{alt}]({urljoin(base_url, src)})'
 
 
-def _inline(element: html.HtmlElement, base_url: str) -> str:
-    """Render an element's inline content into a single Markdown string."""
+def _inline(
+    element: html.HtmlElement, base_url: str, skip: tuple[str, ...] = ()
+) -> str:
+    """Render an element's content into one Markdown string, without ``skip`` children."""
     parts: list[str] = []
     if element.text:
         parts.append(element.text)
     for child in element:
-        parts.append(_inline_child(child, base_url))
+        if child.tag not in skip:
+            parts.append(_inline_child(child, base_url))
         if child.tail:
             parts.append(child.tail)
     return _WS_RE.sub(' ', ''.join(parts)).strip()
@@ -286,7 +314,7 @@ def _inline_child(element: html.HtmlElement, base_url: str) -> str:
         return f'*{inner}*' if inner else ''
     if tag == 'code':
         return f'`{inner}`' if inner else ''
-    return inner
+    return f' {inner} ' if tag in _BLOCK_TAGS else inner
 
 
 def _plain(element: html.HtmlElement) -> str:

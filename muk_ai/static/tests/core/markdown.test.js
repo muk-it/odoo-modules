@@ -42,7 +42,9 @@ test('unsafe links, images and raw HTML are neutralised', () => {
     expect(html('[x](https://odoo.com)')).toInclude(
         'target="_blank" rel="noopener noreferrer"',
     );
-    expect(html('![x](/web/image/4)')).toInclude('class="mk_md_image"');
+    expect(html('![Step *one*](/web/image/4)')).toInclude(
+        '<img src="/web/image/4" alt="Step one" class="mk_md_image">',
+    );
 });
 
 test('record references and stored files turn into links', () => {

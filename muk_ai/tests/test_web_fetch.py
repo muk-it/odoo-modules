@@ -85,6 +85,31 @@ class TestWebFetch(AITestCommon):
                 for snippet in absent:
                     self.assertNotIn(snippet, result['content'])
 
+    def test_editor_markup_keeps_its_words_lists_and_images_apart(self):
+        url = 'https://example.com/guide/'
+        for body, markdown in (
+            (
+                '<ol><li>A</li><li class="oe-nested"><ul><li>B</li></ul></li>'
+                '<li><p>C</p><p><img src="c.png" alt="Key"></p></li></ol>',
+                f'1. A\n    - B\n2. C ![Key]({url}c.png)',
+            ),
+            ('<ul><li>A<ul><li>B</li></ul></li></ul>', '- A\n    - B'),
+            (
+                '<table><tr><td><p>A</p><p>B</p></td><td>C</td></tr></table>',
+                '| A B | C |\n| --- | --- |',
+            ),
+            (
+                '<div><strong>Tip:</strong> press <a href="k">a key</a>.</div><p>B</p>',
+                f'**Tip:** press [a key]({url}k).\n\nB',
+            ),
+            ('<p>A</p><img src="data:image/png;base64,AA" alt="Logo">', 'A\n\nLogo'),
+            ('<article>A</article><article>B</article>', 'A\n\nB'),
+        ):
+            with self.subTest(body):
+                page = (200, {'Content-Type': 'text/html'}, body.encode())
+                with serve_web({url: page}):
+                    self.assertEqual(self._fetch(url)['content'], markdown)
+
     def test_a_payload_renders_by_its_content_type(self):
         sniffed = b'<html><head><title>Sniffed</title></head><body><p>x</p></body>'
         for content_type, body, mode, title, content in (

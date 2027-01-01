@@ -380,12 +380,17 @@ export class AISession {
                     .filter((entry) => entry._clientKey)
                     .map((entry) => [eventKey(entry), entry._clientKey]),
             );
-            const incoming = events.map((entry) => {
-                const key =
-                    ownKeys.get(`id:${entry.event_id}`) ||
-                    ownKeys.get(contentKey(entry));
-                return key ? { ...entry, _clientKey: key } : entry;
-            });
+            const incoming = events
+                .toReversed()
+                .map((entry) => {
+                    const own = [eventKey(entry), contentKey(entry)].find((key) =>
+                        ownKeys.has(key),
+                    );
+                    const _clientKey = ownKeys.get(own);
+                    ownKeys.delete(own);
+                    return _clientKey ? { ...entry, _clientKey } : entry;
+                })
+                .reverse();
             const older =
                 oldest_sequence == null
                     ? []
