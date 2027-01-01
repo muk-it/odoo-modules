@@ -685,30 +685,22 @@ export function useAiSession(options = {}) {
             return;
         }
         applySessionFields(snapshot);
-        const clientKeysById = new Map();
-        const clientKeysByContent = new Map();
-        for (const entry of state.events || []) {
-            if (!entry || !entry._clientKey) {
-                continue;
-            }
-            if (entry.event_id != null) {
-                clientKeysById.set(entry.event_id, entry._clientKey);
-            } else {
-                clientKeysByContent.set(contentKey(entry), entry._clientKey);
-            }
-        }
-        let incomingEvents = snapshot.events || [];
-        if (clientKeysById.size || clientKeysByContent.size) {
-            incomingEvents = incomingEvents.map((entry) => {
-                if (!entry) {
-                    return entry;
-                }
-                const key =
-                    clientKeysById.get(entry.event_id) ??
-                    clientKeysByContent.get(contentKey(entry));
-                return key ? { ...entry, _clientKey: key } : entry;
-            });
-        }
+        const ownKeys = new Map(
+            (state.events || [])
+                .filter((entry) => entry?._clientKey)
+                .map((entry) => [eventKey(entry), entry._clientKey]),
+        );
+        const incomingEvents = (snapshot.events || [])
+            .toReversed()
+            .map((entry) => {
+                const own = [eventKey(entry), contentKey(entry)].find((key) =>
+                    ownKeys.has(key),
+                );
+                const _clientKey = ownKeys.get(own);
+                ownKeys.delete(own);
+                return _clientKey ? { ...entry, _clientKey } : entry;
+            })
+            .reverse();
         if (incomingEvents.length || state.status !== 'running') {
             // A snapshot is a WINDOW over the newest events, never the whole
             // transcript. Replacing with it makes the client shrink: on a
