@@ -251,6 +251,11 @@ class ResConfigSettings(models.TransientModel):
         help='Build website pages live in the builder, in a chat.',
     )
 
+    module_muk_ai_helpdesk = fields.Boolean(
+        string='MuK AI Helpdesk',
+        help='Triage support tickets and prepare replies in a cockpit.',
+    )
+
     module_muk_ai_livechat = fields.Boolean(
         string='MuK AI Live Chat',
         help='Answer website visitors in the live chat.',
