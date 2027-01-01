@@ -509,6 +509,19 @@
 							</div>
 						</setting>
 						<setting
+							id="muk_ai_addon_helpdesk"
+							string="Helpdesk"
+							help="Triage support tickets and prepare replies in a cockpit."
+						>
+							<field
+								name="module_muk_ai_helpdesk"
+								widget="module_link"
+							/>
+							<div class="content-group" invisible="not module_muk_ai_helpdesk" id="msg_module_muk_ai_helpdesk">
+								<div class="mt16 text-warning"><strong>Save</strong> this page and come back here to set up the feature.</div>
+							</div>
+						</setting>
+						<setting
 							id="muk_ai_addon_livechat"
 							string="Live Chat"
 							help="Answer website visitors in the live chat."

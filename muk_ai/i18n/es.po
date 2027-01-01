@@ -2551,6 +2551,11 @@ msgid "Give this chat a descriptive name."
 msgstr "Dé a este chat un nombre descriptivo."
 
 #. module: muk_ai
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Helpdesk"
+msgstr "Servicio de asistencia"
+
+#. module: muk_ai
 #: model:ir.model,name:muk_ai.model_ir_http
 msgid "HTTP Routing"
 msgstr "Enrutamiento HTTP"
@@ -3646,6 +3651,11 @@ msgstr ""
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_res_config_settings__module_muk_ai_mass_mailing
 msgid "MuK AI Email Designer"
+msgstr ""
+
+#. module: muk_ai
+#: model:ir.model.fields,field_description:muk_ai.field_res_config_settings__module_muk_ai_helpdesk
+msgid "MuK AI Helpdesk"
 msgstr ""
 
 #. module: muk_ai
@@ -5877,6 +5887,12 @@ msgstr "Costo total"
 #: code:addons/muk_ai/static/src/core/session/session.js:0
 msgid "Transfer this chat to another user"
 msgstr "Transferir este chat a otro usuario"
+
+#. module: muk_ai
+#: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_helpdesk
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
+msgid "Triage support tickets and prepare replies in a cockpit."
+msgstr "Clasificar tickets de soporte y preparar respuestas en un cockpit."
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__turn_seq
