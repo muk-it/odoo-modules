@@ -90,7 +90,9 @@ test('images carry the mk_md_image class the click-to-preview handler targets', 
     expect(renderMarkdown('![alt](https://example.com/p.png)')).toMatch(
         /class="mk_md_image"/,
     );
-    expect(renderMarkdown('![g](/web/image/1032)')).toMatch(/class="mk_md_image"/);
+    expect(renderMarkdown('![Step *one*](/web/image/4)')).toMatch(
+        /<img src="\/web\/image\/4" alt="Step one" class="mk_md_image">/,
+    );
 });
 
 test('image with data:image base64 src renders', () => {

@@ -176,6 +176,7 @@ function buildRenderer() {
             }
         }
         token.attrSet('class', 'mk_md_image');
+        token.attrSet('alt', self.renderInlineAsText(token.children, options, env));
         return self.renderToken(tokens, idx, options, env);
     };
     for (const plugin of markdownPlugins.getAll()) {

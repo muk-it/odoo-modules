@@ -240,17 +240,18 @@ test('bus events arriving during load are applied once the snapshot lands', asyn
 
 test('optimistic user message keeps its render identity across the persisted swap', async () => {
     onRpc('muk_ai.session', 'read', () => [SESSION_RECORD]);
+    const said = {
+        kind: 'user_message',
+        content: 'stable bubble',
+        attachments: [],
+        at: '2026-07-02 22:00:00',
+    };
     onRpc('muk_ai.session', 'send_message', () => ({
         ...SNAPSHOT_RUNNING,
         events: [
             ...SESSION_RECORD.events,
-            {
-                kind: 'user_message',
-                content: 'stable bubble',
-                attachments: [],
-                event_id: 77,
-                at: '2026-07-02 22:00:00',
-            },
+            { ...said, event_id: 76 },
+            { ...said, event_id: 77 },
         ],
     }));
     const bus = makeBusMock();
@@ -259,23 +260,17 @@ test('optimistic user message keeps its render identity across the persisted swa
     session.onInputChange('stable bubble');
     await session.onSend();
     const persisted = session.state.events.filter((e) => e.content === 'stable bubble');
-    expect(persisted).toHaveLength(1);
-    expect(persisted[0].event_id).toBe(77);
-    expect(persisted[0]._clientKey).toMatch(/^ck\d+$/);
+    expect(persisted.map((e) => e.event_id)).toEqual([76, 77]);
+    expect(persisted[0]._clientKey).toBe(undefined);
+    expect(persisted[1]._clientKey).toMatch(/^ck\d+$/);
     bus.emit({
         session_id: 7,
         type: 'log',
-        payload: {
-            kind: 'user_message',
-            content: 'stable bubble',
-            attachments: [],
-            event_id: 77,
-            at: '2026-07-02 22:00:00',
-        },
+        payload: { ...said, event_id: 77 },
     });
     expect(
         session.state.events.filter((e) => e.content === 'stable bubble'),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
 });
 
 test('bus echo replaces the optimistic twin in place instead of appending', async () => {
