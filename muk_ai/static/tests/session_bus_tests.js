@@ -45,6 +45,17 @@ async function openSession(assert, getState) {
                 assert.step('load');
                 return { events: [] };
             }
+            if (args.method === 'start') {
+                const said = { kind: 'user_message', content: args.args[1] };
+                return {
+                    state: 'done',
+                    events: [1, 2].map((event_id) => ({
+                        ...said,
+                        attachments: [],
+                        event_id,
+                    })),
+                };
+            }
             if (args.method === 'read') {
                 return [{ id: 7, name: 'Chat', state: getState(), can_write: true }];
             }
@@ -89,6 +100,20 @@ QUnit.module('session bus', {
         });
     },
 });
+
+QUnit.test(
+    'of two equal messages only the newest is the one just sent',
+    async (assert) => {
+        const session = await openSession(assert, () => 'done');
+        session.onInputChange('Hello');
+        await session.onSend();
+        assert.deepEqual(
+            session.state.events.map((entry) => !!entry._clientKey),
+            [false, true],
+        );
+        assert.verifySteps(['load']);
+    },
+);
 
 QUnit.test(
     'a running chat on screen catches up with an end the bus never announced',

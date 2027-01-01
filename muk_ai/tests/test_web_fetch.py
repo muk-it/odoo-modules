@@ -9,6 +9,7 @@ from odoo.addons.muk_ai.tests.common import (
     AITestCommon,
     PNG_1x1,
     html_result,
+    serve_web,
 )
 from odoo.addons.muk_ai.tools.sources import extract_sources
 from odoo.addons.muk_ai.tools.url_fetch import WEB_FETCH_MAX_CHARS, FetchResult
@@ -36,6 +37,32 @@ class TestWebFetchTool(AITestCommon):
         self.assertEqual(result['bytes'], len(HTML_PAGE))
         self.assertFalse(result['truncated'])
         self.assertIsNone(result['next_offset'])
+
+    def test_editor_markup_keeps_its_words_lists_and_images_apart(self):
+        url = 'https://example.com/guide/'
+        for body, markdown in (
+            (
+                '<ol><li>A</li><li class="oe-nested"><ul><li>B</li></ul></li>'
+                '<li><p>C</p><p><img src="c.png" alt="Key"></p></li></ol>',
+                f'1. A\n    - B\n2. C ![Key]({url}c.png)',
+            ),
+            ('<ul><li>A<ul><li>B</li></ul></li></ul>', '- A\n    - B'),
+            (
+                '<table><tr><td><p>A</p><p>B</p></td><td>C</td></tr></table>',
+                '| A B | C |\n| --- | --- |',
+            ),
+            (
+                '<div><strong>Tip:</strong> press <a href="k">a key</a>.</div><p>B</p>',
+                f'**Tip:** press [a key]({url}k).\n\nB',
+            ),
+            ('<p>A</p><img src="data:image/png;base64,AA" alt="Logo">', 'A\n\nLogo'),
+            ('<article>A</article><article>B</article>', 'A\n\nB'),
+        ):
+            with self.subTest(body):
+                page = (200, {'Content-Type': 'text/html'}, body.encode())
+                with serve_web({url: page}):
+                    result = self.env['muk_mcp.mixin']._mcp_web_fetch(url=url)
+                self.assertEqual(result['content'], markdown)
 
     def test_pagination_truncates_with_marker(self):
         big = FetchResult(
