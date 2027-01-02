@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tracking_event_stock_user,tracking_event.stock_user,model_muk_delivery_tracking_event,stock.group_stock_user,1,0,0,0
+access_tracking_event_salesman,tracking_event.salesman,model_muk_delivery_tracking_event,sales_team.group_sale_salesman,1,0,0,0
