@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_delivery_carrier_form" model="ir.ui.view">
+        <field name="name">delivery.carrier.form</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <field name="integration_level" position="after">
+                <field name="supports_tracking_updates" invisible="1"/>
+                <field
+                    name="tracking_updates"
+                    invisible="not supports_tracking_updates"
+                />
+            </field>
+            <page name="description" position="after">
+                <page
+                    name="tracking_mails"
+                    string="Customer Emails"
+                    invisible="not supports_tracking_updates or not tracking_updates"
+                >
+                    <p>
+                        Choose the email the customer receives when the shipment reaches a status.
+                    </p>
+                    <group>
+                        <group string="Progress">
+                            <field
+                                name="tracking_mail_in_transit_id"
+                                placeholder="No email"
+                                context="{'default_model': 'stock.picking'}"
+                            />
+                            <field
+                                name="tracking_mail_out_for_delivery_id"
+                                placeholder="No email"
+                                context="{'default_model': 'stock.picking'}"
+                            />
+                            <field
+                                name="tracking_mail_pickup_id"
+                                placeholder="No email"
+                                context="{'default_model': 'stock.picking'}"
+                            />
+                            <field
+                                name="tracking_mail_delivered_id"
+                                placeholder="No email"
+                                context="{'default_model': 'stock.picking'}"
+                            />
+                        </group>
+                        <group string="Problems">
+                            <field
+                                name="tracking_mail_exception_id"
+                                placeholder="No email"
+                                context="{'default_model': 'stock.picking'}"
+                            />
+                            <field
+                                name="tracking_mail_returned_id"
+                                placeholder="No email"
+                                context="{'default_model': 'stock.picking'}"
+                            />
+                        </group>
+                    </group>
+                </page>
+            </page>
+        </field>
+    </record>
+
+</odoo>
