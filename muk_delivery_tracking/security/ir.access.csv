@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_tracking_event_stock_user,Tracking Event: stock user,muk_delivery_tracking.event,stock.group_stock_user,r,
+access_tracking_event_salesman,Tracking Event: salesperson,muk_delivery_tracking.event,sales_team.group_sale_salesman,r,
+rule_tracking_event_company,Tracking Event: multi-company,muk_delivery_tracking.event,,crud,"[('picking_id.company_id', 'in', company_ids)]"
