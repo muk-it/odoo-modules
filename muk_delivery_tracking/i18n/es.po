@@ -1,0 +1,585 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* muk_delivery_tracking
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-02 09:48+0000\n"
+"PO-Revision-Date: 2027-01-02 09:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,body_html:muk_delivery_tracking.mail_template_exception
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        there is a problem with the delivery of your order. We are looking into it with the carrier.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hola <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        hay un problema con la entrega de su pedido. Lo estamos revisando con el transportista.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+
+#. module: muk_delivery_tracking
+#: model:mail.template,body_html:muk_delivery_tracking.mail_template_returned
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        your order could not be delivered and is being returned to us. We will contact you about the next steps.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hola <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        no se ha podido entregar su pedido y nos lo están devolviendo. Nos pondremos en contacto con usted para los próximos pasos.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+
+#. module: muk_delivery_tracking
+#: model:mail.template,body_html:muk_delivery_tracking.mail_template_delivered
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        your order has been delivered.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hola <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        su pedido ha sido entregado.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+
+#. module: muk_delivery_tracking
+#: model:mail.template,body_html:muk_delivery_tracking.mail_template_in_transit
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        your order is on its way to you.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hola <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        su pedido está en camino.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+
+#. module: muk_delivery_tracking
+#: model:mail.template,body_html:muk_delivery_tracking.mail_template_out_for_delivery
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        your order is out for delivery.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hola <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        su pedido está en reparto.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+
+#. module: muk_delivery_tracking
+#: model:mail.template,body_html:muk_delivery_tracking.mail_template_pickup
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        your order is ready for pickup. Follow the link to see where you can collect it.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hola <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<br><br>\n"
+"        su pedido está listo para la recogida. Siga el enlace para ver dónde puede recogerlo.<br><br>\n"
+"        <t t-set=\"tracking_links\" t-value=\"object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]\"></t>\n"
+"        <t t-foreach=\"tracking_links\" t-as=\"link\">\n"
+"            <a t-att-href=\"link[1]\" target=\"_blank\" t-out=\"link[0]\">ZFVK4KV0</a><br>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__code
+msgid "Carrier Code"
+msgstr "Código de transportista"
+
+#. module: muk_delivery_tracking
+#. odoo-python
+#: code:addons/muk_delivery_tracking/models/stock_picking.py:0
+#, python-format
+msgid "Check the shipment with the carrier"
+msgstr "Revisar el envío con el transportista"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_delivery_carrier_form
+msgid ""
+"Choose the email the customer receives when the shipment reaches a status."
+msgstr ""
+"Elija el correo electrónico que recibe el cliente cuando el envío alcanza un"
+" estado."
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_delivery_carrier_form
+msgid "Customer Emails"
+msgstr "Correos al cliente"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__date
+msgid "Date"
+msgstr "Fecha"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__tracking_mail_delivered_id
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__muk_delivery_tracking_event__state__delivered
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__sale_order__carrier_tracking_state__delivered
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__stock_picking__carrier_tracking_state__delivered
+msgid "Delivered"
+msgstr "Entregado"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__description
+msgid "Description"
+msgstr "Descripción"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__display_name
+msgid "Display Name"
+msgstr "Nombre a mostrar"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__id
+msgid "ID"
+msgstr ""
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__tracking_mail_in_transit_id
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__muk_delivery_tracking_event__state__in_transit
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__sale_order__carrier_tracking_state__in_transit
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__stock_picking__carrier_tracking_state__in_transit
+msgid "In Transit"
+msgstr "En tránsito"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event____last_update
+msgid "Last Modified on"
+msgstr "Última modificación el"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__location
+msgid "Location"
+msgstr "Lugar"
+
+#. module: muk_delivery_tracking
+#: model:ir.actions.server,name:muk_delivery_tracking.ir_cron_update_carrier_tracking_ir_actions_server
+#: model:ir.cron,cron_name:muk_delivery_tracking.ir_cron_update_carrier_tracking
+msgid "MuK Delivery Tracking: Update Shipment Status"
+msgstr "MuK Delivery Tracking: Actualizar el estado de los envíos"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_delivery_carrier_form
+msgid "No email"
+msgstr "Sin correo"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__tracking_mail_out_for_delivery_id
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__muk_delivery_tracking_event__state__out_for_delivery
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__sale_order__carrier_tracking_state__out_for_delivery
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__stock_picking__carrier_tracking_state__out_for_delivery
+msgid "Out for Delivery"
+msgstr "En reparto"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__tracking_mail_exception_id
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__muk_delivery_tracking_event__state__exception
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__sale_order__carrier_tracking_state__exception
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__stock_picking__carrier_tracking_state__exception
+msgid "Problem"
+msgstr "Problema"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_delivery_carrier_form
+msgid "Problems"
+msgstr "Problemas"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_delivery_carrier_form
+msgid "Progress"
+msgstr "Progreso"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__tracking_mail_pickup_id
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__muk_delivery_tracking_event__state__pickup
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__sale_order__carrier_tracking_state__pickup
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__stock_picking__carrier_tracking_state__pickup
+msgid "Ready for Pickup"
+msgstr "Listo para la recogida"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__muk_delivery_tracking_event__state__registered
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__sale_order__carrier_tracking_state__registered
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__stock_picking__carrier_tracking_state__registered
+msgid "Registered"
+msgstr "Registrado"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,help:muk_delivery_tracking.field_delivery_carrier__tracking_updates
+msgid ""
+"Regularly ask the carrier for the status of the shipped parcels and show it "
+"on the delivery order, on the sales order and in the customer portal."
+msgstr ""
+"Consultar periódicamente al transportista el estado de los paquetes enviados"
+" y mostrarlo en la orden de entrega, en el pedido de venta y en el portal "
+"del cliente."
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__tracking_mail_returned_id
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__muk_delivery_tracking_event__state__returned
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__sale_order__carrier_tracking_state__returned
+#: model:ir.model.fields.selection,name:muk_delivery_tracking.selection__stock_picking__carrier_tracking_state__returned
+msgid "Returned"
+msgstr "Devuelto"
+
+#. module: muk_delivery_tracking
+#: model:ir.model,name:muk_delivery_tracking.model_sale_order
+msgid "Sales Order"
+msgstr "Pedido de venta"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,description:muk_delivery_tracking.mail_template_exception
+msgid ""
+"Sent to the customer when the shipment has a problem, if it is chosen on the"
+" delivery method"
+msgstr ""
+"Se envía al cliente cuando el envío tiene un problema, si se ha elegido en "
+"el método de envío"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,help:muk_delivery_tracking.field_delivery_carrier__tracking_mail_exception_id
+msgid "Sent to the customer when the shipment has a problem."
+msgstr "Se envía al cliente cuando el envío tiene un problema."
+
+#. module: muk_delivery_tracking
+#: model:mail.template,description:muk_delivery_tracking.mail_template_delivered
+msgid ""
+"Sent to the customer when the shipment has been delivered, if it is chosen "
+"on the delivery method"
+msgstr ""
+"Se envía al cliente cuando el envío ha sido entregado, si se ha elegido en "
+"el método de envío"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,help:muk_delivery_tracking.field_delivery_carrier__tracking_mail_delivered_id
+msgid "Sent to the customer when the shipment is delivered."
+msgstr "Se envía al cliente cuando se entrega el envío."
+
+#. module: muk_delivery_tracking
+#: model:mail.template,description:muk_delivery_tracking.mail_template_in_transit
+msgid ""
+"Sent to the customer when the shipment is on its way, if it is chosen on the"
+" delivery method"
+msgstr ""
+"Se envía al cliente cuando el envío está en camino, si se ha elegido en el "
+"método de envío"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,help:muk_delivery_tracking.field_delivery_carrier__tracking_mail_in_transit_id
+msgid "Sent to the customer when the shipment is on its way."
+msgstr "Se envía al cliente cuando el envío está en camino."
+
+#. module: muk_delivery_tracking
+#: model:mail.template,description:muk_delivery_tracking.mail_template_out_for_delivery
+msgid ""
+"Sent to the customer when the shipment is out for delivery, if it is chosen "
+"on the delivery method"
+msgstr ""
+"Se envía al cliente cuando el envío está en reparto, si se ha elegido en el "
+"método de envío"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,help:muk_delivery_tracking.field_delivery_carrier__tracking_mail_out_for_delivery_id
+msgid "Sent to the customer when the shipment is out for delivery."
+msgstr "Se envía al cliente cuando el envío está en reparto."
+
+#. module: muk_delivery_tracking
+#: model:mail.template,description:muk_delivery_tracking.mail_template_pickup
+msgid ""
+"Sent to the customer when the shipment is ready for pickup, if it is chosen "
+"on the delivery method"
+msgstr ""
+"Se envía al cliente cuando el envío está listo para la recogida, si se ha "
+"elegido en el método de envío"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,help:muk_delivery_tracking.field_delivery_carrier__tracking_mail_pickup_id
+msgid "Sent to the customer when the shipment is ready for pickup."
+msgstr "Se envía al cliente cuando el envío está listo para la recogida."
+
+#. module: muk_delivery_tracking
+#: model:mail.template,description:muk_delivery_tracking.mail_template_returned
+msgid ""
+"Sent to the customer when the shipment is returned, if it is chosen on the "
+"delivery method"
+msgstr ""
+"Se envía al cliente cuando se devuelve el envío, si se ha elegido en el "
+"método de envío"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,help:muk_delivery_tracking.field_delivery_carrier__tracking_mail_returned_id
+msgid "Sent to the customer when the shipment is returned."
+msgstr "Se envía al cliente cuando se devuelve el envío."
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_stock_picking_search
+msgid "Shipment Problem"
+msgstr "Problema con el envío"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_sale_order__carrier_tracking_state
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_stock_picking__carrier_tracking_state
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_stock_picking_search
+msgid "Shipment Status"
+msgstr "Estado del envío"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_stock_picking_form
+msgid "Shipment Tracking"
+msgstr "Seguimiento del envío"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_stock_picking_search
+msgid "Shipment on the Way"
+msgstr "Envío en camino"
+
+#. module: muk_delivery_tracking
+#: model:ir.model,name:muk_delivery_tracking.model_delivery_carrier
+msgid "Shipping Methods"
+msgstr "Métodos de envío"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,name:muk_delivery_tracking.mail_template_delivered
+msgid "Shipping: Delivered"
+msgstr "Envío: Entregado"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,name:muk_delivery_tracking.mail_template_exception
+msgid "Shipping: Delivery Problem"
+msgstr "Envío: Problema de entrega"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,name:muk_delivery_tracking.mail_template_in_transit
+msgid "Shipping: In Transit"
+msgstr "Envío: En tránsito"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,name:muk_delivery_tracking.mail_template_out_for_delivery
+msgid "Shipping: Out for Delivery"
+msgstr "Envío: En reparto"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,name:muk_delivery_tracking.mail_template_pickup
+msgid "Shipping: Ready for Pickup"
+msgstr "Envío: Listo para la recogida"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,name:muk_delivery_tracking.mail_template_returned
+msgid "Shipping: Returned"
+msgstr "Envío: Devuelto"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__state
+msgid "Status"
+msgstr "Estado"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_stock_picking__carrier_tracking_date
+msgid "Status Checked On"
+msgstr "Estado consultado el"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__tracking_updates
+msgid "Status Updates"
+msgstr "Actualizaciones de estado"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_delivery_carrier__supports_tracking_updates
+msgid "Supports Status Updates"
+msgstr "Admite actualizaciones de estado"
+
+#. module: muk_delivery_tracking
+#: model:ir.model,name:muk_delivery_tracking.model_muk_delivery_tracking_event
+msgid "Tracking Event"
+msgstr "Evento de seguimiento"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_stock_picking__carrier_tracking_event_ids
+msgid "Tracking History"
+msgstr "Historial de seguimiento"
+
+#. module: muk_delivery_tracking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__tracking_number
+msgid "Tracking Number"
+msgstr "Número de seguimiento"
+
+#. module: muk_delivery_tracking
+#: model:ir.model,name:muk_delivery_tracking.model_stock_picking
+#: model:ir.model.fields,field_description:muk_delivery_tracking.field_muk_delivery_tracking_event__picking_id
+msgid "Transfer"
+msgstr "Traslado"
+
+#. module: muk_delivery_tracking
+#: model_terms:ir.ui.view,arch_db:muk_delivery_tracking.view_stock_picking_form
+msgid "Update"
+msgstr "Actualizar"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,subject:muk_delivery_tracking.mail_template_returned
+msgid ""
+"Your {{ object.company_id.name }} order {{ object.origin or object.name }} "
+"could not be delivered"
+msgstr ""
+"Su pedido {{ object.origin or object.name }} de {{ object.company_id.name }}"
+" no se ha podido entregar"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,subject:muk_delivery_tracking.mail_template_exception
+msgid ""
+"Your {{ object.company_id.name }} order {{ object.origin or object.name }} "
+"has a delivery problem"
+msgstr ""
+"Problema con la entrega de su pedido {{ object.origin or object.name }} de "
+"{{ object.company_id.name }}"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,subject:muk_delivery_tracking.mail_template_delivered
+msgid ""
+"Your {{ object.company_id.name }} order {{ object.origin or object.name }} "
+"has been delivered"
+msgstr ""
+"Su pedido {{ object.origin or object.name }} de {{ object.company_id.name }}"
+" ha sido entregado"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,subject:muk_delivery_tracking.mail_template_in_transit
+msgid ""
+"Your {{ object.company_id.name }} order {{ object.origin or object.name }} "
+"is on its way"
+msgstr ""
+"Su pedido {{ object.origin or object.name }} de {{ object.company_id.name }}"
+" está en camino"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,subject:muk_delivery_tracking.mail_template_out_for_delivery
+msgid ""
+"Your {{ object.company_id.name }} order {{ object.origin or object.name }} "
+"is out for delivery"
+msgstr ""
+"Su pedido {{ object.origin or object.name }} de {{ object.company_id.name }}"
+" está en reparto"
+
+#. module: muk_delivery_tracking
+#: model:mail.template,subject:muk_delivery_tracking.mail_template_pickup
+msgid ""
+"Your {{ object.company_id.name }} order {{ object.origin or object.name }} "
+"is ready for pickup"
+msgstr ""
+"Su pedido {{ object.origin or object.name }} de {{ object.company_id.name }}"
+" está listo para la recogida"

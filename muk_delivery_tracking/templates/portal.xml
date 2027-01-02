@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template
+        id="sale_order_portal_content"
+        name="Shipment Status"
+        inherit_id="delivery.sale_order_portal_content_inherit_sale_stock_inherit_website_sale_delivery"
+    >
+        <xpath expr="//div[@name='delivery_details']/.." position="after">
+            <details
+                t-if="picking.carrier_tracking_state"
+                name="carrier_tracking"
+                class="small"
+            >
+                <summary>
+                    <span t-field="picking.carrier_tracking_state"/>
+                </summary>
+                <ul class="list-unstyled border-start mt-2 mb-0 ms-1 ps-3">
+                    <li
+                        t-foreach="picking.carrier_tracking_event_ids"
+                        t-as="event"
+                        t-attf-class="{{ '' if event_last else 'mb-2' }}"
+                    >
+                        <div t-field="event.description"/>
+                        <div class="d-flex flex-wrap text-muted">
+                            <span
+                                class="me-3"
+                                t-field="event.date"
+                                t-options="{'widget': 'datetime', 'format': 'short'}"
+                            />
+                            <span t-if="event.location" class="me-3" t-field="event.location"/>
+                            <span t-if="',' in picking.carrier_tracking_ref" t-field="event.tracking_number"/>
+                        </div>
+                    </li>
+                </ul>
+            </details>
+        </xpath>
+    </template>
+
+</odoo>

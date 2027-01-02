@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <record id="mail_template_in_transit" model="mail.template">
+        <field name="name">Shipping: In Transit</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="subject">Your {{ object.company_id.name }} order {{ object.origin or object.name }} is on its way</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.email and object.partner_id.id or object.partner_id.parent_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="description">Sent to the customer when the shipment is on its way, if it is chosen on the delivery method</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Hello <t t-out="object.partner_id.name or ''">Brandon Freeman</t>,<br/><br/>
+        your order is on its way to you.<br/><br/>
+        <t t-set="tracking_links" t-value="object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]"/>
+        <t t-foreach="tracking_links" t-as="link">
+            <a t-att-href="link[1]" target="_blank" t-out="link[0]">ZFVK4KV0</a><br/>
+        </t>
+    </p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_out_for_delivery" model="mail.template">
+        <field name="name">Shipping: Out for Delivery</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="subject">Your {{ object.company_id.name }} order {{ object.origin or object.name }} is out for delivery</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.email and object.partner_id.id or object.partner_id.parent_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="description">Sent to the customer when the shipment is out for delivery, if it is chosen on the delivery method</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Hello <t t-out="object.partner_id.name or ''">Brandon Freeman</t>,<br/><br/>
+        your order is out for delivery.<br/><br/>
+        <t t-set="tracking_links" t-value="object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]"/>
+        <t t-foreach="tracking_links" t-as="link">
+            <a t-att-href="link[1]" target="_blank" t-out="link[0]">ZFVK4KV0</a><br/>
+        </t>
+    </p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_pickup" model="mail.template">
+        <field name="name">Shipping: Ready for Pickup</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="subject">Your {{ object.company_id.name }} order {{ object.origin or object.name }} is ready for pickup</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.email and object.partner_id.id or object.partner_id.parent_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="description">Sent to the customer when the shipment is ready for pickup, if it is chosen on the delivery method</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Hello <t t-out="object.partner_id.name or ''">Brandon Freeman</t>,<br/><br/>
+        your order is ready for pickup. Follow the link to see where you can collect it.<br/><br/>
+        <t t-set="tracking_links" t-value="object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]"/>
+        <t t-foreach="tracking_links" t-as="link">
+            <a t-att-href="link[1]" target="_blank" t-out="link[0]">ZFVK4KV0</a><br/>
+        </t>
+    </p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_delivered" model="mail.template">
+        <field name="name">Shipping: Delivered</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="subject">Your {{ object.company_id.name }} order {{ object.origin or object.name }} has been delivered</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.email and object.partner_id.id or object.partner_id.parent_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="description">Sent to the customer when the shipment has been delivered, if it is chosen on the delivery method</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Hello <t t-out="object.partner_id.name or ''">Brandon Freeman</t>,<br/><br/>
+        your order has been delivered.<br/><br/>
+        <t t-set="tracking_links" t-value="object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]"/>
+        <t t-foreach="tracking_links" t-as="link">
+            <a t-att-href="link[1]" target="_blank" t-out="link[0]">ZFVK4KV0</a><br/>
+        </t>
+    </p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_exception" model="mail.template">
+        <field name="name">Shipping: Delivery Problem</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="subject">Your {{ object.company_id.name }} order {{ object.origin or object.name }} has a delivery problem</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.email and object.partner_id.id or object.partner_id.parent_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="description">Sent to the customer when the shipment has a problem, if it is chosen on the delivery method</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Hello <t t-out="object.partner_id.name or ''">Brandon Freeman</t>,<br/><br/>
+        there is a problem with the delivery of your order. We are looking into it with the carrier.<br/><br/>
+        <t t-set="tracking_links" t-value="object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]"/>
+        <t t-foreach="tracking_links" t-as="link">
+            <a t-att-href="link[1]" target="_blank" t-out="link[0]">ZFVK4KV0</a><br/>
+        </t>
+    </p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_returned" model="mail.template">
+        <field name="name">Shipping: Returned</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="subject">Your {{ object.company_id.name }} order {{ object.origin or object.name }} could not be delivered</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="partner_to">{{ object.partner_id.email and object.partner_id.id or object.partner_id.parent_id.id }}</field>
+        <field name="use_default_to" eval="False"/>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="description">Sent to the customer when the shipment is returned, if it is chosen on the delivery method</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Hello <t t-out="object.partner_id.name or ''">Brandon Freeman</t>,<br/><br/>
+        your order could not be delivered and is being returned to us. We will contact you about the next steps.<br/><br/>
+        <t t-set="tracking_links" t-value="object.get_multiple_carrier_tracking() or [[object.carrier_tracking_ref, object.carrier_tracking_url]]"/>
+        <t t-foreach="tracking_links" t-as="link">
+            <a t-att-href="link[1]" target="_blank" t-out="link[0]">ZFVK4KV0</a><br/>
+        </t>
+    </p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+</odoo>
